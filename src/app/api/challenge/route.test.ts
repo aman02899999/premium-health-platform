@@ -17,6 +17,9 @@ const store = {
   lastStarts: vi.fn(async () => ({})),
   shareTask: vi.fn(async (): Promise<unknown> => null),
   prizesOf: vi.fn(async () => []),
+  dailyState: vi.fn(async () => ({ day: "2026-12-01", streak: 0 })),
+  answerDaily: vi.fn(async (): Promise<unknown> => ({ correct: true, streak: 1, rewarded: false })),
+  tickDaily: vi.fn(async () => undefined),
 };
 const toSalesFunnel = vi.fn(async () => true);
 vi.mock("server-only", () => ({}));
@@ -80,6 +83,17 @@ describe("challenge API", () => {
     const res = await POST(req({ action: "share" }));
     expect(res.status).toBe(200);
     expect(store.shareTask).toHaveBeenCalledWith("u1", "abcDEF12345", "unknown");
+  });
+
+  it("answers the question of the day and ticks tasks, rejecting bad input", async () => {
+    store.getProfile.mockResolvedValue({ firstName: "R" });
+    expect((await POST(req({ action: "daily-answer", questionId: "b001", choice: 2 }))).status).toBe(200);
+    expect(store.answerDaily).toHaveBeenCalledWith("u1", "b001", 2);
+    expect((await POST(req({ action: "daily-answer", questionId: "b001", choice: 7 }))).status).toBe(400);
+    store.answerDaily.mockResolvedValueOnce({ error: "done" });
+    expect((await POST(req({ action: "daily-answer", questionId: "b001", choice: 1 }))).status).toBe(409);
+    expect((await POST(req({ action: "daily-tick", task: "workout" }))).status).toBe(200);
+    expect((await POST(req({ action: "daily-tick", task: "steps" }))).status).toBe(400);
   });
 
   it("rejects a bad index", async () => {

@@ -69,6 +69,7 @@ export default async function PrivacyPage() {
           <li>A one-way code made from your network address, so we can spot many accounts playing from the same place. We don&apos;t keep the address itself.</li>
           <li>Who referred you, if you used a friend&apos;s code, so we can give them their extra attempt.</li>
           <li>If you share a video link to earn an attempt: the link&apos;s code, the video, and a one-way code made from the network address of each person who opens it, so we can count 5 different people. We don&apos;t keep their addresses or know who they are.</li>
+          <li>Your daily tasks: your answer to the question of the day, and whether you ticked the workout and share tasks. We use them for your streak, points and level.</li>
         </ul>
         <p>
           Your name appears on the leaderboard (first name and surname initial only) only if you tick that box. We contact you about membership or diet plans only if you tick the box allowing it, and you can reply STOP any time. Prize winners get an email with their claim code. A certificate&apos;s verify page shows the first name, surname initial, level, score and month.

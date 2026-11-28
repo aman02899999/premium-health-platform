@@ -122,7 +122,7 @@ alter table public.challenge_months enable row level security;
 create table if not exists public.challenge_credits (
   id bigserial primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
-  source text not null check (source in ('referral', 'share')),
+  source text not null check (source in ('referral', 'share', 'streak')),
   ref text not null,
   created_at timestamptz not null default now(),
   used_attempt uuid,
@@ -153,3 +153,19 @@ create table if not exists public.challenge_share_visits (
   primary key (code, ip_hash)
 );
 alter table public.challenge_share_visits enable row level security;
+
+-- Daily tasks: one row per player per India day. question_id/correct are set when they answer the
+-- question of the day (once; that keeps the streak). workout/share are self-reported points.
+create table if not exists public.challenge_daily (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  day date not null,
+  question_id text,
+  chosen smallint check (chosen between 0 and 3),
+  correct boolean,
+  workout boolean not null default false,
+  share boolean not null default false,
+  created_at timestamptz not null default now(),
+  answered_at timestamptz,
+  primary key (user_id, day)
+);
+alter table public.challenge_daily enable row level security;

@@ -5,7 +5,8 @@ import type { PoolClient } from "pg";
 import { pool } from "@/health/db";
 import { BUILT_IN, questionHash, type Question } from "./bank";
 import { answer as engineAnswer, correctCount, expire, newAttempt, reveal as engineReveal, totalMs, view as engineView, type AttemptState, type Bank, type EngineError, type PublicQuestion } from "./engine";
-import { QUESTIONS_PER_ATTEMPT, attemptAccess, canStart, isLevel, monthOf, passed, publicName, referralVerdict, type LevelId } from "./levels";
+import { STREAK_REWARD_DAYS, dailyOrder, dayOf, earnsStreakReward, pickDaily, rankFor, streakOf, xpOf, type DailyTask, type RoyalRank } from "./daily";
+import { QUESTIONS_PER_ATTEMPT, attemptAccess, canStart, isLevel, monthOf, passed, publicName, referralVerdict, tierFor, type LevelId, type Tier } from "./levels";
 import { allocatePrizes, type Award, type Candidate, type PrizeId } from "./prizes";
 
 /** Attempts with this many tab switches are kept out of the prize draw (they still get a score). */
@@ -523,4 +524,98 @@ export async function monthAttempts(month: string): Promise<MonthRow[]> {
     [month],
   );
   return rows.map((r) => ({ name: publicName(r.first_name, r.last_initial), phone: r.phone, area: r.area, level: r.level, correct: r.correct, totalMs: r.total_ms, tabSwitches: r.tab_switches, sharedNetwork: r.shared, finished: r.finished_at !== null }));
+}
+
+// ───────── Daily tasks ─────────
+
+export type DailyView = {
+  day: string;
+  question: { questionId: string; prompt: string; options: string[] } | null;
+  answered: { chosen: number; correct: boolean; right: number; why: string; source: string } | null;
+  workout: boolean;
+  share: boolean;
+  streak: number;
+  rewardEvery: number;
+  xp: number;
+  rank: RoyalRank;
+};
+
+/** Today's question: from approved Beginner questions only, so the harder levels' answers stay unseen. */
+async function dailyQuestion(day: string): Promise<Question | null> {
+  return pickDaily(day, await liveQuestions("beginner"));
+}
+
+async function questionById(id: string): Promise<Question | undefined> {
+  return BUILT_IN.find((q) => q.id === id) ?? (id.startsWith("c") ? (await customQuestions(true)).find((q) => q.id === id) : undefined);
+}
+
+export async function dailyState(userId: string, now = new Date()): Promise<DailyView> {
+  const day = dayOf(now);
+  const [{ rows }, hist] = await Promise.all([
+    pool.query(`select to_char(day, 'YYYY-MM-DD') as day, question_id, chosen, correct, workout, share from public.challenge_daily where user_id = $1 order by day`, [userId]),
+    history(userId),
+  ]);
+  const today = rows.find((r) => r.day === day);
+  const q = today?.question_id ? await questionById(today.question_id) : await dailyQuestion(day);
+  const order = dailyOrder(userId, day);
+  const best = new Map<string, Tier>();
+  for (const h of hist) {
+    const t = tierFor(h.correct);
+    const k = `${h.level}:${h.month}`;
+    if (t && (!best.has(k) || ["bronze", "silver", "gold"].indexOf(t) > ["bronze", "silver", "gold"].indexOf(best.get(k)!))) best.set(k, t);
+  }
+  const xp = xpOf(
+    rows.map((r) => ({ day: r.day, correct: r.correct, workout: r.workout, share: r.share })),
+    [...best.values()].map((tier) => ({ tier: tier! })),
+  );
+  return {
+    day,
+    question: q ? { questionId: q.id, prompt: q.prompt, options: order.map((i) => q.options[i]) } : null,
+    answered:
+      q && today?.correct !== null && today?.correct !== undefined
+        ? { chosen: today.chosen, correct: today.correct, right: order.indexOf(q.answer), why: q.why, source: q.source }
+        : null,
+    workout: !!today?.workout,
+    share: !!today?.share,
+    streak: streakOf(rows.filter((r) => r.correct !== null).map((r) => r.day), day),
+    rewardEvery: STREAK_REWARD_DAYS,
+    xp,
+    rank: rankFor(xp),
+  };
+}
+
+/**
+ * Answers today's question once. `choice` is the position the player saw. On the 30th, 60th…
+ * day in a row the player gets one free quiz attempt.
+ */
+export async function answerDaily(userId: string, questionId: string, choice: number, now = new Date()): Promise<{ error: "changed" | "done" | "none" } | { correct: boolean; streak: number; rewarded: boolean }> {
+  const day = dayOf(now);
+  const q = await dailyQuestion(day);
+  if (!q) return { error: "none" };
+  if (q.id !== questionId) return { error: "changed" };
+  const order = dailyOrder(userId, day);
+  const correct = order[choice] === q.answer;
+  return tx(async (c) => {
+    const { rowCount } = await c.query(
+      `insert into public.challenge_daily (user_id, day, question_id, chosen, correct, answered_at) values ($1, $2, $3, $4, $5, now())
+       on conflict (user_id, day) do update set question_id = excluded.question_id, chosen = excluded.chosen, correct = excluded.correct, answered_at = now()
+       where public.challenge_daily.correct is null`,
+      [userId, day, q.id, choice, correct],
+    );
+    if (!rowCount) return { error: "done" as const };
+    const { rows } = await c.query(`select to_char(day, 'YYYY-MM-DD') as day from public.challenge_daily where user_id = $1 and correct is not null`, [userId]);
+    const streak = streakOf(rows.map((r) => r.day), day);
+    let rewarded = false;
+    if (earnsStreakReward(streak)) {
+      const r = await c.query(`insert into public.challenge_credits (user_id, source, ref) values ($1, 'streak', $2) on conflict do nothing`, [userId, `${userId}:${day}`]);
+      rewarded = (r.rowCount ?? 0) > 0;
+    }
+    return { correct, streak, rewarded };
+  });
+}
+
+/** Ticks a self-reported task for today. Once a day each; can't be unticked. */
+export async function tickDaily(userId: string, task: DailyTask, now = new Date()): Promise<void> {
+  const col = task === "workout" ? "workout" : "share";
+  await pool.query(`insert into public.challenge_daily (user_id, day, ${col}) values ($1, $2, true) on conflict (user_id, day) do update set ${col} = true`, [userId, dayOf(now)]);
 }

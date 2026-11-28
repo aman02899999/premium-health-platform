@@ -6,12 +6,14 @@ import { siteFeed } from "@/lib/social/site-feed";
 import { badgesFor } from "@/lib/challenge/badges";
 import { toSalesFunnel } from "@/lib/challenge/automation";
 import { LEVELS, QUESTIONS_PER_ATTEMPT, RETRY_DAYS, canStart, isLevel, scorePct, tierFor } from "@/lib/challenge/levels";
-import { attemptsOf, current, decideReferral, getProfile, history, lastStarts, leaderboard, liveQuestions, prizesOf, referralStats, reveal, saveProfile, shareTask, startAttempt, submit, type Finished } from "@/lib/challenge/store";
+import { answerDaily, attemptsOf, current, dailyState, decideReferral, getProfile, history, lastStarts, leaderboard, liveQuestions, prizesOf, referralStats, reveal, saveProfile, shareTask, startAttempt, submit, tickDaily, type Finished } from "@/lib/challenge/store";
 
 // Royal Knowledge Challenge player API. Every answer is checked here, never in the browser.
 // GET                                   the signed-in player's levels, profile and unfinished attempt
 // POST { action: "profile", firstName, lastInitial, phone, area, leaderboard, contactConsent, ref }
 // POST { action: "share" }              this month's watch-and-share task (5 people open the link → 1 retry)
+// POST { action: "daily-answer", questionId, choice }   today's question (once a day; keeps the streak)
+// POST { action: "daily-tick", task: "workout" | "share" }
 // POST { action: "start", level }
 // POST { action: "reveal", index }      show the 4 options of the current question
 // POST { action: "answer", index, choice, tabSwitches }
@@ -44,7 +46,7 @@ export async function GET() {
   if (g.error) return g.error;
   const userId = g.c.id;
   const now = Date.now();
-  const [profile, hist, attempts, live, active, starts, referral, prizes, share] = await Promise.all([getProfile(userId), history(userId), attemptsOf(userId), liveQuestions(), current(userId, now), lastStarts(userId), referralStats(userId), prizesOf(userId), shareTask(userId, null, "")]);
+  const [profile, hist, attempts, live, active, starts, referral, prizes, share, daily] = await Promise.all([getProfile(userId), history(userId), attemptsOf(userId), liveQuestions(), current(userId, now), lastStarts(userId), referralStats(userId), prizesOf(userId), shareTask(userId, null, ""), dailyState(userId)]);
   const levels = LEVELS.map((l) => {
     const last = attempts.find((a) => a.level === l.id && a.finished);
     const startedAt = starts[l.id] ?? null;
@@ -59,7 +61,7 @@ export async function GET() {
   });
   const mine = prizes.map((z) => ({ claimCode: z.status === "won" ? z.claimCode : null, month: z.month, prize: z.prize, status: z.status, level: z.level }));
   const done = attempts.filter((a) => a.finished).map((a) => ({ level: a.level, month: a.month, pct: a.correct === null ? null : scorePct(a.correct), tier: a.correct === null ? null : tierFor(a.correct), certificateCode: a.certificateCode }));
-  return json({ name: g.c.name, profile, levels, active, badges: badgesFor(hist), referral, prizes: mine, attempts: done, share });
+  return json({ name: g.c.name, profile, levels, active, badges: badgesFor(hist), referral, prizes: mine, attempts: done, share, daily });
 }
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -93,6 +95,23 @@ export async function POST(req: Request) {
     const task = await shareTask(userId, video, ip);
     if (!task) return json({ error: "Video abhi available nahi hai. Thodi der baad try karein." }, 503);
     return json({ share: task });
+  }
+
+  if (b.action === "daily-answer" || b.action === "daily-tick") {
+    if (!(await getProfile(userId))) return json({ error: "Pehle apni details bharein." }, 400);
+    if (b.action === "daily-tick") {
+      if (b.task !== "workout" && b.task !== "share") return json({ error: "Bad request" }, 400);
+      await tickDaily(userId, b.task);
+      return json({ daily: await dailyState(userId) });
+    }
+    const choice = Number(b.choice);
+    if (!Number.isInteger(choice) || choice < 0 || choice > 3) return json({ error: "Bad request" }, 400);
+    const r = await answerDaily(userId, clean(b.questionId, 10), choice);
+    if ("error" in r) {
+      const msg = { changed: "Aaj ka sawaal badal gaya. Page refresh karein.", done: "Aaj ka sawaal aap de chuke hain. Kal naya sawaal aayega.", none: "Aaj ka sawaal jaldi aayega." }[r.error];
+      return json({ error: msg, daily: await dailyState(userId) }, 409);
+    }
+    return json({ ...r, daily: await dailyState(userId) });
   }
 
   if (b.action === "start") {

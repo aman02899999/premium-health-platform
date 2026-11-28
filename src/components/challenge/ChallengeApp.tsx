@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Award, Check, Copy, Gift, Loader2, Lock, Medal, Share2, Timer, Trophy, Users } from "lucide-react";
+import { Award, Check, Copy, Dumbbell, Flame, Gift, Loader2, Lock, Medal, Share2, Timer, Trophy, Users } from "lucide-react";
 import { SignInOptions } from "@/components/auth/AuthButtons";
 import { REF_KEY } from "./RefCapture";
 
@@ -17,7 +17,18 @@ type Done = { level: LevelId; month: string; pct: number | null; tier: Tier; cer
 type Referral = { code: string; pending: number; qualified: number; retriesLeft: number; earnedThisMonth: number } | null;
 type Profile = { firstName: string; lastInitial: string; phone: string; area: "ncr" | "outside"; leaderboard: boolean; contactConsent: boolean } | null;
 type Share = { code: string; videoId: string; visits: number; rewarded: boolean } | null;
-type Me = { name: string; profile: Profile; levels: Level[]; active: Attempt | null; badges: Badge[]; referral: Referral; prizes: Prize[]; attempts: Done[]; share: Share };
+type Daily = {
+  day: string;
+  question: { questionId: string; prompt: string; options: string[] } | null;
+  answered: { chosen: number; correct: boolean; right: number; why: string; source: string } | null;
+  workout: boolean;
+  share: boolean;
+  streak: number;
+  rewardEvery: number;
+  xp: number;
+  rank: { id: string; label: string; min: number; next: number | null };
+};
+type Me = { name: string; profile: Profile; levels: Level[]; active: Attempt | null; badges: Badge[]; referral: Referral; prizes: Prize[]; attempts: Done[]; share: Share; daily: Daily };
 type Result = { correct: number; total: number; pct: number; tier: Tier; certificateCode: string | null; rank: number | null; players: number; badges: Badge[]; level: LevelId };
 
 const NAMES: Record<LevelId, string> = { beginner: "Beginner", intermediate: "Intermediate", advance: "Advance" };
@@ -357,6 +368,7 @@ function Profile({ me, onEdit }: { me: Me; onEdit: () => void }) {
   const origin = typeof location === "undefined" ? "" : location.origin;
   return (
     <div className="space-y-4">
+      <RankCard d={me.daily} />
       <div className={card}>
         <h3 className="font-semibold text-white">Badges</h3>
         {me.badges.length === 0 ? <p className="mt-2 text-sm text-white/60">Pass a level to earn your first badge.</p> : (
@@ -403,6 +415,96 @@ function Profile({ me, onEdit }: { me: Me; onEdit: () => void }) {
         </div>
       )}
       <button onClick={onEdit} className="text-sm font-semibold text-sky hover:text-white">Edit my details</button>
+    </div>
+  );
+}
+
+function RankCard({ d }: { d: Daily }) {
+  const span = d.rank.next === null ? 1 : d.rank.next - d.rank.min;
+  const pct = d.rank.next === null ? 100 : Math.min(100, ((d.xp - d.rank.min) / span) * 100);
+  return (
+    <div className={card}>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-sky">Your level</p>
+          <p className="font-display text-2xl text-white">{d.rank.label}</p>
+        </div>
+        <div className="text-right">
+          <p className="tabular-nums text-lg font-bold text-white">{d.xp} pts</p>
+          <p className="flex items-center justify-end gap-1 text-sm text-amber-200"><Flame className="h-4 w-4" aria-hidden />{d.streak} day streak</p>
+        </div>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
+      <p className="mt-1 text-xs text-white/55">{d.rank.next === null ? "Top level reached. Shabash!" : `${d.rank.next - d.xp} pts to the next level. Daily tasks and passing quizzes give points.`}</p>
+    </div>
+  );
+}
+
+function DailyCard({ me, onChange }: { me: Me; onChange: (d: Daily) => void }) {
+  const d = me.daily;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const origin = typeof location === "undefined" ? "" : location.origin;
+  const post = async (body: Record<string, unknown>) => {
+    setBusy(true);
+    setError("");
+    const r = await api<{ daily?: Daily }>(body);
+    setBusy(false);
+    if (r.data.daily) onChange(r.data.daily);
+    if (r.status !== 200) setError(r.data.error || "Couldn't save. Try again.");
+  };
+  const toGo = d.rewardEvery - (d.streak % d.rewardEvery);
+  const shareUrl = `${origin}/challenge${me.referral ? `?ref=${me.referral.code}` : ""}`;
+  return (
+    <div className={`${card} space-y-4`}>
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="flex items-center gap-2 font-display text-lg text-white"><Flame className="h-5 w-5 text-amber-300" aria-hidden /> Today&apos;s tasks</h3>
+        <span className="shrink-0 rounded-full bg-amber-400/15 px-3 py-1 text-sm font-semibold text-amber-200 ring-1 ring-amber-300/40">{d.streak} day streak</span>
+      </div>
+      <p className="text-sm text-white/65">Answer the question of the day every day. A {d.rewardEvery}-day streak wins a free quiz attempt{d.streak > 0 && !d.answered ? `. Answer today to keep your streak` : ""}{d.answered ? ` (${toGo === d.rewardEvery ? d.rewardEvery : toGo} more day${toGo === 1 ? "" : "s"} to go)` : ""}.</p>
+
+      <div className="rounded-xl bg-white/[.04] p-4 ring-1 ring-white/10">
+        <p className="text-xs font-semibold uppercase tracking-wider text-sky">1. Question of the day · +10 pts</p>
+        {!d.question ? <p className="mt-2 text-sm text-white/60">Today&apos;s question is coming soon.</p> : (
+          <>
+            <p className="mt-2 font-semibold text-white">{d.question.prompt}</p>
+            <div className="mt-3 grid gap-2">
+              {d.question.options.map((o, i) => {
+                const a = d.answered;
+                const style = !a ? "ring-white/15 hover:ring-white/40" : i === a.right ? "bg-emerald-500/15 ring-emerald-400/60 text-emerald-100" : i === a.chosen ? "bg-red-500/15 ring-red-400/60 text-red-100" : "ring-white/10 opacity-60";
+                return (
+                  <button key={i} type="button" disabled={!!a || busy} onClick={() => post({ action: "daily-answer", questionId: d.question!.questionId, choice: i })} className={`min-h-12 rounded-xl px-4 text-left text-sm text-white ring-1 ${style}`}>
+                    {o}
+                  </button>
+                );
+              })}
+            </div>
+            {d.answered && (
+              <div className="mt-3 text-sm">
+                <p className={d.answered.correct ? "font-semibold text-emerald-200" : "font-semibold text-red-200"}>{d.answered.correct ? "Sahi jawab! +15 pts" : "Galat, but you still keep your streak. +10 pts"}</p>
+                <p className="mt-1 text-white/75">{d.answered.why}</p>
+                <p className="mt-1 text-xs text-white/45">Source: {d.answered.source}</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-2">
+        <button type="button" disabled={d.workout || busy} onClick={() => post({ action: "daily-tick", task: "workout" })} className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-left text-sm font-semibold ring-1 ${d.workout ? "bg-emerald-500/15 text-emerald-100 ring-emerald-400/50" : "text-white ring-white/15 hover:ring-white/40"}`}>
+          {d.workout ? <Check className="h-4 w-4" aria-hidden /> : <Dumbbell className="h-4 w-4" aria-hidden />} 2. I worked out or walked 30 min today · +5
+        </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(`Aaj ka fitness sawaal: ${d.question?.prompt ?? "Royal Knowledge Challenge"} Jawab do aur free gym jeeto: ${shareUrl}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => { if (!d.share) void post({ action: "daily-tick", task: "share" }); }}
+          className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-sm font-semibold ring-1 ${d.share ? "bg-emerald-500/15 text-emerald-100 ring-emerald-400/50" : "text-white ring-white/15 hover:ring-white/40"}`}
+        >
+          {d.share ? <Check className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />} 3. Share today&apos;s question with a friend · +5
+        </a>
+      </div>
+      {error && <p className="text-sm text-red-300">{error}</p>}
     </div>
   );
 }
@@ -463,6 +565,10 @@ function EarnRetries({ me, onChange }: { me: Me; onChange: () => void }) {
           </div>
         )}
         {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
+      </div>
+      <div>
+        <p className="font-semibold text-white">3. Keep a {me.daily.rewardEvery}-day streak: +1 attempt</p>
+        <p className="mt-1 text-sm text-white/65">Answer the question of the day {me.daily.rewardEvery} days in a row. Your streak: <strong className="text-white">{me.daily.streak}</strong>.</p>
       </div>
     </div>
   );
@@ -566,6 +672,7 @@ export function ChallengeApp() {
       <div className="mt-5">
         {tab === "play" && (
           <div className="space-y-5">
+            <DailyCard me={me} onChange={(daily) => setMe((m) => (m ? { ...m, daily } : m))} />
             <Levels me={me} onStart={start} busy={busy} error={error} />
             <EarnRetries key={me.share?.visits ?? -1} me={me} onChange={() => void load()} />
           </div>

@@ -36,7 +36,7 @@ describe.skipIf(!url)("Knowledge Challenge on a real database", () => {
     bank = await import("./bank");
   });
   beforeEach(async () => {
-    await pool.query("truncate public.challenge_share_visits, public.challenge_shares, public.challenge_credits, public.challenge_prizes, public.challenge_months, public.challenge_referrals, public.challenge_attempts, public.challenge_profiles, public.challenge_question_reviews, public.challenge_custom_questions cascade");
+    await pool.query("truncate public.challenge_daily, public.challenge_share_visits, public.challenge_shares, public.challenge_credits, public.challenge_prizes, public.challenge_months, public.challenge_referrals, public.challenge_attempts, public.challenge_profiles, public.challenge_question_reviews, public.challenge_custom_questions cascade");
     for (const id of Object.values(users)) await pool.query(`insert into auth.users (id) values ($1) on conflict do nothing`, [id]);
   });
   afterAll(async () => {
@@ -148,6 +148,34 @@ describe.skipIf(!url)("Knowledge Challenge on a real database", () => {
     expect(await st.recordShareVisit(task!.code, "9.9.9.7")).toBe("ignored");
     expect(await st.referralStats(users.a)).toMatchObject({ retriesLeft: 1 });
     expect(await st.shareByCode(task!.code)).toMatchObject({ videoId: "abcDEF12345", firstName: "Rahul" });
+  });
+
+  it("answers the question of the day once, keeps a streak, and gives an attempt on day 30", async () => {
+    await st.reviewQuestions(bank.BUILT_IN.filter((q) => q.level === "beginner").map((q) => q.id), "approved", "admin");
+    await st.saveProfile(users.a, "a@x.in", profile("9876500001"));
+    const base = new Date("2026-12-01T06:00:00Z").getTime();
+    const at = (n: number) => new Date(base + n * 86_400_000);
+    let d = await st.dailyState(users.a, at(0));
+    expect(d.question).not.toBeNull();
+    expect(JSON.stringify(d)).not.toMatch(/"answer"/);
+    expect(d.answered).toBeNull();
+    const first = await st.answerDaily(users.a, d.question!.questionId, 0, at(0));
+    expect(first).toMatchObject({ streak: 1, rewarded: false });
+    expect(await st.answerDaily(users.a, d.question!.questionId, 1, at(0))).toEqual({ error: "done" });
+    expect(await st.answerDaily(users.a, "b999", 1, at(1))).toEqual({ error: "changed" });
+    await st.tickDaily(users.a, "workout", at(0));
+    d = await st.dailyState(users.a, at(0));
+    expect(d).toMatchObject({ streak: 1, workout: true, share: false });
+    expect(d.answered).toMatchObject({ chosen: 0 });
+    for (let n = 1; n < 29; n++) {
+      const q = (await st.dailyState(users.a, at(n))).question!;
+      expect(await st.answerDaily(users.a, q.questionId, 0, at(n))).toMatchObject({ streak: n + 1, rewarded: false });
+    }
+    const q30 = (await st.dailyState(users.a, at(29))).question!;
+    expect(await st.answerDaily(users.a, q30.questionId, 0, at(29))).toMatchObject({ streak: 30, rewarded: true });
+    expect(await st.referralStats(users.a)).toMatchObject({ retriesLeft: 1 });
+    // Missing a day resets the streak.
+    expect((await st.dailyState(users.a, at(31))).streak).toBe(0);
   });
 
   it("refuses an answer after the time limit and keeps the score server-side", async () => {

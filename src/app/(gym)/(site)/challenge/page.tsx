@@ -6,6 +6,7 @@ import { pageMeta } from "@/lib/seo";
 import { LEVELS, QUESTIONS_PER_ATTEMPT, REFERRAL_RETRY_CAP, RETRY_DAYS, SECONDS_PER_QUESTION } from "@/lib/challenge/levels";
 import { PRIZES, inr, prizeFor, type PrizeId } from "@/lib/challenge/prizes";
 import { RefCapture } from "@/components/challenge/RefCapture";
+import { STREAK_REWARD_DAYS } from "@/lib/challenge/daily";
 
 export const revalidate = 21600;
 
@@ -159,6 +160,7 @@ export default async function ChallengePage() {
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/80">
               <li><strong className="text-white">Refer a friend.</strong> When a friend signs up with your link or code, using their own mobile number, and finishes a quiz, you get 1 attempt. Each friend counts once, up to {REFERRAL_RETRY_CAP} a month.</li>
               <li><strong className="text-white">Watch and share.</strong> Watch our YouTube video and share your link on WhatsApp, Instagram or anywhere. When 5 different people open it, you get 1 attempt. Once a month.</li>
+              <li><strong className="text-white">Daily streak.</strong> Answer the question of the day {STREAK_REWARD_DAYS} days in a row and get 1 attempt. Daily tasks also give points that level up your profile, from Rookie to Royal.</li>
             </ul>
           </div>
           <div className="rounded-2xl bg-white/[.04] p-5 ring-1 ring-white/10">
