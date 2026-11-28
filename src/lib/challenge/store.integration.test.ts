@@ -48,8 +48,8 @@ describe.skipIf(!url)("Knowledge Challenge on a real database", () => {
     expect(await st.startAttempt(users.a, "beginner", "1.1.1.1")).toMatchObject({ ok: false, error: "coming-soon" });
     const ids = bank.BUILT_IN.filter((q) => q.level === "beginner").map((q) => q.id);
     await st.reviewQuestions(ids, "approved", "admin");
-    expect((await st.liveQuestions("beginner")).length).toBe(60);
-    await st.reviewQuestions(ids.slice(0, 50), "retired", "admin");
+    expect((await st.liveQuestions("beginner")).length).toBe(200);
+    await st.reviewQuestions(ids.slice(0, 190), "retired", "admin");
     expect((await st.liveQuestions("beginner")).length).toBe(10);
   });
 

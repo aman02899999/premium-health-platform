@@ -2,13 +2,20 @@
 import "server-only";
 import { createHash } from "crypto";
 import { ADVANCE, BEGINNER, INTERMEDIATE, type Row } from "./bank-data";
+import { ADVANCE_2 } from "./bank-advance-2";
+import { BEGINNER_2 } from "./bank-beginner-2";
+import { INTERMEDIATE_2 } from "./bank-intermediate-2";
 import type { LevelId } from "./levels";
 
 export type Question = { id: string; level: LevelId; topic: string; prompt: string; options: string[]; answer: number; why: string; source: string; custom: boolean };
 
 const toQ = (level: LevelId) => (r: Row): Question => ({ id: r[0], level, topic: r[1], prompt: r[2], options: [...r[3]], answer: r[4], why: r[5], source: r[6], custom: false });
 
-export const BUILT_IN: Question[] = [...BEGINNER.map(toQ("beginner")), ...INTERMEDIATE.map(toQ("intermediate")), ...ADVANCE.map(toQ("advance"))];
+export const BUILT_IN: Question[] = [
+  ...[...BEGINNER, ...BEGINNER_2].map(toQ("beginner")),
+  ...[...INTERMEDIATE, ...INTERMEDIATE_2].map(toQ("intermediate")),
+  ...[...ADVANCE, ...ADVANCE_2].map(toQ("advance")),
+];
 
 /** Ties an approval to the exact wording: change the question and it needs approving again. */
 export function questionHash(q: Pick<Question, "prompt" | "options" | "answer">): string {
