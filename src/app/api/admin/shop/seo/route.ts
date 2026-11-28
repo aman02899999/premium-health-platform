@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -67,7 +68,7 @@ export async function GET(req: Request) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const params = new URL(req.url).searchParams;
   const scope = params.get("scope") === "all" ? "all" : "shop";
-  const origin = new URL(req.url).origin;
+  const origin = SITE_URL; // not req.url: on Cloud Run that is the container address
   let urls: string[];
   try {
     const xml = await (await fetch(`${origin}/sitemap.xml`, { cache: "no-store" })).text();

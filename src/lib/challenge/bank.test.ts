@@ -3,9 +3,15 @@ vi.mock("server-only", () => ({}));
 const { BUILT_IN, checkQuestion, questionHash } = await import("./bank");
 
 describe("question bank", () => {
-  it("has 60 questions per level with unique ids", () => {
-    for (const level of ["beginner", "intermediate", "advance"]) expect(BUILT_IN.filter((q) => q.level === level)).toHaveLength(60);
+  it("has 200 questions per level with unique ids and no repeated question", () => {
+    for (const level of ["beginner", "intermediate", "advance"]) expect(BUILT_IN.filter((q) => q.level === level)).toHaveLength(200);
     expect(new Set(BUILT_IN.map((q) => q.id)).size).toBe(BUILT_IN.length);
+    expect(new Set(BUILT_IN.map((q) => q.prompt.toLowerCase())).size).toBe(BUILT_IN.length);
+    for (const q of BUILT_IN) expect(q.id, q.id).toMatch(q.level === "beginner" ? /^b\d{3}$/ : q.level === "intermediate" ? /^i\d{3}$/ : /^a\d{3}$/);
+  });
+
+  it("passes the strict admin checks for the questions added on 28 Nov (061–200)", () => {
+    for (const q of BUILT_IN.filter((x) => Number(x.id.slice(1)) > 60)) expect(checkQuestion(q), q.id).toBeNull();
   });
 
   it("gives every question 4 different options, a valid answer and a source", () => {
