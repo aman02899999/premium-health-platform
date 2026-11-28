@@ -10,14 +10,14 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: "image or video"
+        description: "image, video, or presenter (talking AI presenter with voice, scenes from src/lib/ai/presenter-promo.ts; set = promo id, e.g. challenge)"
         type: choice
-        options: [image, video]
+        options: [image, video, presenter]
         default: image
       set:
         description: "Prompt set: default (gym stock) or anatomy (medical renders + food close-ups) or habits (Desi Habit Science Reels) or supplements / supplements2 (Supplement Myth Buster) or bloodlab / labseries / labseries2 / labseries3 (Lab Ke Andar Reels) or egg (egg science Reel) or hormones / hormones2 (Steroid aur Peptide Ka Sach)"
         type: choice
-        options: [default, anatomy, habits, supplements, supplements2, bloodlab, labseries, labseries2, labseries3, egg, hormones, hormones2]
+        options: [default, anatomy, habits, supplements, supplements2, bloodlab, labseries, labseries2, labseries3, egg, hormones, hormones2, challenge]
         default: default
       start:
         description: "First prompt number (0 = the first)"
@@ -61,12 +61,18 @@ jobs:
         run: |
           export GCP_ACCESS_TOKEN="$(gcloud auth print-access-token)"
           echo "::add-mask::$GCP_ACCESS_TOKEN"
-          npx tsx scripts/gemini/visuals.ts
+          if [ "$KIND" = "presenter" ]; then
+            PROMO="$SET" npx tsx scripts/gemini/presenter.ts
+          else
+            npx tsx scripts/gemini/visuals.ts
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ai-visuals
-          path: out/visuals
+          path: |
+            out/visuals
+            out/presenter
           retention-days: 90
           if-no-files-found: warn
