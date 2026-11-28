@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL, cookieOptions, supabaseConfigured } from "@/lib/supabase/config";
 import { roleGate } from "@/lib/admin/team-core";
 import { isSameOrigin } from "@/lib/same-origin";
+import { SITE_URL } from "@/lib/site";
 
 // The APIs that read the signed-in session (the rest only get the origin check below).
 const SESSION_API = /^\/(api\/(admin|account|shop\/order|shop\/my-orders)|health\/api\/(auth|premium|v1\/keys|v1\/billing))(\/|$)/;
@@ -54,9 +55,8 @@ export async function proxy(request: NextRequest) {
       return busy;
     }
     if (gate === "deny") {
-      const home = request.nextUrl.clone();
-      home.pathname = "/admin";
-      home.search = "?denied=1";
+      // Public address, not request.nextUrl: on Cloud Run that is the container (0.0.0.0:8080).
+      const home = new URL("/admin?denied=1", SITE_URL);
       const denied = path.startsWith("/api/") ? NextResponse.json({ error: "Your role doesn't include this. Ask an owner." }, { status: 403 }) : NextResponse.redirect(home);
       // Keep any session cookie refreshed above.
       response.cookies.getAll().forEach((c) => denied.cookies.set(c));
