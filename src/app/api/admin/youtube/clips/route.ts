@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { adminIdentity, isAdmin, isManager } from "@/lib/auth";
 import { isDbConfigured } from "@/health/db";
 import { isSameOrigin } from "@/lib/same-origin";
-import { cancelClip, clipsConfigured, finishClip, listClips, startClip } from "@/lib/youtube/clips";
+import { cancelClip, clipsConfigured, finishClip, listClips, startClip, clipDraftReview, saveClipDraftReview } from "@/lib/youtube/clips";
 
 // The owner's phone clips in Admin → Social (src/lib/youtube/clips.ts).
 // GET                                                        latest clips and where they posted
@@ -16,6 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isManager())) return NextResponse.json({error:"Owner or manager required"},{status:403});
   if (!isDbConfigured) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   try {
     return NextResponse.json({ clips: await listClips(), configured: clipsConfigured() }, { headers: { "cache-control": "no-store" } });
@@ -39,6 +40,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, ...(await startClip(ext, await adminIdentity())) });
     }
     if (typeof b.id !== "string" || !UUID.test(b.id)) return NextResponse.json({ error: "Bad id" }, { status: 400 });
+    if (b.action === "preview") {
+      const review=await clipDraftReview(b.id);
+      return NextResponse.json(review?{ok:true,review}:{error:"Draft not ready"},{status:review?200:409,headers:{"cache-control":"private, no-store"}});
+    }
+    if (b.action === "review") {
+      if(typeof b.version!=="string"||! /^[a-f0-9]{64}$/.test(b.version)||typeof b.approved!=="boolean") return NextResponse.json({error:"Invalid review"},{status:400});
+      const saved=await saveClipDraftReview(b.id,b.version,await adminIdentity(),b.approved);
+      return NextResponse.json(saved?{ok:true}:{error:"Draft changed; preview again"},{status:saved?200:409,headers:{"cache-control":"no-store"}});
+    }
     if (b.action === "finish") {
       const r = await finishClip(b.id, b);
       return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false, errors: r.errors }, { status: 422 });
