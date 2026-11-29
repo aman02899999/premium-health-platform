@@ -8,12 +8,7 @@ export function PosterReviewForm({id,version,options,maxBytes,approve}:{id:strin
   const [preview,setPreview]=useState("");
   const [confirmed,setConfirmed]=useState(false);
   const selected=options[choice];
-  useEffect(()=>{
-    if(!file){setPreview("");return;}
-    const url=URL.createObjectURL(file);
-    setPreview(url);
-    return ()=>URL.revokeObjectURL(url);
-  },[file]);
+  useEffect(()=>()=>{if(preview) URL.revokeObjectURL(preview);},[preview]);
   const valid=!!file && file.type==="image/jpeg" && file.size>0 && file.size<=maxBytes;
   return <form action={approve} className="mt-5 space-y-3 rounded-xl border border-white/15 p-4">
     <h3 className="font-semibold text-white">Final poster review</h3>
@@ -27,7 +22,7 @@ export function PosterReviewForm({id,version,options,maxBytes,approve}:{id:strin
     </label>
     <p className="break-words rounded-lg bg-black/25 p-3 text-sm leading-relaxed text-white/85">{selected.caption}</p>
     <label className="block text-sm text-white/80">Exported JPEG (maximum 750 KB)
-      <input name="poster" type="file" accept="image/jpeg" required className="mt-1 block w-full text-sm" onChange={e=>{setFile(e.target.files?.[0]??null);setConfirmed(false);}}/>
+      <input name="poster" type="file" accept="image/jpeg" required className="mt-1 block w-full text-sm" onChange={e=>{const next=e.target.files?.[0]??null;setFile(next);setPreview(next&&next.type==="image/jpeg"&&next.size>0&&next.size<=maxBytes?URL.createObjectURL(next):"");setConfirmed(false);}}/>
     </label>
     {file&&!valid&&<p role="alert" className="text-sm text-amber-200">Choose a JPEG within the size limit.</p>}
     {preview&&valid&&(
