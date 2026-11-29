@@ -27,11 +27,12 @@ const CHALLENGE: PresenterPromo = {
 const WOMAN = "a fictional, AI-generated Indian woman about 25 years old, a friendly professional fitness coach, beautiful natural face with a defined jawline, warm Indian skin tone, long straight black hair, natural light makeup, confident warm smile. She is not a celebrity and does not resemble any real person.";
 const CHALLENGE_F: PresenterPromo = {
   id: "challenge-f",
-  presenter: `Waist-up shot of ${WOMAN} She wears a fitted black full-sleeve athletic top with no text or logo.`,
+  // Owner picked option 3 (29 Nov): ponytail, white t-shirt. Face: scripts/gemini/presenter/challenge-f-base.png
+  presenter: `Waist-up shot of ${WOMAN} Hair in a high sleek ponytail. She wears a fitted white athletic t-shirt with no text or logo.`,
   setting: "Plain flat solid chroma-key green background (#00B140), evenly lit, no shadows, nothing else in the background. She stands turned slightly toward the right side of the frame, as if presenting a screen beside her.",
   looks: [
     `Waist-up shot of ${WOMAN} Hair open and falling over one shoulder. She wears a fitted maroon athletic zip jacket over a black top, no text or logo.`,
-    `Waist-up shot of ${WOMAN} Hair in a high sleek ponytail. She wears a fitted white athletic t-shirt with no text or logo.`,
+    `Waist-up shot of ${WOMAN} She wears a fitted black full-sleeve athletic top with no text or logo.`,
   ],
   scenes: [
     { id: "f1-hook", shot: "She smiles at the camera and waves once.", line: "नमस्ते! फिटनेस का ज्ञान है? तो रॉयल नॉलेज चैलेंज खेलिए और इनाम जीतिए." },
