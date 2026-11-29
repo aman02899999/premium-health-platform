@@ -4,7 +4,11 @@ node_modules
 public/youtube
 holding-page
 android
-docs
+# Exclude documentation except the campaign bank imported by server code.
+docs/**
+!docs/marketing/
+docs/marketing/**
+!docs/marketing/evergreen-captions.json
 content/import
 *.log
 .env*
