@@ -37,10 +37,10 @@ const CHALLENGE_F: PresenterPromo = {
   scenes: [
     { id: "f1-hook", shot: "She smiles at the camera and waves once.", line: "नमस्ते! फिटनेस का ज्ञान है? तो रॉयल नॉलेज चैलेंज खेलिए और इनाम जीतिए." },
     { id: "f2-prize", shot: "She points to the right side of the frame, then looks back at the camera.", line: "पास करने पर सर्टिफिकेट और बैज. महीने के टॉपर को तीन महीने की फ्री मेंबरशिप." },
-    { id: "f3-more", shot: "She counts on her fingers while talking.", line: "और भी इनाम: एक महीने की मेंबरशिप, ऑनलाइन डाइट प्लान और फ्री जिम पास." },
+    { id: "f3-more", shot: "She talks to the camera with small, natural hand gestures.", line: "और भी इनाम हैं: एक महीने की मेंबरशिप, डाइट प्लान और जिम पास." },
     { id: "f4-join", shot: "She points to the right side of the frame.", line: "हिस्सा लेना आसान है. वेबसाइट पर चैलेंज खोलिए और साइन इन कीजिए." },
-    { id: "f5-play", shot: "She gestures to the right side of the frame with an open hand.", line: "अपना लेवल चुनिए, बीस सवालों के जवाब दीजिए, और अपना रिज़ल्ट तुरंत देखिए." },
-    { id: "f6-extra", shot: "She smiles and gives a thumbs up at the end of the line.", line: "रोज़ का सवाल और दोस्तों को बुलाकर एक्स्ट्रा मौका भी. खेलना बिल्कुल फ्री है." },
+    { id: "f5-play", shot: "She talks to the camera with small, natural hand gestures.", line: "अपना लेवल चुनिए, बीस सवालों के जवाब दीजिए, और रिज़ल्ट तुरंत देखिए." },
+    { id: "f6-extra", shot: "She talks to the camera and smiles warmly at the end.", line: "रोज़ का सवाल खेलिए, दोस्तों को बुलाइए, और एक्स्ट्रा मौका पाइए. खेलना फ्री है." },
   ],
 };
 
