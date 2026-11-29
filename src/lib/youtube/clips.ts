@@ -17,12 +17,16 @@ const BUCKET = "social-media";
 const base = () => (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
 const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
 const PRIVATE_BUCKET = "phone-clips-private";
+const MAX_SOURCE_BYTES = 50 * 1024 * 1024;
+const SOURCE_MIME = ["video/mp4","video/quicktime","video/x-m4v","video/webm"];
 export const clipsConfigured = () => Boolean(base() && key()) && process.env.PRIVATE_PHONE_CLIPS_ENABLED === "true";
 const storage = () => createClient(base(), key(), {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}).storage;
 async function privateBucket() {
   const client=storage();
   const {data,error}=await client.getBucket(PRIVATE_BUCKET);
   if(error||!data||data.public!==false) throw new Error("Private clip bucket unavailable");
+  const limit=Number(data.file_size_limit);
+  if(!Number.isFinite(limit)||limit<=0||limit>MAX_SOURCE_BYTES||!data.allowed_mime_types?.length||data.allowed_mime_types.some(m=>!SOURCE_MIME.includes(m))) throw new Error("Private clip bucket limits are not configured");
   return client.from(PRIVATE_BUCKET);
 }
 async function privateUpload(path:string) {
@@ -67,6 +71,17 @@ export async function startClip(ext: string, by: string): Promise<{ id: string; 
 export async function finishClip(id: string, raw: unknown): Promise<{ ok: true } | { ok: false; errors: string[] }> {
   const c = checkClipInput(raw);
   if (!c.ok) return c;
+  if (!clipsConfigured()) return {ok:false,errors:["Private video uploads are disabled"]};
+  const {rows}=await pool.query<{source_path:string}>("select source_path from public.phone_clips where id=$1 and status=\x27uploading\x27 and source_path like \x27private/clips/%\x27",[id]);
+  const path=rows[0]?.source_path;
+  if(!path) return {ok:false,errors:["No pending private upload"]};
+  const bucket=await privateBucket();
+  const slash=path.lastIndexOf("/");
+  const {data:objects,error}=await bucket.list(path.slice(0,slash),{search:path.slice(slash+1),limit:10});
+  const object=objects?.find(o=>o.name===path.slice(slash+1));
+  const size=Number(object?.metadata?.size);
+  const mime=object?.metadata?.mimetype;
+  if(error||!object||!Number.isSafeInteger(size)||size<=0||size>MAX_SOURCE_BYTES||typeof mime!=="string"||!SOURCE_MIME.includes(mime)) return {ok:false,errors:["Upload a complete supported video within 50 MB before confirming consent"]};
   const { rowCount } = await pool.query(`update public.phone_clips set hook = $2, captions = $3, medical = $4, consent = true, status = 'ready' where id = $1 and status = 'uploading' and source_path like 'private/clips/%'`, [
     id,
     c.value.hook,
