@@ -77,3 +77,11 @@ Previous completed CI: 1,585 passed / 3 failed. Staged fixes: align YouTube meta
 Live Supabase aggregate audit found recent successful posts on all three platforms and historical Facebook failures classified as permissions or token/authentication. Do not publish account-specific operational statistics, secrets, personal information or identifiers in this public repository. Live provider permissions and billing remain unverified. No database changes made for this redesign.
 
 Release in small reviewed batches: verification -> homepage and telemetry -> provider controls -> durable coordinator and migration on disposable DB -> approved asset ingestion -> admin metrics -> production smoke tests and rollback rehearsal. Keep previous Cloud Run revision for rollback; do not deploy an untested branch.
+
+## Incremental durable dispatch implementation
+
+The first coordinator increment reuses the existing RLS-protected public.automation_events ledger; no migration, new database instance, or AWS resource is needed. Set DURABLE_PUBLISH_DISPATCH=true in the server environment only after CI and rollout review. The default remains off.
+
+For scheduled Reel, social and YouTube dispatches, the static job path, scheduled UTC minute and UTC date form a unique namespaced key. Atomic INSERT ON CONFLICT DO NOTHING reserves the dispatch before the local HTTP call. Concurrent ticks cannot dispatch the same guarded slot twice. Explicit evening retry slots remain distinct. Payment recovery, daily customer/health work and status checks are not guarded by this increment. The latest tick heartbeat records duplicate slots.
+
+A failed ledger access prevents that guarded dispatch rather than bypassing the claim. A crash after claiming may miss the slot. Do not delete claims blindly: verify platform state before any manual replay. This is not a complete queue, lease/fencing system, cross-slot provider reconciliation or catch-up mechanism. Existing downstream retry behavior is unchanged. Claims accumulate about 10 rows/day under the current registry; review retention before adding a narrowly scoped cleanup. No production configuration or data changed. A disposable Postgres concurrency test was committed; latest CI is required.
