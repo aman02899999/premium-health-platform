@@ -1,3 +1,4 @@
+import { socialPublishingPaused } from "@/lib/social/publishing-policy";
 import "server-only";
 import { pool } from "@/health/db";
 import type { PostBiz } from "@/lib/growth/daily-posts";
@@ -331,7 +332,7 @@ async function uploadOneLong(now: Date, refresh: string, deps: LongDeps): Promis
  * script, found through social_posts (external_id -> theme); anything else gets tags from its title.
  */
 export async function runTagsBackfill(opts: { dry?: boolean } = {}, f: Fetch = fetch): Promise<string | TagsReport> {
-  if (!youtubeConfigured()) return "off";
+  if (socialPublishingPaused() || !youtubeConfigured()) return "off";
   const refresh = await token(REFRESH_KEY);
   if (!refresh) return "not-connected";
   const at = await accessToken(refresh, f);
@@ -366,7 +367,7 @@ export async function runTagsBackfill(opts: { dry?: boolean } = {}, f: Fetch = f
  * public.youtube_actions so nothing is posted twice.
  */
 export async function runChannelGrowth(opts: { dry?: boolean } = {}, f: Fetch = fetch): Promise<string | GrowReport> {
-  if (!youtubeConfigured()) return "off";
+  if (socialPublishingPaused() || !youtubeConfigured()) return "off";
   const refresh = await token(REFRESH_KEY);
   if (!refresh) return "not-connected";
   const at = await accessToken(refresh, f);
@@ -395,7 +396,7 @@ export async function runChannelGrowth(opts: { dry?: boolean } = {}, f: Fetch = 
  * the viewer's comment once the answer is live. See queue.ts.
  */
 export async function runCommentAnswers(now: Date, opts: { force?: boolean; dry?: boolean } = {}, f: Fetch = fetch): Promise<string | AnswerReport> {
-  if (!youtubeConfigured()) return "off";
+  if (socialPublishingPaused() || !youtubeConfigured()) return "off";
   const refresh = await token(REFRESH_KEY);
   if (!refresh) return "not-connected";
   const at = await accessToken(refresh, f);
