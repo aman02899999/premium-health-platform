@@ -5,6 +5,8 @@ export type RunnerRequest =
   | { action: "result"; id: string; result: UploadResult }
   | { action: "claim-long" }
   | { action: "result-long"; id: string; result: UploadResult }
+  | { action: "claim-clip-render" }
+  | { action: "result-clip-render"; id: string; ok: boolean }
   | { action: "claim-clip" }
   | { action: "result-clip"; id: string; result: UploadResult; uploadedFinal: boolean };
 
@@ -19,6 +21,11 @@ export function parseRunnerRequest(body: unknown, slots: readonly number[]): { o
     return typeof b.slot === "number" && slots.includes(b.slot) ? { ok: true, value: { action: "claim", slot: b.slot } } : { ok: false, error: "Unknown slot" };
   }
   if (b.action === "claim-long") return { ok: true, value: { action: "claim-long" } };
+  if (b.action === "claim-clip-render") return { ok: true, value: { action: "claim-clip-render" } };
+  if (b.action === "result-clip-render") {
+    if(typeof b.id!=="string"||!UUID.test(b.id)||typeof b.ok!=="boolean") return {ok:false,error:"Bad render result"};
+    return {ok:true,value:{action:"result-clip-render",id:b.id,ok:b.ok}};
+  }
   if (b.action === "claim-clip") return { ok: true, value: { action: "claim-clip" } };
   if (b.action === "result-clip") {
     const inner = parseRunnerRequest({ ...b, action: "result" }, slots);
