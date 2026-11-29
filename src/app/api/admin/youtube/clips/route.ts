@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   if (!isDbConfigured) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!b) return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  if (!b || typeof b !== "object" || Array.isArray(b)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   try {
     if (b.action === "start") {
       if (!clipsConfigured()) return NextResponse.json({ error: "Original video uploads are disabled until private storage is ready." }, { status: 409 });
@@ -60,6 +60,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[clips] operation failed", err instanceof Error ? err.name : "unknown");
-    return NextResponse.json({ error: (err as Error).message.startsWith("Supabase") ? (err as Error).message : "Couldn't save" }, { status: 500 });
+    return NextResponse.json({ error: "Couldn't save private clip" }, { status: 500 });
   }
 }
