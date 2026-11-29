@@ -69,10 +69,25 @@ async function clip(prompt: string, first: Buffer): Promise<Buffer | string> {
     if (!op.ok) return errorOf(op);
     if (!op.json.done) continue;
     if (op.json.error) return `failed: ${JSON.stringify(op.json.error).slice(0, 200)}`;
-    const v = ((op.json.response as { videos?: { bytesBase64Encoded?: string }[] } | undefined)?.videos ?? [])[0];
-    return v?.bytesBase64Encoded ? Buffer.from(v.bytesBase64Encoded, "base64") : "no video returned (safety filter?)";
+    const resp = op.json.response as { videos?: { bytesBase64Encoded?: string }[]; raiMediaFilteredReasons?: string[] } | undefined;
+    const v = (resp?.videos ?? [])[0];
+    return v?.bytesBase64Encoded ? Buffer.from(v.bytesBase64Encoded, "base64") : `no video returned (filtered: ${(resp?.raiMediaFilteredReasons ?? []).join("; ").slice(0, 200) || "no reason given"})`;
   }
   return "timed out after 10 minutes";
+}
+
+/** Safety filters are not deterministic: try the scene's still twice, then a still that already passed. */
+async function clipWithRetry(prompt: string, first: Buffer, safe: Buffer | null): Promise<{ out: Buffer | string; tries: string[] }> {
+  const tries: string[] = [];
+  const frames = [first, first, ...(safe ? [safe] : [])];
+  for (const [i, frame] of frames.entries()) {
+    if (i) await sleep(10_000);
+    const out = await clip(prompt, frame);
+    if (typeof out !== "string") return { out, tries: [...tries, i === 2 ? "passed on the safe still" : `passed on try ${i + 1}`] };
+    tries.push(out);
+    if (!/filter|guidelines/i.test(out)) break;
+  }
+  return { out: tries[tries.length - 1] ?? "no attempt", tries };
 }
 
 async function main() {
@@ -94,7 +109,10 @@ async function main() {
     if (!lines.some((l) => l.includes("saved"))) process.exitCode = 1;
     return;
   }
-  const scenes = promo.scenes.slice(start, start + count);
+  const ids = (process.env.IDS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const scenes = ids.length ? promo.scenes.filter((s) => ids.includes(s.id)) : promo.scenes.slice(start, start + count);
+  const safePath = path.join(process.cwd(), `scripts/gemini/presenter/${promo.id}-safe.png`);
+  const safe = existsSync(safePath) ? readFileSync(safePath) : null;
   const problems = scenes.flatMap(sceneProblems);
   if (problems.length) throw new Error(`script breaks the house rules: ${problems.join(", ")}`);
   const basePath = path.join(process.cwd(), `scripts/gemini/presenter/${promo.id}-base.png`);
@@ -107,10 +125,10 @@ async function main() {
     if (!base) { base = img; writeFileSync(path.join(OUT, `${promo.id}-base.png`), img); }
     if (stillsOnly) { lines.push(`- ${s.id}: still saved`); continue; }
     await sleep(10_000);
-    const vid = await clip(presenterClipPrompt(promo, s), img);
-    if (typeof vid === "string") { lines.push(`- ${s.id}: clip FAILED (${vid})`); continue; }
+    const { out: vid, tries } = await clipWithRetry(presenterClipPrompt(promo, s), img, safe);
+    if (typeof vid === "string") { lines.push(`- ${s.id}: clip FAILED (${tries.join(" | ")})`); continue; }
     writeFileSync(path.join(OUT, `${promo.id}-${s.id}.mp4`), vid);
-    lines.push(`- ${s.id}: still + clip saved (${Math.round(vid.length / 1024)} KB, ${videoModels[0]}). Line: ${s.line}`);
+    lines.push(`- ${s.id}: still + clip saved (${Math.round(vid.length / 1024)} KB, ${videoModels[0]}, ${tries.join(", ")}). Line: ${s.line}`);
   }
   lines.push("", "Before use: ASR-check every clip against its line; label as AI-generated when posting; end card has music only.");
   const readme = lines.join("\n");

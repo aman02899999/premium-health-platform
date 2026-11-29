@@ -25,6 +25,9 @@ on:
       count:
         description: "How many prompts (images up to 20, videos up to 10)"
         default: "4"
+      ids:
+        description: "presenter only: comma-separated scene ids to (re)make, e.g. f1-hook,f3-more (overrides start/count)"
+        default: ""
       stills_only:
         description: "presenter only: make the face options / stills, no video"
         type: boolean
@@ -63,6 +66,7 @@ jobs:
           START: ${{ inputs.start }}
           COUNT: ${{ inputs.count }}
           STILLS_ONLY: ${{ inputs.stills_only }}
+          IDS: ${{ inputs.ids }}
         run: |
           export GCP_ACCESS_TOKEN="$(gcloud auth print-access-token)"
           echo "::add-mask::$GCP_ACCESS_TOKEN"
