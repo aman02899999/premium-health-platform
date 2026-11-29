@@ -3,6 +3,7 @@ import { DEFAULT_POSTS } from "./default-posts";
 import { HINGLISH_POSTS } from "./hinglish-posts";
 import { LOCAL_POSTS } from "./local-posts";
 import { OFFERS } from "../offers";
+import { DEFAULT_QUICK_LINKS } from "../quick-links-config";
 
 // Seed content used until the admin saves their own. Facts about the gym come
 // from its public listings (Google Business Profile, Justdial, Instagram).
@@ -283,5 +284,6 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   theme: { primary: "#e8394b", secondary: "#04466d", look: "royal" },
   offers: OFFERS,
+  quickLinks: DEFAULT_QUICK_LINKS,
   announcement: "Couple membership: train together from ₹3,000/month for two · Free trial for new members",
 };
