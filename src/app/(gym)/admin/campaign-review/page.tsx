@@ -5,6 +5,9 @@ import { revalidatePath } from "next/cache";
 import { adminRole, adminIdentity } from "@/lib/auth";
 import { isDbConfigured, pool } from "@/health/db";
 import { reviewableCampaigns, reviewMatches } from "@/lib/social/evergreen-review";
+import { finalCaptionOptions, finalPosterDraft, MAX_POSTER_BYTES, type MetaPlatform, type Language } from "@/lib/social/evergreen-final";
+import { PosterReviewForm } from "@/components/admin/hub/PosterReviewForm";
+import sharp from "sharp";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title:"Campaign review · Admin", robots:{index:false,follow:false} };
@@ -27,6 +30,36 @@ async function changeReview(form: FormData) {
   revalidatePath("/admin/campaign-review");
 }
 
+async function approvePoster(form: FormData) {
+  "use server";
+  const role=await adminRole();
+  if(role!=="owner"&&role!=="manager") throw new Error("Forbidden");
+  if(!isDbConfigured) throw new Error("Review storage unavailable");
+  const campaign=reviewableCampaigns().find(c=>c.concept.id===form.get("id"));
+  const option=campaign && finalCaptionOptions(campaign.concept.id).find(c=>c.platform===form.get("platform")&&c.language===form.get("language"));
+  const file=form.get("poster");
+  if(!campaign||campaign.version!==form.get("version")||!option||form.get("confirmed")!=="yes"||!(file instanceof File)||file.size===0||file.size>MAX_POSTER_BYTES||file.type!=="image/jpeg") throw new Error("Invalid or outdated poster review");
+  const bytes=Buffer.from(await file.arrayBuffer());
+  const image=sharp(bytes,{limitInputPixels:1080*1350});
+  const meta=await image.metadata();
+  if(meta.format!=="jpeg"||meta.width!==1080||meta.height!==1350) throw new Error("Expected a 1080×1350 JPEG");
+  await image.stats(); // Decode to reject corrupt image content before recording approval.
+  const draft=finalPosterDraft({id:campaign.concept.id,copyVersion:campaign.version,platform:option.platform as MetaPlatform,language:option.language as Language,bytes});
+  const key="evergreen-final:"+campaign.concept.id+":"+draft.platform+":"+draft.language;
+  const value={...draft,approved:true,by:(await adminIdentity()).slice(0,200)};
+  // Record only the exact version and metadata. No image bytes, public upload or publisher call.
+  // Copy approval must still be current when the final record is written.
+  const result=await pool.query(
+    `insert into public.system_status(key,value,updated_at)
+      select $1,$2::jsonb,now() from public.system_status
+      where key=$3 and value->>'version'=$4 and value->'approved'='true'::jsonb
+      on conflict(key) do update set value=excluded.value,updated_at=excluded.updated_at`,
+    [key,JSON.stringify(value),prefix+campaign.concept.id,campaign.version]
+  );
+  if(result.rowCount!==1) throw new Error("Current copy approval required");
+  revalidatePath("/admin/campaign-review");
+}
+
 export default async function CampaignReviewPage(){
   const role = await adminRole();
   if (!role) redirect("/admin/login");
@@ -34,11 +67,11 @@ export default async function CampaignReviewPage(){
   const campaigns = reviewableCampaigns();
   const reviews = isDbConfigured ? await pool.query<{key:string;value:unknown;updated_at:Date}>(
     "select key,value,updated_at from public.system_status where key = any($1::text[])",
-    [campaigns.map(c=>prefix+c.concept.id)]
+    [campaigns.flatMap(c=>[prefix+c.concept.id,...finalCaptionOptions(c.concept.id).map(o=>"evergreen-final:"+c.concept.id+":"+o.platform+":"+o.language)])]
   ).then(r=>r.rows).catch(()=>null) : null;
   return <main className="mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-8 sm:px-6">
     <Link href="/admin" className="text-sm font-semibold text-sky hover:underline">← Command Center</Link>
-    <header><p className="text-xs font-bold uppercase tracking-widest text-sky">Marketing library</p><h1 className="font-display mt-2 text-4xl text-white">Campaign copy review</h1><p className="mt-2 text-sm text-white/70">Approve the exact campaign wording and destination. Artwork, translated text layout, audio and platform publishing require separate review. Nothing is posted from this screen.</p></header>
+    <header><p className="text-xs font-bold uppercase tracking-widest text-sky">Marketing library</p><h1 className="font-display mt-2 text-4xl text-white">Campaign copy review</h1><p className="mt-2 text-sm text-white/70">Approve the exact campaign wording and destination. After copy approval, review an exported JPEG and its exact platform caption. Video, audio and live publishing remain separate. Nothing is posted from this screen.</p></header>
     {!reviews && <p className="rounded-xl border border-amber-400/30 p-4 text-amber-100">Review storage unavailable. Approvals cannot be verified or changed.</p>}
     {campaigns.map(({concept,captions,version})=>{
       const row=reviews?.find(r=>r.key===prefix+concept.id);
@@ -54,6 +87,14 @@ export default async function CampaignReviewPage(){
           <button name="action" value={approved?"revoke":"approve"} disabled={!reviews} className="rounded-xl border border-sky/50 px-4 py-2 text-sm font-semibold text-sky disabled:opacity-40">{approved?"Revoke copy approval":"Approve exact copy"}</button>
           <span className="text-xs text-white/60">Version {version.slice(0,12)}{approved&&row?" · "+new Date(row.updated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST":""}</span>
         </form>
+        {approved&&reviews&&<>
+          <PosterReviewForm id={concept.id} version={version} options={finalCaptionOptions(concept.id)} maxBytes={MAX_POSTER_BYTES} approve={approvePoster}/>
+          <dl className="mt-3 space-y-1 text-xs text-white/65">{finalCaptionOptions(concept.id).map(o=>{
+            const final=reviews.find(r=>r.key==="evergreen-final:"+concept.id+":"+o.platform+":"+o.language);
+            const v=final?.value as {approved?:boolean;copyVersion?:string;version?:string}|undefined;
+            return <div key={o.platform+o.language} className="flex flex-wrap justify-between gap-2"><dt>{o.platform} · {o.language}</dt><dd>{v?.approved===true&&v.copyVersion===version&&typeof v.version==="string"?"Fingerprint recorded · "+v.version.slice(0,12):"No current final review"}</dd></div>;
+          })}</dl>
+        </>}
       </section>;
     })}
   </main>;
