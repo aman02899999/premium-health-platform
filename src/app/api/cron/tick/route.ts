@@ -3,6 +3,7 @@ import { cronAuthorized } from "@/lib/cron-auth";
 import { dueJobs } from "@/lib/cron-schedule";
 import { localGet } from "@/lib/local-get";
 import { paymentSafetyNet } from "@/lib/payments/safety-net";
+import { recordStatus } from "@/lib/growth/system-status";
 
 export const dynamic = "force-dynamic";
 // The slowest job (a Reel render) takes a few minutes; Cloud Run's request timeout is set to 15 min.
@@ -30,5 +31,11 @@ export async function GET(req: Request) {
       console.error(`[tick] ${job.path} failed:`, (err as Error).message);
     }
   }
-  return NextResponse.json({ ok: true, at: now.toISOString(), payments: { ok: payments.ok, checked: payments.checked, recovered: payments.recovered, plansFinished: payments.plansFinished }, ran }, { headers: { "cache-control": "no-store" } });
+  const failed = Object.entries(ran).filter(([, status]) => typeof status !== "number" || status < 200 || status >= 300).map(([path]) => path);
+  const ok = payments.ok && failed.length === 0;
+  const summary = { ok, at: now.toISOString(), payments: { ok: payments.ok, checked: payments.checked, recovered: payments.recovered, plansFinished: payments.plansFinished }, attempted: Object.keys(ran).length, failed };
+  // Record only job names and counts. Keep HTTP 200 for completed orchestration:
+  // blind retries of external side effects are not a safe recovery mechanism.
+  await recordStatus("cron-tick", summary);
+  return NextResponse.json({ ...summary, ran }, { headers: { "cache-control": "no-store" } });
 }
