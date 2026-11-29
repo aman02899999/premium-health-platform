@@ -145,7 +145,7 @@ export function CertificateArt(p: CertificateArtProps) {
 
         {/* Recipient */}
         <div style={{ fontSize: 26, color: "rgba(255,255,255,.72)", marginTop: 26 }}>This certificate is proudly presented to</div>
-        <div style={{ fontFamily: "Great Vibes", fontSize: 128, lineHeight: 1.1, color: "#fff" }}>{p.name}</div>
+        <div style={{ fontWeight: 800, fontSize: 76, lineHeight: 1.2, letterSpacing: 1, color: "#fff", marginTop: 10, marginBottom: 14 }}>{p.name}</div>
         <div style={{ width: 820, height: 2, display: "flex", background: "linear-gradient(90deg,transparent,#d9b45a,transparent)" }} />
         <div style={{ fontSize: 27, color: "rgba(255,255,255,.88)", marginTop: 18, textAlign: "center", maxWidth: 1200, display: "flex", justifyContent: "center" }}>
           {`for passing the ${levelName(p.level)} level of the Royal Knowledge Challenge${tier === "bronze" ? "" : ` with ${medal.label[0]}${medal.label.slice(1).toLowerCase()} distinction`}.`}
