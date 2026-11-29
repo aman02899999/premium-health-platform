@@ -1,3 +1,4 @@
+import { socialPublishingPaused } from "@/lib/social/publishing-policy";
 // YouTube Data API v3: sign-in (OAuth), token refresh and the resumable video upload. The owner
 // makes the Google Cloud OAuth client and puts YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET in
 // Vercel; the channel is then connected from Admin with one click, and the refresh token Google
@@ -17,7 +18,7 @@ const CHANNELS_URL = "https://www.googleapis.com/youtube/v3/channels?part=snippe
 
 export const youtubeConfigured = () => Boolean(process.env.YOUTUBE_CLIENT_ID && process.env.YOUTUBE_CLIENT_SECRET);
 /** The off switch: YOUTUBE_SHORTS=off in Vercel stops every upload without a deploy. */
-export const youtubeShortsOn = () => youtubeConfigured() && process.env.YOUTUBE_SHORTS !== "off";
+export const youtubeShortsOn = () => youtubeConfigured() && process.env.YOUTUBE_SHORTS !== "off" && !socialPublishingPaused();
 /** "public" (the default), "unlisted" or "private". Google keeps uploads private anyway until the API project passes its audit. */
 export function youtubePrivacy(): "public" | "unlisted" | "private" {
   const p = process.env.YOUTUBE_PRIVACY;
