@@ -139,7 +139,7 @@ export async function claimClip(token: string, phone: string, privacy: VideoMeta
 /** The runner's report. A failed clip can be posted again from Admin (it goes back to ready). */
 export async function recordClip(id: string, result: UploadResult, uploadedFinal: boolean): Promise<boolean> {
   const { rowCount } = await pool.query(
-    `update public.phone_clips set status = $2, youtube_id = $3, youtube_url = $4, error = $5, final_path = $6 where id = $1 and status = 'pending'`,
+    `update public.phone_clips set status = $2, youtube_id = $3, youtube_url = $4, error = $5, final_path = $6 where id = $1 and status = 'pending' and coalesce(error,'') not in ('Private render in progress','Private draft awaiting final approval')`,
     [id, result.ok ? "published" : "failed", result.ok ? result.id : null, result.ok ? result.url : null, result.ok ? null : result.error.slice(0, 300), result.ok && uploadedFinal ? finalPath(id) : null],
   );
   return (rowCount ?? 0) > 0;
@@ -208,6 +208,7 @@ export async function claimClipRender():Promise<ClipRenderJob|null> {
 }
 
 export async function recordClipRender(id:string,ok:boolean):Promise<boolean> {
+  if(!clipsConfigured()||process.env.PRIVATE_CLIP_RENDER_ENABLED!=="true") return false;
   if(ok){
     const bucket=await privateBucket();
     const {data,error}=await bucket.list("private/clips/"+id,{search:"draft.mp4",limit:10});
