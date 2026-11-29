@@ -44,6 +44,12 @@ try {
   await see(meal.getByRole("button",{name:"Egg breakfast plate",exact:true}));
   await see(meal.getByText("310 kcal",{exact:true}));
   console.log(width+"px meal calculator OK");
+  await go("/membership");
+  const budget=page.getByPlaceholder("No budget limit");
+  await budget.fill("1");
+  await page.getByRole("button",{name:"Commit to 6 months",exact:true}).click();
+  await see(page.getByText("No eligible recommendation matches your selections. Adjust your budget or speak with our team.",{exact:true}));
+  console.log(width+"px membership budget guard OK");
   await go("/library");
   const finder=page.locator('section[aria-labelledby="product-finder-heading"]');
   await press(finder,"Strength & muscle");
