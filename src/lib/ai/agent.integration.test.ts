@@ -28,6 +28,7 @@ describe.skipIf(!url)("AI agent on a real database", () => {
     process.env.WHATSAPP_TOKEN = "wa-token";
     process.env.WHATSAPP_PHONE_NUMBER_ID = "123";
     process.env.ANTHROPIC_API_KEY = "test-key";
+    process.env.ALLOW_PAID_CUSTOMER_AI = "true";
     delete process.env.SOCIAL_AUTO_REPLY;
     delete process.env.COACH_EMAIL;
     vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
@@ -66,6 +67,7 @@ describe.skipIf(!url)("AI agent on a real database", () => {
   });
   afterAll(async () => {
     vi.unstubAllGlobals();
+    delete process.env.ALLOW_PAID_CUSTOMER_AI;
     await pool.end();
   });
 
@@ -171,11 +173,25 @@ describe.skipIf(!url)("AI agent on a real database", () => {
     expect(s.today.costUsd).toBeGreaterThanOrEqual(0);
   });
 
+  it("does not call paid AI when the owner has not opted in", async () => {
+    delete process.env.ALLOW_PAID_CUSTOMER_AI;
+    try {
+      await save({});
+      expect(await social.handleInbound(msg("919811100010", "Is there bike parking?"))).toBe("replied");
+      expect(claude).toHaveLength(0);
+      expect((wa[0] as { type: string }).type).toBe("interactive");
+      expect((await agent.draftAnswer({ question: "Is there bike parking?" })).ok).toBe(false);
+      expect(claude).toHaveLength(0);
+    } finally {
+      process.env.ALLOW_PAID_CUSTOMER_AI = "true";
+    }
+  });
+
   it("says plainly when the key is missing", async () => {
     const key = process.env.ANTHROPIC_API_KEY;
     delete process.env.ANTHROPIC_API_KEY;
     try {
-      expect(await agent.draftAnswer({ question: "hello there" })).toEqual({ ok: false, error: "The AI agent needs ANTHROPIC_API_KEY in Vercel." });
+      expect(await agent.draftAnswer({ question: "hello there" })).toEqual({ ok: false, error: "Paid customer AI is disabled or its API key is missing. Use the existing rule-based replies or enable paid inference only after owner approval." });
     } finally {
       process.env.ANTHROPIC_API_KEY = key;
     }
