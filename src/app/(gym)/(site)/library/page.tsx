@@ -12,6 +12,7 @@ import { ratingSummaries, type RatingSummary } from "@/lib/library/reviews";
 import { PageHero } from "@/components/ui/Section";
 import { AddToCart } from "@/components/library/AddToCart";
 import { BundleCard } from "@/components/library/BundleCard";
+import { ProductFinder } from "@/components/library/ProductFinder";
 import { LibraryGrid } from "@/components/library/LibraryGrid";
 
 // Daily safety net; approving a review in admin refreshes these pages at once (revalidatePath).
@@ -48,6 +49,7 @@ export default async function LibraryPage() {
         intro={`${BOOKS.length} premium guides on strength, nutrition, yoga, meditation, psychology and health — written for Indian lives. Buy one book, a combo for your goal, or own the whole library.`}
       />
 
+      <ProductFinder />
       <section id="complete" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="glass brand-border grid gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
