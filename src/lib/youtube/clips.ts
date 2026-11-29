@@ -1,4 +1,4 @@
-import { socialPublishingPaused } from "@/lib/social/publishing-policy";
+import { socialPublishingPaused, platformPublishingAllowed } from "@/lib/social/publishing-policy";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { pool } from "@/health/db";
@@ -118,7 +118,9 @@ export async function retryClip(id: string): Promise<void> {
  */
 export async function shareClipsAsReels(phone: string): Promise<string> {
   if (socialPublishingPaused()) return "paused";
-  if (!instagramConfigured() && !facebookConfigured()) return "instagram/facebook not connected";
+  const igEnabled = instagramConfigured() && platformPublishingAllowed("instagram");
+  const fbEnabled = facebookConfigured() && platformPublishingAllowed("facebook");
+  if (!igEnabled && !fbEnabled) return "instagram/facebook not connected or publishing paused";
   const { rows } = await pool.query<{ id: string; hook: string; captions: string[]; medical: boolean; final_path: string; reel_status: string | null }>(
     `select id, hook, captions, medical, final_path, reel_status from public.phone_clips
       where status = 'published' and final_path is not null and (reel_status is null or reel_status like 'retry%') order by created_at limit 1`,
@@ -127,8 +129,8 @@ export async function shareClipsAsReels(phone: string): Promise<string> {
   if (!r) return "nothing to share";
   const caption = clipReelCaption({ hook: r.hook, captions: r.captions, consent: true, medical: r.medical }, phone);
   const url = publicUrl(r.final_path);
-  const ig = instagramConfigured() ? await publishInstagramReel(url, caption) : null;
-  const fb = facebookConfigured() ? await publishFacebookReel(url, caption) : null;
+  const ig = igEnabled ? await publishInstagramReel(url, caption) : null;
+  const fb = fbEnabled ? await publishFacebookReel(url, caption) : null;
   const ok = (ig?.ok ?? false) || (fb?.ok ?? false);
   const errors = [ig && !ig.ok ? `IG: ${ig.error}` : "", fb && !fb.ok ? `FB: ${fb.error}` : ""].filter(Boolean).join("; ");
   // An expired or rejected token isn't the clip's fault: it waits, untouched, until the token is fixed.
