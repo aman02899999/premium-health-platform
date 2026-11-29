@@ -21,12 +21,20 @@ describe("presenter promo", () => {
   });
 
   it("keeps the still silent-faced and text-free", () => {
-    expect(presenterStillPrompt(p, p.scenes[1])).toMatch(/mouth is closed.*No text/);
+    expect(presenterStillPrompt(p, p.scenes[1])).toMatch(/Mouth closed.*No text/);
   });
 
   it("flags digits, urgency and long lines", () => {
     expect(sceneProblems({ id: "x", shot: "", line: "सिर्फ आज 5000 रुपये" })).toHaveLength(1);
     expect(sceneProblems({ id: "y", shot: "", line: "अ".repeat(120) })[0]).toMatch(/max/);
+  });
+
+  it("offers a 25-year-old woman on green screen with two extra looks", () => {
+    const f = presenterPromo("challenge-f");
+    expect(f.presenter).toMatch(/woman about 25/);
+    expect(f.setting).toMatch(/chroma-key green/);
+    expect(f.looks).toHaveLength(2);
+    expect(f.scenes.flatMap(sceneProblems)).toEqual([]);
   });
 
   it("falls back to the challenge promo for unknown ids", () => {

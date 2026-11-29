@@ -17,7 +17,7 @@ on:
       set:
         description: "Prompt set: default (gym stock) or anatomy (medical renders + food close-ups) or habits (Desi Habit Science Reels) or supplements / supplements2 (Supplement Myth Buster) or bloodlab / labseries / labseries2 / labseries3 (Lab Ke Andar Reels) or egg (egg science Reel) or hormones / hormones2 (Steroid aur Peptide Ka Sach)"
         type: choice
-        options: [default, anatomy, habits, supplements, supplements2, bloodlab, labseries, labseries2, labseries3, egg, hormones, hormones2, challenge]
+        options: [default, anatomy, habits, supplements, supplements2, bloodlab, labseries, labseries2, labseries3, egg, hormones, hormones2, challenge, challenge-f]
         default: default
       start:
         description: "First prompt number (0 = the first)"
@@ -25,6 +25,10 @@ on:
       count:
         description: "How many prompts (images up to 20, videos up to 10)"
         default: "4"
+      stills_only:
+        description: "presenter only: make the face options / stills, no video"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -58,6 +62,7 @@ jobs:
           SET: ${{ inputs.set }}
           START: ${{ inputs.start }}
           COUNT: ${{ inputs.count }}
+          STILLS_ONLY: ${{ inputs.stills_only }}
         run: |
           export GCP_ACCESS_TOKEN="$(gcloud auth print-access-token)"
           echo "::add-mask::$GCP_ACCESS_TOKEN"

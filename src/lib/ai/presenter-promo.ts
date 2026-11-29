@@ -5,7 +5,8 @@
 // Plain module so the Action script and the tests can both use it.
 
 export type PresenterScene = { id: string; shot: string; line: string };
-export type PresenterPromo = { id: string; presenter: string; setting: string; scenes: PresenterScene[] };
+/** `looks`: other presenter descriptions to offer as options (stills only, scene 1). */
+export type PresenterPromo = { id: string; presenter: string; setting: string; scenes: PresenterScene[]; looks?: string[] };
 
 const CHALLENGE: PresenterPromo = {
   id: "challenge",
@@ -21,18 +22,39 @@ const CHALLENGE: PresenterPromo = {
   ],
 };
 
-const PROMOS: Record<string, PresenterPromo> = { challenge: CHALLENGE };
+// Owner, 29 Nov: a woman of about 25 instead, standing in the left corner over a screen recording
+// of the real /challenge page. She is shot on chroma-key green so the page can go behind her.
+const WOMAN = "a fictional, AI-generated Indian woman about 25 years old, a friendly professional fitness coach, beautiful natural face with a defined jawline, warm Indian skin tone, long straight black hair, natural light makeup, confident warm smile. She is not a celebrity and does not resemble any real person.";
+const CHALLENGE_F: PresenterPromo = {
+  id: "challenge-f",
+  presenter: `Waist-up shot of ${WOMAN} She wears a fitted black full-sleeve athletic top with no text or logo.`,
+  setting: "Plain flat solid chroma-key green background (#00B140), evenly lit, no shadows, nothing else in the background. She stands turned slightly toward the right side of the frame, as if presenting a screen beside her.",
+  looks: [
+    `Waist-up shot of ${WOMAN} Hair open and falling over one shoulder. She wears a fitted maroon athletic zip jacket over a black top, no text or logo.`,
+    `Waist-up shot of ${WOMAN} Hair in a high sleek ponytail. She wears a fitted white athletic t-shirt with no text or logo.`,
+  ],
+  scenes: [
+    { id: "f1-hook", shot: "She smiles at the camera and waves once.", line: "नमस्ते! फिटनेस का ज्ञान है? तो रॉयल नॉलेज चैलेंज खेलिए और इनाम जीतिए." },
+    { id: "f2-prize", shot: "She points to the right side of the frame, then looks back at the camera.", line: "पास करने पर सर्टिफिकेट और बैज. महीने के टॉपर को तीन महीने की फ्री मेंबरशिप." },
+    { id: "f3-more", shot: "She counts on her fingers while talking.", line: "और भी इनाम: एक महीने की मेंबरशिप, ऑनलाइन डाइट प्लान और फ्री जिम पास." },
+    { id: "f4-join", shot: "She points to the right side of the frame.", line: "हिस्सा लेना आसान है. वेबसाइट पर चैलेंज खोलिए और साइन इन कीजिए." },
+    { id: "f5-play", shot: "She gestures to the right side of the frame with an open hand.", line: "अपना लेवल चुनिए, बीस सवालों के जवाब दीजिए, और अपना रिज़ल्ट तुरंत देखिए." },
+    { id: "f6-extra", shot: "She smiles and gives a thumbs up at the end of the line.", line: "रोज़ का सवाल और दोस्तों को बुलाकर एक्स्ट्रा मौका भी. खेलना बिल्कुल फ्री है." },
+  ],
+};
+
+const PROMOS: Record<string, PresenterPromo> = { challenge: CHALLENGE, "challenge-f": CHALLENGE_F };
 
 export const presenterPromo = (id: string | undefined): PresenterPromo => PROMOS[id ?? ""] ?? CHALLENGE;
 
 const LOOK = "Photorealistic, natural skin texture, shallow depth of field, vertical 9:16 framing. No text, captions, subtitles, logos or watermarks anywhere in the frame.";
 
 /** The still that every clip starts from, so the same face appears in every scene. */
-export const presenterStillPrompt = (p: PresenterPromo, s: PresenterScene) => `${p.presenter} ${p.setting} ${s.shot} His mouth is closed, relaxed expression. ${LOOK}`;
+export const presenterStillPrompt = (p: PresenterPromo, s: PresenterScene) => `${p.presenter} ${p.setting} ${s.shot} Mouth closed, relaxed expression. ${LOOK}`;
 
 /** Veo prompt: the exact Hindi line in quotes, spoken once, nothing else said, no music. */
 export const presenterClipPrompt = (p: PresenterPromo, s: PresenterScene) =>
-  `${p.presenter} ${p.setting} ${s.shot} He speaks clearly in Hindi, in a warm, confident, natural voice, at a relaxed pace, with accurate lip movement, and says exactly: "${s.line}" He says nothing else. Audio: only his voice and quiet gym room tone, no music, no other voices. ${LOOK}`;
+  `${p.presenter} ${p.setting} ${s.shot} The presenter speaks clearly in Hindi, in a warm, confident, natural voice, at a relaxed pace, with accurate lip movement, and says exactly: "${s.line}" Nothing else is said. Audio: only the presenter's voice and quiet room tone, no music, no other voices. ${LOOK}`;
 
 /** Lines must fit an 8-second clip with a short pause at each end (about 7 s of speech). */
 export const MAX_LINE_CHARS = 95;

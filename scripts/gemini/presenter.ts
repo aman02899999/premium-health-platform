@@ -18,7 +18,7 @@ const project = process.env.GCP_PROJECT_ID;
 if (!token || !project) throw new Error("GCP_ACCESS_TOKEN and GCP_PROJECT_ID are required");
 const promo = presenterPromo(process.env.PROMO);
 const start = Math.max(0, Number(process.env.START) || 0);
-const count = Math.max(1, Math.min(5, Number(process.env.COUNT) || 1));
+const count = Math.max(1, Math.min(6, Number(process.env.COUNT) || 1));
 const stillsOnly = process.env.STILLS_ONLY === "true";
 // Full Veo 3.1 for speech (better lips than fast); fast is the fallback.
 let videoModels = modelOrder(process.env.VIDEO_MODEL, ["veo-3.1-generate-001", ...VIDEO_MODELS]);
@@ -77,6 +77,23 @@ async function clip(prompt: string, first: Buffer): Promise<Buffer | string> {
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
+  if (stillsOnly && promo.looks?.length && !existsSync(path.join(process.cwd(), `scripts/gemini/presenter/${promo.id}-base.png`))) {
+    // Options for the owner to pick a face: scene 1 in every look, no video.
+    const looks = [promo.presenter, ...promo.looks];
+    const lines = [`Presenter options, ${new Date().toISOString().slice(0, 10)}`, ""];
+    for (const [i, look] of looks.entries()) {
+      if (i) await sleep(6_000);
+      const img = await still(presenterStillPrompt({ ...promo, presenter: look }, promo.scenes[0]), null);
+      const name = `${promo.id}-option-${i + 1}.png`;
+      if (typeof img === "string") { lines.push(`- ${name}: FAILED (${img})`); continue; }
+      writeFileSync(path.join(OUT, name), img);
+      lines.push(`- ${name}: saved`);
+    }
+    writeFileSync(path.join(OUT, "README.txt"), `${lines.join("\n")}\n`);
+    console.log(lines.join("\n"));
+    if (!lines.some((l) => l.includes("saved"))) process.exitCode = 1;
+    return;
+  }
   const scenes = promo.scenes.slice(start, start + count);
   const problems = scenes.flatMap(sceneProblems);
   if (problems.length) throw new Error(`script breaks the house rules: ${problems.join(", ")}`);
