@@ -3,6 +3,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShortDeps } from "./automation";
 import type { VideoMeta } from "./client";
+import { shortTitle } from "./shorts-core";
 
 vi.mock("server-only", () => ({}));
 
@@ -67,7 +68,7 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
   it("three slots upload three different scripts in bank order, each once, with title, description and tags", async () => {
     await connect();
     for (const s of [1, 2, 3] as const) expect(await yt.runShort(s, now, biz, deps)).toMatch(/^published https:\/\/youtube.com\/shorts\/vid/);
-    expect(uploads.map((u) => u.title)).toEqual(bank.SHORTS.slice(0, 3).map((s) => `${s.hook} #shorts`));
+    expect(uploads.map((u) => u.title)).toEqual(bank.SHORTS.slice(0, 3).map(shortTitle));
     expect(uploads.every((u) => u.privacy === "public" && u.tags.length > 3 && u.description.includes("+91 88518 30081"))).toBe(true);
     const r = await rows();
     expect(r.map((x) => [x.channel, x.date, x.theme, x.status])).toEqual([
@@ -80,7 +81,7 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
     expect(uploads).toHaveLength(3);
     // The next day carries on with the next scripts.
     await yt.runShort(1, new Date("2026-11-07T02:30:00Z"), biz, deps);
-    expect(uploads.at(-1)!.title).toBe(`${bank.SHORTS[3].hook} #shorts`);
+    expect(uploads.at(-1)!.title).toBe(shortTitle(bank.SHORTS[3]));
     expect((await yt.youtubeStatus()).left).toBe(bank.SHORTS.length - 4);
   });
 
