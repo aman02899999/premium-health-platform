@@ -8,6 +8,8 @@ import { reviewableCampaigns, reviewMatches } from "@/lib/social/evergreen-revie
 import { finalCaptionOptions, finalPosterDraft, MAX_POSTER_BYTES, type MetaPlatform, type Language } from "@/lib/social/evergreen-final";
 import { PosterReviewForm } from "@/components/admin/hub/PosterReviewForm";
 import sharp from "sharp";
+import { queuePoster, evergreenQueueEnabled } from "@/lib/social/evergreen-queue";
+import { todayIST, addDays } from "@/lib/growth/dates";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title:"Campaign review · Admin", robots:{index:false,follow:false} };
@@ -45,6 +47,12 @@ async function approvePoster(form: FormData) {
   if(meta.format!=="jpeg"||meta.width!==1080||meta.height!==1350) throw new Error("Expected a 1080×1350 JPEG");
   await image.stats(); // Decode to reject corrupt image content before recording approval.
   const draft=finalPosterDraft({id:campaign.concept.id,copyVersion:campaign.version,platform:option.platform as MetaPlatform,language:option.language as Language,bytes});
+  if(form.get("intent")==="queue"){
+    await queuePoster(draft,bytes,form.get("scheduledDate"));
+    revalidatePath("/admin/campaign-review");
+    return;
+  }
+  if(form.get("intent")!=="approve") throw new Error("Unknown review action");
   const key="evergreen-final:"+campaign.concept.id+":"+draft.platform+":"+draft.language;
   const value={...draft,approved:true,by:(await adminIdentity()).slice(0,200)};
   // Record only the exact version and metadata. No image bytes, public upload or publisher call.
@@ -77,6 +85,17 @@ async function revokePoster(form: FormData) {
   revalidatePath("/admin/campaign-review");
 }
 
+async function cancelQueuedPoster(form: FormData) {
+  "use server";
+  const role=await adminRole();
+  if(role!=="owner"&&role!=="manager") throw new Error("Forbidden");
+  if(!isDbConfigured) throw new Error("Queue storage unavailable");
+  const version=form.get("queueVersion");
+  if(typeof version!=="string"||!/^[a-f0-9]{64}$/.test(version)) throw new Error("Invalid job");
+  await pool.query("update public.evergreen_publish_queue set status='blocked',reason='Cancelled by reviewer',image_bytes=null,updated_at=now() where version=$1 and status='queued'",[version]);
+  revalidatePath("/admin/campaign-review");
+}
+
 export default async function CampaignReviewPage(){
   const role = await adminRole();
   if (!role) redirect("/admin/login");
@@ -86,10 +105,18 @@ export default async function CampaignReviewPage(){
     "select key,value,updated_at from public.system_status where key = any($1::text[])",
     [campaigns.flatMap(c=>[prefix+c.concept.id,...finalCaptionOptions(c.concept.id).map(o=>"evergreen-final:"+c.concept.id+":"+o.platform+":"+o.language)])]
   ).then(r=>r.rows).catch(()=>null) : null;
+  const queue = isDbConfigured ? await pool.query<{version:string;campaign:string;platform:string;language:string;scheduled_date:string;status:string;reason:string|null}>("select version,campaign,platform,language,scheduled_date::text,status,reason from public.evergreen_publish_queue order by scheduled_date desc,platform limit 36").then(r=>r.rows).catch(()=>null) : null;
+  const scheduling = evergreenQueueEnabled()&&queue!==null ? {min:addDays(todayIST(),1),max:addDays(todayIST(),7)} : undefined;
   return <main className="mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-8 sm:px-6">
     <Link href="/admin" className="text-sm font-semibold text-sky hover:underline">← Command Center</Link>
-    <header><p className="text-xs font-bold uppercase tracking-widest text-sky">Marketing library</p><h1 className="font-display mt-2 text-4xl text-white">Campaign copy review</h1><p className="mt-2 text-sm text-white/70">Approve the exact campaign wording and destination. After copy approval, review an exported JPEG and its exact platform caption. Video, audio and live publishing remain separate. Nothing is posted from this screen.</p></header>
+    <header><p className="text-xs font-bold uppercase tracking-widest text-sky">Marketing library</p><h1 className="font-display mt-2 text-4xl text-white">Campaign copy review</h1><p className="mt-2 text-sm text-white/70">Approve the exact campaign wording and destination. After copy approval, review an exported JPEG and its exact platform caption. Video, audio and live publishing remain separate. The optional publishing queue is disabled by default; scheduling is a separate explicit action.</p></header>
     {!reviews && <p className="rounded-xl border border-amber-400/30 p-4 text-amber-100">Review storage unavailable. Approvals cannot be verified or changed.</p>}
+    <section className="rounded-2xl border border-white/10 p-5">
+      <h2 className="font-display text-xl text-white">Scheduled poster jobs</h2>
+      <p className="mt-2 text-xs text-white/70">{scheduling?"Enabled · 11:10 AM IST · one additional poster per platform per day":"Scheduling disabled or queue unavailable."} Interrupted or uncertain jobs are never automatically replayed.</p>
+      {queue?.map(j=><div key={j.version} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-sm"><span>{j.scheduled_date} · {j.campaign} · {j.platform} · {j.language}</span><span>{j.status}{j.reason?" · "+j.reason:""}</span>{j.status==="queued"&&<form action={cancelQueuedPoster}><input type="hidden" name="queueVersion" value={j.version}/><button className="text-amber-200 underline">Cancel queued job</button></form>}</div>)}
+      {queue?.length===0&&<p className="mt-3 text-sm text-white/65">No queued jobs.</p>}
+    </section>
     {campaigns.map(({concept,captions,version})=>{
       const row=reviews?.find(r=>r.key===prefix+concept.id);
       const approved=reviewMatches(row?.value,version);
@@ -105,7 +132,7 @@ export default async function CampaignReviewPage(){
           <span className="text-xs text-white/60">Version {version.slice(0,12)}{approved&&row?" · "+new Date(row.updated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST":""}</span>
         </form>
         {approved&&reviews&&<>
-          <PosterReviewForm id={concept.id} version={version} options={finalCaptionOptions(concept.id)} maxBytes={MAX_POSTER_BYTES} approve={approvePoster}/>
+          <PosterReviewForm id={concept.id} version={version} options={finalCaptionOptions(concept.id)} maxBytes={MAX_POSTER_BYTES} approve={approvePoster} scheduling={scheduling}/>
           <dl className="mt-3 space-y-1 text-xs text-white/65">{finalCaptionOptions(concept.id).map(o=>{
             const final=reviews.find(r=>r.key==="evergreen-final:"+concept.id+":"+o.platform+":"+o.language);
             const v=final?.value as {approved?:boolean;copyVersion?:string;version?:string}|undefined;
