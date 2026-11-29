@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "source": "Temporary cloud-generated concepts, editorially revised and exported; no runtime API required.",
+  "reviewRequired": true,
+  "items": [
+    {
+      "id": "rfc-evergreen-01",
+      "language": "English",
+      "topic": "Start a routine",
+      "caption": "A new routine starts with one decision. Explore Royal Fitness Club in Sector 93, Noida, and take your first step. Visit https://www.royalfitnesclub.in/ #RoyalFitnessClub #NoidaFitness",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-02",
+      "language": "English",
+      "topic": "Workout planner",
+      "caption": "Make your next gym visit easier to plan. Explore the workout planner on https://www.royalfitnesclub.in/ and find a routine to discuss with your trainer. #WorkoutPlanner #RoyalFitnessClub",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-03",
+      "language": "English",
+      "topic": "Community",
+      "caption": "Make fitness a regular part of your week. Get to know Royal Fitness Club in Sector 93, Noida. Explore https://www.royalfitnesclub.in/ #FitnessCommunity #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-04",
+      "language": "English",
+      "topic": "Trial enquiry",
+      "caption": "Thinking about joining a gym in Noida? Ask about the current trial options at Royal Fitness Club before deciding. Visit https://www.royalfitnesclub.in/ #GymTrial #RoyalFitnessClub",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-05",
+      "language": "Hindi",
+      "topic": "Consistency",
+      "caption": "फिटनेस की शुरुआत अपने समय के अनुसार करें। छोटे लक्ष्य बनाएं और अपनी दिनचर्या पर ध्यान दें। रॉयल फिटनेस क्लब के बारे में जानें: https://www.royalfitnesclub.in/ #Fitness #RoyalFitnessClub",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-06",
+      "language": "Hindi",
+      "topic": "Gym enquiry",
+      "caption": "सेक्टर 93, नोएडा में जिम खोज रहे हैं? रॉयल फिटनेस क्लब की सदस्यता और सुविधाओं की जानकारी हमारी वेबसाइट पर देखें: https://www.royalfitnesclub.in/ #Noida #RoyalFitnessClub",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-07",
+      "language": "Hindi",
+      "topic": "Workout planner",
+      "caption": "अगले वर्कआउट की योजना पहले से बनाएं। हमारी वेबसाइट पर वर्कआउट प्लानर देखें और अपने ट्रेनर से चर्चा करें: https://www.royalfitnesclub.in/ #WorkoutPlanner",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-08",
+      "language": "Hindi",
+      "topic": "Trial enquiry",
+      "caption": "जिम जॉइन करने से पहले जानकारी लेना चाहते हैं? रॉयल फिटनेस क्लब की वर्तमान ट्रायल सुविधाओं के बारे में पूछें: https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-09",
+      "language": "Hinglish",
+      "topic": "Gym tour",
+      "caption": "Gym join karne se pehle details jaan lo! Sector 93, Noida mein Royal Fitness Club ke baare mein explore karo: https://www.royalfitnesclub.in/ #GymEnquiry #NoidaFitness",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-10",
+      "language": "Hinglish",
+      "topic": "Consistency",
+      "caption": "Perfect routine ka wait mat karo. Apne schedule ke hisaab se ek chhota goal set karo aur gym visit plan karo. https://www.royalfitnesclub.in/ #Consistency #RoyalFitnessClub",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-11",
+      "language": "Hinglish",
+      "topic": "Trial enquiry",
+      "caption": "Gym try karna hai? Current trial options ke liye Royal Fitness Club ki website par enquiry karo: https://www.royalfitnesclub.in/ #GymTrial #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-12",
+      "language": "Hinglish",
+      "topic": "Workout planner",
+      "caption": "Aaj ka workout pehle se plan karna hai? Website ka workout planner explore karo aur apne trainer se discuss karo: https://www.royalfitnesclub.in/ #WorkoutPlanner #RoyalFitnessClub",
+      "status": "draft"
+    }
+  ]
+}
