@@ -5,6 +5,7 @@ import { nurtureBusiness } from "@/lib/growth/daily";
 import { recordStatus } from "@/lib/growth/system-status";
 import { runLongVideo, runShort, shortsRenderedOnVercel, YT_SLOTS, type YtSlot } from "@/lib/youtube/automation";
 import { dispatchRunner } from "@/lib/youtube/runner-dispatch";
+import { youtubeShortsOn } from "@/lib/youtube/client";
 
 export const dynamic = "force-dynamic";
 // Rendering a one-minute Short with its own music takes about 30–60 s; ?slot=all does up to three.
@@ -18,6 +19,7 @@ export async function GET(req: Request) {
   const raw = new URL(req.url).searchParams.get("slot");
   const slots: YtSlot[] | null = raw === "all" ? [...YT_SLOTS] : YT_SLOTS.find((s) => String(s) === raw) ? [Number(raw) as YtSlot] : null;
   if (!slots) return NextResponse.json({ error: "Unknown slot" }, { status: 400 });
+  if (!youtubeShortsOn()) return NextResponse.json({ ok: true, status: "off" });
   const now = new Date();
   try {
     const biz = await nurtureBusiness();
