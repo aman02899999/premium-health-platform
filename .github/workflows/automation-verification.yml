@@ -59,3 +59,30 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://postgres:rfc_ci_only@127.0.0.1:5433/rfc_test
         run: npm test
+
+      - name: Render and validate evergreen poster drafts
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          npx --no-install tsx --conditions=react-server scripts/render-evergreen-pack.ts "$RUNNER_TEMP/rfc-draft-media"
+          node --input-type=module - "$RUNNER_TEMP/rfc-draft-media" <<'JS'
+          import { readFile } from 'node:fs/promises';
+          import { join } from 'node:path';
+          import { createHash } from 'node:crypto';
+          import sharp from 'sharp';
+          const dir = process.argv[2];
+          const manifest = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'));
+          if (manifest.status !== 'draft' || manifest.reviewRequired !== true || manifest.files.length !== 12) throw new Error('Unexpected draft manifest');
+          let posters = 0;
+          for (const file of manifest.files) {
+            const bytes = await readFile(join(dir, file.file));
+            if (bytes.length !== file.bytes || createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new Error('Manifest mismatch');
+            if (file.file.endsWith('.jpg')) {
+              const meta = await sharp(bytes).metadata();
+              if (meta.format !== 'jpeg' || meta.width !== 1080 || meta.height !== 1350) throw new Error('Invalid poster dimensions');
+              posters++;
+            }
+          }
+          if (posters !== 6) throw new Error('Expected six posters');
+          console.log('Verified six draft posters and all exported file hashes.');
+          JS
