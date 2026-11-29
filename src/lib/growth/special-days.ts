@@ -168,6 +168,51 @@ ${RUBI_TAGS_DIET}`,
 
 export const SPECIAL_REELS: SpecialReel[] = [
   ...RUBI_REELS,
+  // Royal Knowledge Challenge promo (thread "Royal Knowledge Challenge"), 29 Nov 2026. AI-generated
+  // presenter (owner picked option 3); owner said "post instagram reels" after the functionality check.
+  // 29 Nov evening is lab EP 2, so 30 Nov evening. Prize worth from src/lib/challenge/prizes.ts.
+  {
+    id: "reel-knowledge-challenge",
+    date: "2026-11-30",
+    slot: "evening",
+    kind: "promo",
+    video: "/social/reels/knowledge-challenge-promo.mp4",
+    theme: "Royal Knowledge Challenge: free fitness quiz",
+    instagram: `Fitness ka kitna gyaan hai aapko? 🏆
+
+Royal Knowledge Challenge khelo, bilkul free:
+✅ 20 sawaal, har baar alag
+✅ Pass karo, certificate + badge pao
+✅ Har mahine ke topper ko 3 months free gym (worth ₹5,000)
+✅ Aur bhi prizes: 1-month membership, diet plan, gym pass
+
+👉 Khelne ke liye: link in bio, ya royalfitnesclub.in/challenge
+Gym prizes Royal Fitness Club, Sector 93 Noida par milte hain. Noida/NCR se bahar ho toh gym prize ki jagah 1-month online diet plan.
+
+Is video ki presenter AI se banayi gayi hai, real person nahi.
+📞 Sawaal ho toh call ya WhatsApp 88518 30081
+
+${SIGN_OFF}
+
+#RoyalFitnessClub #FitnessQuiz #KnowledgeChallenge #NoidaGym #Sector93Noida #FitnessKnowledge #GymInNoida`,
+    facebook: `Fitness ka kitna gyaan hai aapko? 🏆
+
+Royal Knowledge Challenge khelo, bilkul free:
+✅ 20 sawaal, har baar alag
+✅ Pass karo, certificate + badge pao
+✅ Har mahine ke topper ko 3 months free gym (worth ₹5,000)
+✅ Aur bhi prizes: 1-month membership, diet plan, gym pass
+
+👉 Khelo: https://www.royalfitnesclub.in/challenge?utm_source=facebook&utm_medium=social&utm_campaign=knowledge-challenge
+Gym prizes Royal Fitness Club, Sector 93 Noida par milte hain. Noida/NCR se bahar ho toh gym prize ki jagah 1-month online diet plan.
+
+Is video ki presenter AI se banayi gayi hai, real person nahi.
+📞 Sawaal ho toh call ya WhatsApp 88518 30081
+
+${SIGN_OFF}
+
+#RoyalFitnessClub #FitnessQuiz #KnowledgeChallenge #NoidaGym #Sector93Noida #FitnessKnowledge`,
+  },
   tipsReel({
     id: "reel-fat-loss-myths",
     date: "2026-11-10",

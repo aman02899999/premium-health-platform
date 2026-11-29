@@ -61,6 +61,8 @@ describe("special-day posts", () => {
     expect(specialReel("2026-11-28", "midday")?.id).toBe("reel-desi-habit-badam");
     expect(specialReel("2026-11-27", "evening")?.id).toBe("reel-lab-khoon-ka-safar");
     expect(specialReel("2026-11-17", "evening")).toBeNull(); // older tips Reels stay on midday
+    expect(specialReel("2026-11-30", "evening")?.id).toBe("reel-knowledge-challenge");
+    expect(specialReel("2026-11-29", "evening")?.id).toBe("reel-lab-cbc");
     for (const r of [gym!, diet!]) expect(r.collaborators).toEqual(["__rubi_i_love_u"]);
     // Prices as in offers.ts / DIET_PLANS; the two ₹49 offers stay apart.
     expect(gym!.instagram).toContain("Female's Special: ₹7,000 mein 6 months");
