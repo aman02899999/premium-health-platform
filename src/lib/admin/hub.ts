@@ -107,6 +107,7 @@ export const HUB_SECTIONS: Section[] = [
     id: "settings",
     title: "Settings",
     tiles: [
+      { id: "operations", title: "Business oversight", hint: "Recorded revenue, publishing outcomes, scheduler and cost policy", href: "/admin/operations", icon: "Activity", keywords: "operations automation status failure controls cost budget conversion dashboard" },
       { id: "system", title: "System status", hint: "WhatsApp, email, payments, daily run", href: "/admin/growth?tab=today#system", icon: "Activity", keywords: "health setup status cron integration api key" },
       { id: "team", title: "Team & agents", hint: "Who can sign in, and what each role can open", href: "/admin/team", icon: "ShieldCheck", keywords: "team staff agent manager owner role access login permission user" },
       { id: "business", title: "Business details", hint: "Phone, WhatsApp, hours, address", href: "/admin/website?tab=business", icon: "Building2", keywords: "phone number hours address timing whatsapp" },
