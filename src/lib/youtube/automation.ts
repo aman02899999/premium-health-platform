@@ -89,9 +89,9 @@ async function claim(slot: YtSlot, date: string, theme: string): Promise<string 
     `insert into public.social_posts (channel, post_date, theme) values ($1, $2, $3)
      on conflict (channel, post_date) do update set status = 'pending', error = null, theme = excluded.theme, created_at = now()
        where public.social_posts.status = 'failed'
-          or (public.social_posts.status = 'pending' and public.social_posts.created_at < now() - interval '20 minutes')
+          and ($4::boolean = false or public.social_posts.error like 'YouTube sign-in:%' or public.social_posts.error like 'YouTube sign-in expired%')
      returning id`,
-    [`youtube-${slot}`, date, theme],
+    [`youtube-${slot}`, date, theme, process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"],
   );
   return rows[0]?.id ?? null;
 }
@@ -252,9 +252,9 @@ async function claimLong(now: Date, refresh: string, access: LongDeps["access"])
       `insert into public.social_posts (channel, post_date, theme) values ($1, $2, $3)
        on conflict (channel, post_date) do update set status = 'pending', error = null, theme = excluded.theme, created_at = now()
          where public.social_posts.status = 'failed'
-            or (public.social_posts.status = 'pending' and public.social_posts.created_at < now() - interval '20 minutes')
+          and ($4::boolean = false or public.social_posts.error like 'YouTube sign-in:%' or public.social_posts.error like 'YouTube sign-in expired%')
        returning id`,
-      [channel, today, video.id],
+      [channel, today, video.id, process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"],
     );
     id = claimed[0]?.id;
     if (id) break;
