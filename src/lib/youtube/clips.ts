@@ -1,6 +1,6 @@
 import { socialPublishingPaused, platformPublishingAllowed } from "@/lib/social/publishing-policy";
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { pool } from "@/health/db";
 import { facebookConfigured, instagramConfigured, publishFacebookReel, publishInstagramReel } from "@/lib/social/meta";
@@ -224,5 +224,33 @@ export async function recordClipRender(id:string,ok:boolean):Promise<boolean> {
       and source_path like 'private/clips/%'`,
     [id,ok?draftPath(id):null,ok?"Private draft awaiting final approval":"Private render failed",ok?"pending":"failed"]
   );
+  return rowCount===1;
+}
+
+
+// Review is bound to the private object bytes and the exact saved copy. No publishing here.
+export async function clipDraftReview(id:string) {
+  if(!clipsConfigured()) return null;
+  const {rows}=await pool.query<{hook:string;captions:string[];medical:boolean;final_path:string}>(
+    "select hook,captions,medical,final_path from public.phone_clips where id=$1 and status='pending' and consent=true and error='Private draft awaiting final approval' and final_path=$2",[id,draftPath(id)]);
+  const row=rows[0];
+  if(!row) return null;
+  const bucket=await privateBucket();
+  const {data,error}=await bucket.download(row.final_path);
+  if(error||!data||!data.size||data.size>MAX_SOURCE_BYTES) throw new Error("Private draft unavailable");
+  const hash=createHash("sha256").update(Buffer.from(await data.arrayBuffer())).digest("hex");
+  const version=createHash("sha256").update(JSON.stringify({id,hash,hook:row.hook,captions:row.captions,medical:row.medical})).digest("hex");
+  return {version,hash,hook:row.hook,captions:row.captions,medical:row.medical,preview:await privateDownload(row.final_path)};
+}
+
+export async function saveClipDraftReview(id:string,version:string,by:string,approved:boolean) {
+  const review=await clipDraftReview(id);
+  if(!review||review.version!==version) return false;
+  const {rowCount}=await pool.query(
+    `insert into public.system_status(key,value,updated_at)
+      select $1,$2::jsonb,now() from public.phone_clips where id=$3 and status='pending'
+      and consent=true and error='Private draft awaiting final approval' and final_path=$4
+      on conflict(key) do update set value=excluded.value,updated_at=excluded.updated_at`,
+    ["clip-review:"+id,JSON.stringify({version,hash:review.hash,approved,by:by.slice(0,200)}),id,draftPath(id)]);
   return rowCount===1;
 }
