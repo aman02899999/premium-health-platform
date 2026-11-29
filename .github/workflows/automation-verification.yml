@@ -86,3 +86,35 @@ jobs:
           if (posters !== 6) throw new Error('Expected six posters');
           console.log('Verified six draft posters and all exported file hashes.');
           JS
+
+  production-build:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build production container without cloud secrets
+        run: |
+          DOCKER_BUILDKIT=1 docker build --build-arg NEXT_PUBLIC_SUPABASE_URL= --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY= -t rfc-ci:local .
+      - name: Smoke test isolated production container
+        run: |
+          set -euo pipefail
+          docker run -d --name rfc-ci --network none rfc-ci:local
+          trap 'docker logs --tail 80 rfc-ci; docker rm -f rfc-ci' EXIT
+          for attempt in $(seq 1 60); do
+            if docker exec rfc-ci node -e 'fetch("http://127.0.0.1:8080/").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))'; then break; fi
+            sleep 2
+          done
+          docker exec rfc-ci node -e '
+            (async()=>{
+              for(const path of ["/","/membership","/workout-planner","/nutrition","/progress","/library","/diet-plans"]){
+                const r=await fetch("http://127.0.0.1:8080"+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
+                if(r.status!==200)throw Error(path+" HTTP "+r.status);
+                const html=await r.text();
+                if(!html.includes("</html>"))throw Error(path+" incomplete HTML");
+                console.log(path+" OK");
+              }
+            })().catch(e=>{console.error(e.message);process.exit(1)});
+          '
