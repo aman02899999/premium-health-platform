@@ -3,6 +3,7 @@ import { cronAuthorized } from "@/lib/cron-auth";
 import { isDbConfigured } from "@/health/db";
 import { nurtureBusiness } from "@/lib/growth/daily";
 import { claimRunnerClip, claimRunnerLong, claimRunnerShort, recordRunnerClip, recordRunnerLong, recordRunnerShort, YT_SLOTS, type YtSlot } from "@/lib/youtube/automation";
+import { claimClipRender, recordClipRender } from "@/lib/youtube/clips";
 import { parseRunnerRequest } from "@/lib/youtube/runner-protocol";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,14 @@ export async function POST(req: Request) {
     if (parsed.value.action === "claim-long") {
       const job = await claimRunnerLong(new Date());
       return NextResponse.json(typeof job === "string" ? { ok: true, status: job } : { ok: true, job }, { headers: { "cache-control": "no-store" } });
+    }
+    if (parsed.value.action === "claim-clip-render") {
+      const job=await claimClipRender();
+      return NextResponse.json(job?{ok:true,job}:{ok:true,status:"none"},{headers:{"cache-control":"no-store"}});
+    }
+    if (parsed.value.action === "result-clip-render") {
+      const saved=await recordClipRender(parsed.value.id,parsed.value.ok);
+      return NextResponse.json({ok:saved},{status:saved?200:409,headers:{"cache-control":"no-store"}});
     }
     if (parsed.value.action === "claim-clip") {
       const job = await claimRunnerClip(await nurtureBusiness());
