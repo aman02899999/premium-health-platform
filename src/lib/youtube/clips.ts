@@ -15,7 +15,7 @@ import { CLIP_INDEX_BASE, CLIP_TAGS, checkClipInput, clipDescription, clipPath, 
 const BUCKET = "social-media";
 const base = () => (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
 const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
-export const clipsConfigured = () => Boolean(base() && key());
+export const clipsConfigured = () => Boolean(base() && key()) && process.env.ALLOW_PUBLIC_RAW_CLIPS === "true";
 const publicUrl = (path: string) => `${base()}/storage/v1/object/public/${BUCKET}/${path}`;
 
 /** A one-time URL the browser (or the runner) can PUT one file to. */
@@ -38,7 +38,7 @@ export async function startClip(ext: string, by: string): Promise<{ id: string; 
   const id = randomUUID();
   const path = clipPath(id, ext);
   const uploadUrl = await signedUpload(path);
-  await pool.query(`insert into public.phone_clips (id, source_path, hook, consent, created_by) values ($1, $2, '', true, $3)`, [id, path, by.slice(0, 200)]);
+  await pool.query(`insert into public.phone_clips (id, source_path, hook, consent, created_by) values ($1, $2, '', false, $3)`, [id, path, by.slice(0, 200)]);
   return { id, uploadUrl };
 }
 
@@ -73,12 +73,13 @@ export async function listClips(limit = 10): Promise<ClipRow[]> {
 
 export type RunnerClipJob = { id: string; rawUrl: string; finalUpload: string; input: ClipInput; index: number; token: string; meta: VideoMeta };
 
-/** The oldest ready clip (or one stuck rendering for 30 minutes), claimed for the runner. */
+/** Claim only explicitly consented ready clips; never reclaim an uncertain pending upload. */
 export async function claimClip(token: string, phone: string, privacy: VideoMeta["privacy"]): Promise<RunnerClipJob | null> {
+  if (!clipsConfigured()) return null;
   const { rows } = await pool.query<{ id: string; seq: string; source_path: string; hook: string; captions: string[]; medical: boolean }>(
     `update public.phone_clips set status = 'pending', claimed_at = now(), error = null
       where id = (select id from public.phone_clips
-                   where status = 'ready' or (status = 'pending' and claimed_at < now() - interval '30 minutes')
+                   where status = 'ready' and consent = true
                    order by created_at limit 1 for update skip locked)
       returning id, seq, source_path, hook, captions, medical`,
   );
@@ -107,7 +108,8 @@ export async function recordClip(id: string, result: UploadResult, uploadedFinal
 }
 
 export async function retryClip(id: string): Promise<void> {
-  await pool.query(`update public.phone_clips set status = 'ready', error = null where id = $1 and status = 'failed'`, [id]);
+  void id;
+  throw new Error("Verify the previous upload on YouTube before resubmitting a clip");
 }
 
 // ---------- Instagram / Facebook ----------
