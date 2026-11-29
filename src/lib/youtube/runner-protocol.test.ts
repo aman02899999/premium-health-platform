@@ -34,6 +34,15 @@ describe("parseRunnerRequest", () => {
     expect(parseRunnerRequest({ action: "result-long", id: "nope", result: { ok: false } }, SLOTS).ok).toBe(false);
   });
 
+  it("accepts private render claims and strictly validates render results", () => {
+    expect(parseRunnerRequest({action:"claim-clip-render"},SLOTS)).toEqual({ok:true,value:{action:"claim-clip-render"}});
+    expect(parseRunnerRequest({action:"result-clip-render",id:ID,ok:true},SLOTS)).toEqual({ok:true,value:{action:"result-clip-render",id:ID,ok:true}});
+    expect(parseRunnerRequest({action:"result-clip-render",id:ID,ok:false},SLOTS).ok).toBe(true);
+    expect(parseRunnerRequest({action:"result-clip-render",id:"invalid",ok:true},SLOTS).ok).toBe(false);
+    expect(parseRunnerRequest({action:"result-clip-render",id:ID,ok:"true"},SLOTS).ok).toBe(false);
+    expect(parseRunnerRequest({action:"result-clip-render",id:ID,result:{ok:true}},SLOTS).ok).toBe(false);
+  });
+
   it("rejects a bad row id, a missing body and unknown actions", () => {
     expect(parseRunnerRequest({ action: "result", id: "1; drop table", result: { ok: false, error: "e" } }, SLOTS).ok).toBe(false);
     expect(parseRunnerRequest(null, SLOTS).ok).toBe(false);
