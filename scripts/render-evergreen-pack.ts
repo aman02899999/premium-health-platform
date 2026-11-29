@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { CONCEPTS, buildEvergreen, type DraftCaption } from "@/lib/social/evergreen-pack";
 import { renderCard } from "@/lib/social/card-image";
+import { reviewableCampaigns } from "@/lib/social/evergreen-review";
+import { finalPosterDraft, type Language } from "@/lib/social/evergreen-final";
 import { renderReelPost } from "@/lib/social/reel";
 
 async function main() {
@@ -24,8 +26,16 @@ async function main() {
   }
   for (const [i,concept] of CONCEPTS.entries()) {
     const pack = buildEvergreen(concept,bank.items,biz,date);
-    await save(concept.id+".jpg",await renderCard(pack.poster,biz));
-    await save(concept.id+".captions.json",JSON.stringify({status:"draft",reviewRequired:true,captions:pack.captions,links:pack.links},null,2)+"\n");
+    const image = await renderCard(pack.poster,biz);
+    await save(concept.id+".jpg",image);
+    const review = reviewableCampaigns().find(c=>c.concept.id===concept.id);
+    if (!review) throw new Error("Missing campaign review version");
+    const finalDrafts = (["instagram","facebook"] as const).flatMap(platform =>
+      (["English","Hindi","Hinglish"] as Language[]).map(language =>
+        finalPosterDraft({id:concept.id,copyVersion:review.version,platform,language,bytes:image})
+      )
+    );
+    await save(concept.id+".captions.json",JSON.stringify({status:"draft",reviewRequired:true,captions:pack.captions,links:pack.links,finalDrafts},null,2)+"\n");
     if(flags.includes("--reels")) await save(concept.id+".mp4",await renderReelPost(pack.reel,300000+i,pack.poster.photo,biz));
     console.log("Draft exported:",concept.id);
   }
