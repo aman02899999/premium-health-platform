@@ -174,7 +174,7 @@ try {
       `insert into public.book_orders (razorpay_order_id, item_id, title, slugs, amount_paise, name, email, phone, access_token) values ($1, 'book:e2e', 'E2E Book', array['e2e'], 49900, 'E2E Reader', 'e2e-reader@example.com', '9876500031', $2)`,
       [orderId, token],
     );
-    const pay = rzp.newPaymentId();
+    const pay = rzp.capture(orderId, 49900);
     const v = await post("/api/library/verify", { razorpay_order_id: orderId, razorpay_payment_id: pay, razorpay_signature: checkoutSig(orderId, pay) });
     check(P, "browser verify unlocks downloads", v.status === 200 && v.json.accessUrl === `/library/access/${token}`, `${v.status} ${v.json.accessUrl ?? v.json.error}`);
     const rec = (await pool.query(`select o.kind, o.channel from public.message_outbox o join public.book_orders b on o.dedupe_key = 'book-access-email:' || b.id where b.razorpay_order_id = $1`, [orderId])).rows;
