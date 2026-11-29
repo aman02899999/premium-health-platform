@@ -86,6 +86,132 @@
       "topic": "Workout planner",
       "caption": "Aaj ka workout pehle se plan karna hai? Website ka workout planner explore karo aur apne trainer se discuss karo: https://www.royalfitnesclub.in/ #WorkoutPlanner #RoyalFitnessClub",
       "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-13",
+      "language": "English",
+      "topic": "Trainer enquiry",
+      "caption": "Not sure where to begin? Ask the team at Royal Fitness Club about trainer support and discuss your goals. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-14",
+      "language": "English",
+      "topic": "Visit planning",
+      "caption": "Planning a visit to Sector 93, Noida? Check the gym details online before heading out. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-15",
+      "language": "English",
+      "topic": "Membership enquiry",
+      "caption": "Compare your schedule with the available membership options and ask our team any questions before joining. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-16",
+      "language": "English",
+      "topic": "Gym bag",
+      "caption": "Get your gym bag ready the night before: comfortable clothing, appropriate shoes and a water bottle. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-17",
+      "language": "English",
+      "topic": "Weekly scheduling",
+      "caption": "Set aside time for your next gym visits. Explore the website's workout planner and choose a schedule that suits you. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-18",
+      "language": "English",
+      "topic": "Training journal",
+      "caption": "Keep a simple note of the exercises you practiced and the questions you want to ask your trainer. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-19",
+      "language": "Hindi",
+      "topic": "Trainer enquiry",
+      "caption": "वर्कआउट की शुरुआत कैसे करें, यह समझना चाहते हैं? अपने लक्ष्य के बारे में रॉयल फिटनेस क्लब की टीम से बात करें। https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-20",
+      "language": "Hindi",
+      "topic": "Visit planning",
+      "caption": "सेक्टर 93, नोएडा में रॉयल फिटनेस क्लब आने की योजना बना रहे हैं? पहले वेबसाइट पर उपलब्ध जानकारी देखें। https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-21",
+      "language": "Hindi",
+      "topic": "Membership enquiry",
+      "caption": "जिम सदस्यता लेने से पहले अपनी दिनचर्या और जरूरतों के अनुसार विकल्पों की जानकारी लें। https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-22",
+      "language": "Hindi",
+      "topic": "Gym bag",
+      "caption": "जिम जाने की तैयारी पहले से करें। आरामदायक कपड़े, सही जूते और पानी की बोतल अपने बैग में रखें। https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-23",
+      "language": "Hindi",
+      "topic": "Weekly scheduling",
+      "caption": "अपने सप्ताह में वर्कआउट के लिए समय तय करें। वेबसाइट पर वर्कआउट प्लानर देखें। https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-24",
+      "language": "Hindi",
+      "topic": "Training journal",
+      "caption": "अपने किए गए व्यायाम और ट्रेनर से पूछने वाले सवाल एक डायरी में लिखें। https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-25",
+      "language": "Hinglish",
+      "topic": "Trainer enquiry",
+      "caption": "Gym mein naya routine start karna hai? Apne goals ke baare mein Royal Fitness Club ki team se baat karo. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-26",
+      "language": "Hinglish",
+      "topic": "Visit planning",
+      "caption": "Sector 93, Noida mein gym visit plan kar rahe ho? Pehle website par details check kar lo. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-27",
+      "language": "Hinglish",
+      "topic": "Membership enquiry",
+      "caption": "Membership lene se pehle apna schedule dekho aur available options ke baare mein enquiry karo. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-28",
+      "language": "Hinglish",
+      "topic": "Gym bag",
+      "caption": "Kal ki gym visit ke liye aaj hi bag ready kar lo: comfortable clothes, shoes aur water bottle. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-29",
+      "language": "Hinglish",
+      "topic": "Weekly scheduling",
+      "caption": "Busy week hai? Apne calendar mein workout ke liye time nikalo aur website ka workout planner explore karo. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
+    },
+    {
+      "id": "rfc-evergreen-30",
+      "language": "Hinglish",
+      "topic": "Training journal",
+      "caption": "Aaj ka workout note karo aur next session ke liye trainer se poochne wale questions likh lo. https://www.royalfitnesclub.in/ #RoyalFitnessClub #Noida",
+      "status": "draft"
     }
   ]
 }
