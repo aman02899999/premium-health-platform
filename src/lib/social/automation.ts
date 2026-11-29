@@ -1,4 +1,5 @@
 import "server-only";
+import { socialPublishingPaused } from "./publishing-policy";
 import { pool } from "@/health/db";
 import { getContent } from "@/lib/content/store";
 import { applyOffer } from "@/lib/offers";
@@ -279,6 +280,7 @@ export async function runInstagramStory(now = new Date(), opts: { refresh?: bool
   if (!instagramConfigured()) return { story: "off" };
   // The morning run keeps the long-lived Instagram token fresh (it refreshes at most weekly).
   const token = opts.refresh === false ? undefined : await refreshInstagramToken(now).catch(() => "failed" as const);
+  if (socialPublishingPaused()) return { story: "paused", token };
   const today = todayIST(now);
   // A festival day (special-days.ts) swaps the sales Story for its greeting.
   const special = specialStory(today);
@@ -300,6 +302,7 @@ const REEL_DEPS: ReelDeps = { render: renderReel, upload: putPublicMedia, remove
  * already done is skipped, a failed one is retried.
  */
 export async function runReels(now = new Date(), biz: PostBiz, deps: ReelDeps = REEL_DEPS): Promise<{ reel: string; instagram: string; facebook: string }> {
+  if (socialPublishingPaused()) return { reel: "paused", instagram: "off", facebook: "off" };
   const ig = instagramConfigured();
   const fb = facebookConfigured();
   if (!ig && !fb) return { reel: "off", instagram: "off", facebook: "off" };
@@ -374,6 +377,7 @@ type ChannelResult = "off" | "already-posted" | "published" | `failed: ${string}
  * ones retried.
  */
 export async function runMonthPost(slot: FeedSlot, now = new Date(), biz: PostBiz): Promise<{ instagram: ChannelResult | "not-scheduled"; facebook: ChannelResult | "not-scheduled" }> {
+  if (socialPublishingPaused()) return { instagram: "off", facebook: "off" };
   const today = todayIST(now);
   if (!monthPlanOn() || monthDay(today) === null) return { instagram: "not-scheduled", facebook: "not-scheduled" };
   // A festival post (special-days.ts) takes this slot's place: its own image and captions.
@@ -409,6 +413,7 @@ const SECOND_REEL_DEPS: SecondReelDeps = { render: renderReelPost, upload: putPu
  * closing screens, another music track). No photo fallback: a failed one is retried by the next run.
  */
 export async function runSecondReel(now = new Date(), biz: PostBiz, deps: SecondReelDeps = SECOND_REEL_DEPS): Promise<{ reel: string; instagram: ChannelResult | "not-scheduled"; facebook: ChannelResult | "not-scheduled" }> {
+  if (socialPublishingPaused()) return { reel: "paused", instagram: "off", facebook: "off" };
   const today = todayIST(now);
   // The owner's own ready-made Reel (special-days.ts) takes the midday slot on its day.
   const special = monthPlanOn() ? specialReel(today) : null;
