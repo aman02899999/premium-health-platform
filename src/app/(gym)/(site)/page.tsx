@@ -71,7 +71,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* First-visit chooser: decided before paint so returning visitors never see a flash. */}
+      {/* Optional chooser (?portal=1); ordinary visitors land directly on the gym page. */}
       <script dangerouslySetInnerHTML={{ __html: PORTAL_BOOT }} />
       <PortalOverlay gymName={b.name} storeOpen={storeOpen} />
       <JsonLd data={faqJsonLd(faqs)} />
@@ -105,7 +105,7 @@ export default async function HomePage() {
               <p className="mt-6 max-w-xl text-lg text-white/75 sm:text-xl">{c.hero.subtitle}</p>
             </Reveal>
             <Reveal delay={300} className="mt-9 flex flex-wrap gap-3">
-              <Link href="/contact#trial" className="btn-brand inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-bold">
+              <Link href="#trial" className="btn-brand inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-bold">
                 {c.hero.primaryCta} <ArrowRight className="h-5 w-5" />
               </Link>
               <Link href="/membership" className="glass inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold text-white hover:ring-1 hover:ring-brand/60">
@@ -139,15 +139,36 @@ export default async function HomePage() {
       {/* One tap to each paid feature (Admin → Home & Hero → Quick-access buttons). */}
       <QuickLinks tiles={quickTiles} />
 
-      {/* ---------- VIDEOS ---------- */}
-      {/* YouTube + Instagram, playable on the page. Pictures until tapped, so the page stays fast. */}
-      <section id="videos" className="cv-auto mx-auto max-w-7xl scroll-mt-28 px-4 py-16 sm:px-6">
-        <SectionHeading eyebrow="Watch & learn" title="Free videos from" highlight="our coaches" intro="Myth busters, diet tips and workouts in easy Hinglish. Tap any video to watch it right here." />
-        <SocialVideos tone="dark" instagramHandle={b.instagram} />
+      {/* ---------- START HERE ---------- */}
+      <section aria-labelledby="journey-heading" className="mx-auto max-w-6xl px-4 pb-4 pt-12 sm:px-6">
+        <div className="rounded-[2rem] border border-white/10 bg-white/[.025] p-5 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[.2em] text-sky">Your fitness journey</p>
+              <h2 id="journey-heading" className="font-display mt-2 text-3xl text-white sm:text-4xl">Find your next step.</h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">Visit the club, choose a membership, or build a routine from home.</p>
+            </div>
+            <Link href="/portal" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-sky hover:underline">Explore our platforms <ArrowRight aria-hidden className="h-4 w-4" /></Link>
+          </div>
+          <div className="mt-6 grid gap-3 md:grid-cols-3">
+            {[
+              { href: "#trial", title: "Visit the club", text: "Request your first session and meet the team.", label: "Book a free trial", icon: MapPin },
+              { href: "/membership", title: "Train at Royal", text: "Compare current membership options and choose your plan.", label: "View memberships", icon: Dumbbell },
+              { href: "/diet-plans", title: "Plan your nutrition", text: "Explore diet guidance for your everyday routine.", label: "Explore diet plans", icon: Salad },
+            ].map((item) => (
+              <Link key={item.href} href={item.href} className="group flex h-full min-w-0 flex-col rounded-2xl border border-white/10 bg-ink/60 p-5 transition hover:border-sky/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky">
+                <item.icon aria-hidden className="h-6 w-6 text-sky" />
+                <h3 className="mt-4 text-lg font-bold text-white">{item.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-white/65">{item.text}</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-sky">{item.label}<ArrowRight aria-hidden className="h-4 w-4" /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* ---------- MEMBERSHIP ---------- */}
-      {/* Prices come straight after the stats: it's what most visitors came to check. */}
+      {/* Show membership decisions before media browsing. */}
       <section className="cv-auto mx-auto max-w-7xl px-4 pb-16 pt-20 sm:px-6">
         <SectionHeading eyebrow="Membership" title="Plans &" highlight="prices" intro="Every plan in one list. No hidden charges, and your first session is free." />
         <PlanFinder plans={plans} payOnline={razorpayConfigured()} />
@@ -157,6 +178,13 @@ export default async function HomePage() {
             Compare plans side by side <ArrowRight className="h-4 w-4" />
           </Link>
         </p>
+      </section>
+
+      {/* ---------- VIDEOS ---------- */}
+      {/* YouTube + Instagram, playable on the page. Pictures until tapped, so the page stays fast. */}
+      <section id="videos" className="cv-auto mx-auto max-w-7xl scroll-mt-28 px-4 py-16 sm:px-6">
+        <SectionHeading eyebrow="Watch & learn" title="Free videos from" highlight="our coaches" intro="Myth busters, diet tips and workouts in easy Hinglish. Tap any video to watch it right here." />
+        <SocialVideos tone="dark" instagramHandle={b.instagram} />
       </section>
 
       {/* ---------- PROGRAMS ---------- */}
@@ -329,7 +357,7 @@ export default async function HomePage() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <SectionHeading center={false} eyebrow="Free trial" title="Your first workout is" highlight="on the house" intro="Leave your number and we'll call to fix a time that suits you. Or skip the form and WhatsApp us directly." />
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-6 py-3.5 font-bold text-[#0b141a]">
+            <a href={wa} target="_blank" rel="noopener noreferrer" data-no-capture className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-6 py-3.5 font-bold text-[#0b141a]">
               <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
             </a>
           </div>
