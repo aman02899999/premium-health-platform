@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { adminRole } from "@/lib/auth";
 import { isDbConfigured } from "@/health/db";
+import { ToolCampaignStudio } from "@/components/admin/hub/ToolCampaignStudio";
 import { operationsData } from "@/lib/admin/operations-data";
 import { operationsPolicy } from "@/lib/admin/operations-core";
 
@@ -82,6 +83,7 @@ export default async function OperationsPage() {
           <p className="mt-4 text-xs text-white/60">Read-only server settings. Not paused does not confirm credentials or permissions. No billing balance or secret values are shown.</p>
         </section>
       </div>
+      <ToolCampaignStudio />
       <Link href="/admin/analytics" className="inline-block rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-sky hover:border-sky">Open detailed analytics →</Link>
     </main>
   );
