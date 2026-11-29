@@ -128,8 +128,9 @@ export async function claimDownload(orderId: string, slug: string): Promise<bool
   const { rowCount } = await pool.query(
     `update public.book_orders
         set downloads = jsonb_set(downloads, array[$2::text], to_jsonb(coalesce((downloads ->> $2)::int, 0) + 1))
-      where id = $1 and $2 = any(slugs) and coalesce((downloads ->> $2)::int, 0) < $3`,
-    [orderId, slug, DOWNLOADS_PER_BOOK],
+      where id = $1 and $2 = any(slugs) and coalesce((downloads ->> $2)::int, 0) < $3
+        and status = 'paid' and refunded_paise < amount_paise and paid_at > now() - make_interval(days => $4)`,
+    [orderId, slug, DOWNLOADS_PER_BOOK, ACCESS_DAYS],
   );
   return (rowCount ?? 0) > 0;
 }
@@ -138,9 +139,9 @@ export async function claimDownload(orderId: string, slug: string): Promise<bool
 export async function recoverToken(email: string, paymentId: string): Promise<string | null> {
   const { rows } = await pool.query<{ access_token: string }>(
     `select access_token from public.book_orders
-      where lower(email) = lower($1) and razorpay_payment_id = $2 and status = 'paid' and refunded_paise < amount_paise
+      where lower(email) = lower($1) and razorpay_payment_id = $2 and status = 'paid' and refunded_paise < amount_paise and paid_at > now() - make_interval(days => $3)
       limit 1`,
-    [email, paymentId],
+    [email, paymentId, ACCESS_DAYS],
   );
   return rows[0]?.access_token ?? null;
 }
