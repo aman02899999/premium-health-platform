@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { adminIdentity, isAdmin, isManager } from "@/lib/auth";
 import { isDbConfigured } from "@/health/db";
 import { isSameOrigin } from "@/lib/same-origin";
-import { cancelClip, clipsConfigured, finishClip, listClips, retryClip, startClip } from "@/lib/youtube/clips";
+import { cancelClip, clipsConfigured, finishClip, listClips, startClip } from "@/lib/youtube/clips";
 
 // The owner's phone clips in Admin → Social (src/lib/youtube/clips.ts).
 // GET                                                        latest clips and where they posted
@@ -34,6 +34,7 @@ export async function POST(req: Request) {
   if (!b) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   try {
     if (b.action === "start") {
+      if (!clipsConfigured()) return NextResponse.json({ error: "Original video uploads are disabled until private storage is ready." }, { status: 409 });
       const ext = typeof b.ext === "string" ? b.ext.slice(0, 5) : "mp4";
       return NextResponse.json({ ok: true, ...(await startClip(ext, await adminIdentity())) });
     }
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
       return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false, errors: r.errors }, { status: 422 });
     }
     if (b.action === "cancel") await cancelClip(b.id);
-    else if (b.action === "retry") await retryClip(b.id);
+    else if (b.action === "retry") return NextResponse.json({ error: "Verify the previous upload on YouTube before resubmitting a clip." }, { status: 409 });
     else return NextResponse.json({ error: "Unknown action" }, { status: 400 });
     return NextResponse.json({ ok: true });
   } catch (err) {
