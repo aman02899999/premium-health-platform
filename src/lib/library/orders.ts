@@ -79,7 +79,7 @@ export async function markBookPaid(razorpayOrderId: string, paymentId: string): 
   const { rows } = await pool.query<Row>(
     `update public.book_orders
         set status = 'paid', razorpay_payment_id = coalesce(razorpay_payment_id, $2), paid_at = coalesce(paid_at, now())
-      where razorpay_order_id = $1
+      where razorpay_order_id = $1 and (razorpay_payment_id is null or razorpay_payment_id = $2)
       returning *`,
     [razorpayOrderId, paymentId],
   );
