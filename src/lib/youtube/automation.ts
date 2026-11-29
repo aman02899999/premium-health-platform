@@ -61,7 +61,7 @@ export async function youtubeStatus(): Promise<YoutubeStatus> {
 
 /** Scripts already on YouTube or being uploaded right now. */
 async function usedScripts(): Promise<string[]> {
-  const { rows } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-%' and channel not like 'youtube-long%' and status in ('published', 'pending')`);
+  const { rows } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-%' and channel not like 'youtube-long%' and (status in ('published', 'pending') or ($1::boolean and status = 'failed' and coalesce(error,'') not like 'YouTube sign-in:%' and coalesce(error,'') not like 'YouTube sign-in expired%'))`, [process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"]);
   return rows.map((r) => r.theme);
 }
 
@@ -243,7 +243,7 @@ export async function runLongVideo(now: Date, deps: LongDeps = LONG_DEPS): Promi
 /** Claims the next due long video's row and gets a 1-hour token. Shared by the Vercel cron and the runner. */
 async function claimLong(now: Date, refresh: string, access: LongDeps["access"]): Promise<{ id: string; video: LongVideo; token: string } | Exclude<OneLong, `published${string}`>> {
   const today = todayIST(now);
-  const { rows: used } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-long%' and status in ('published', 'pending')`);
+  const { rows: used } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-long%' and (status in ('published', 'pending') or ($1::boolean and status = 'failed' and coalesce(error,'') not like 'YouTube sign-in:%' and coalesce(error,'') not like 'YouTube sign-in expired%'))`, [process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"]);
   const video = dueLongVideo(today, used.map((r) => r.theme));
   if (!video) return "none-due";
   let id: string | undefined;
