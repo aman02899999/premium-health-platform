@@ -21,7 +21,7 @@ export async function GET() {
   try {
     return NextResponse.json({ clips: await listClips(), configured: clipsConfigured() }, { headers: { "cache-control": "no-store" } });
   } catch (err) {
-    console.error("[clips]", (err as Error).message);
+    console.error("[clips] operation failed", err instanceof Error ? err.name : "unknown");
     return NextResponse.json({ error: "Couldn't load clips. Is the latest database migration applied?" }, { status: 500 });
   }
 }
@@ -36,8 +36,9 @@ export async function POST(req: Request) {
   try {
     if (b.action === "start") {
       if (!clipsConfigured()) return NextResponse.json({ error: "Original video uploads are disabled until private storage is ready." }, { status: 409 });
+      if (b.consent !== true) return NextResponse.json({error:"Explicit recording consent required before upload."},{status:422});
       const ext = typeof b.ext === "string" ? b.ext.slice(0, 5) : "mp4";
-      return NextResponse.json({ ok: true, ...(await startClip(ext, await adminIdentity())) });
+      return NextResponse.json({ ok: true, ...(await startClip(ext, await adminIdentity(), b.consent)) }, { headers: { "cache-control": "private, no-store" } });
     }
     if (typeof b.id !== "string" || !UUID.test(b.id)) return NextResponse.json({ error: "Bad id" }, { status: 400 });
     if (b.action === "preview") {
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
     else return NextResponse.json({ error: "Unknown action" }, { status: 400 });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error("[clips]", (err as Error).message);
+    console.error("[clips] operation failed", err instanceof Error ? err.name : "unknown");
     return NextResponse.json({ error: (err as Error).message.startsWith("Supabase") ? (err as Error).message : "Couldn't save" }, { status: 500 });
   }
 }
