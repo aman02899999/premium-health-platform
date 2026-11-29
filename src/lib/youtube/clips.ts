@@ -1,3 +1,4 @@
+import { socialPublishingPaused } from "@/lib/social/publishing-policy";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { pool } from "@/health/db";
@@ -116,6 +117,7 @@ export async function retryClip(id: string): Promise<void> {
  * quietly while the Meta tokens are missing or broken, so clips catch up once they are fixed.
  */
 export async function shareClipsAsReels(phone: string): Promise<string> {
+  if (socialPublishingPaused()) return "paused";
   if (!instagramConfigured() && !facebookConfigured()) return "instagram/facebook not connected";
   const { rows } = await pool.query<{ id: string; hook: string; captions: string[]; medical: boolean; final_path: string; reel_status: string | null }>(
     `select id, hook, captions, medical, final_path, reel_status from public.phone_clips
