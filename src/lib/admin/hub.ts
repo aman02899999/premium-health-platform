@@ -74,6 +74,7 @@ export const HUB_SECTIONS: Section[] = [
       { id: "templates", title: "WhatsApp templates", hint: "Meta approval status, submit missing ones", href: "/api/admin/whatsapp-templates", icon: "FileCheck2", keywords: "template meta approval utility marketing" },
       { id: "challenge", title: "Knowledge Challenge", hint: "Quiz questions, winners, prize desk", href: "/admin/challenge", icon: "Trophy", keywords: "quiz challenge prize winner claim code certificate questions leaderboard redeem" },
       { id: "referrals", title: "Referrals", hint: "Member codes and bonus days", href: "/admin/growth?tab=referrals", icon: "Gift", keywords: "refer friend reward code" },
+      { id: "campaign-review", title: "Campaign review", hint: "Review and approve versioned evergreen campaign copy", href: "/admin/campaign-review", icon: "FileCheck2", keywords: "campaign approval drafts multilingual content library" },
       { id: "marketing", title: "Content calendar", hint: "Today's post, captions, hashtags", href: "/admin/growth?tab=marketing", icon: "CalendarDays", keywords: "calendar caption hashtag content plan" },
       { id: "analytics", title: "Analytics", hint: "Leads, messages, revenue, by day", href: "/admin/analytics", icon: "BarChart3", keywords: "insights report stats chart performance", badge: { key: "revenue30", format: "inr" } },
       { id: "reviews", title: "Reviews", hint: "Approve reviews, Google review requests", href: "/admin/reviews", icon: "Star", keywords: "rating google testimonial", badge: { key: "reviewsPending", alert: true } },
