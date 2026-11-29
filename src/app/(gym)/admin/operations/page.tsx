@@ -45,6 +45,15 @@ export default async function OperationsPage() {
         ].map(([label,value]) => <div key={label} className={card}><p className="text-xs text-white/65">{label}</p><p className="mt-2 break-words text-xl font-bold text-white">{value}</p></div>)}
       </section>
       <p className="text-xs text-white/60">Online order records only; not total gym income, bank settlement or profit. Conversion matches paid orders by phone within the selected cohort and period.</p>
+      <section className={card}>
+        <h2 className="font-display text-xl text-white">Revenue by business line · 30 days</h2>
+        {data?.revenue ? <>
+          <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-white/60"><tr>{["Business line","Paid orders","Gross","Refunds","Net"].map(x=><th key={x} scope="col" className="pb-3 pr-3">{x}</th>)}</tr></thead><tbody>{data.revenue.lines.map(l=><tr key={l.line} className="border-t border-white/10"><th scope="row" className="py-3 pr-3">{l.label}</th><td>{l.orders}</td><td>{money(l.grossPaise)}</td><td>{money(l.refundedPaise)}</td><td>{money(l.netPaise)}</td></tr>)}</tbody></table></div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Gross recorded",money(data.revenue.grossPaise)],["Refunds recorded",money(data.revenue.refundedPaise)],["Pending orders",data.revenue.pendingOrders],["Failed orders",data.revenue.failedOrders],["Recognized buyers",data.revenue.buyers.total],["Returning buyers",data.revenue.buyers.returning]].map(([label,value])=><div key={label} className="rounded-xl bg-white/5 p-3"><p className="text-xs text-white/60">{label}</p><p className="mt-1 font-bold">{value}</p></div>)}</div>
+          <p className="mt-3 text-xs text-white/60">Pending and failed orders are grouped by creation date. Buyers are matched by normalized phone number, not verified unique identities.</p>
+          <p className="mt-2 text-xs text-white/60">{data.revenue.unavailable.join(" · ")}</p>
+        </> : <p className="mt-4 text-white/65">{unavailable}</p>}
+      </section>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={card}>
           <h2 className="font-display text-xl text-white">Publishing · 30 days</h2>
