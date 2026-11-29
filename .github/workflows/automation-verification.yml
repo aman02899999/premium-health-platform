@@ -118,3 +118,21 @@ jobs:
               }
             })().catch(e=>{console.error(e.message);process.exit(1)});
           '
+
+      - name: Test premium interactions in isolated Chromium
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/rfc-browser"
+          mkdir -p "$WORK"
+          npm install --prefix "$WORK" --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          cp scripts/e2e/premium-browser.mjs "$WORK/"
+          docker pull mcr.microsoft.com/playwright:v1.56.1-noble
+          docker run -d --name rfc-browser-app --network none rfc-ci:local
+          trap 'docker rm -f rfc-browser-app' EXIT
+          for attempt in $(seq 1 60); do
+            if docker exec rfc-browser-app node -e 'fetch("http://127.0.0.1:8080/",{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))'; then break; fi
+            sleep 2
+          done
+          docker run --rm --network container:rfc-browser-app --shm-size=512m \
+            -v "$WORK:/work:ro" -w /work mcr.microsoft.com/playwright:v1.56.1-noble node premium-browser.mjs
