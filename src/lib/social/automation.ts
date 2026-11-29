@@ -1,5 +1,5 @@
 import "server-only";
-import { socialPublishingPaused } from "./publishing-policy";
+import { socialPublishingPaused, platformPublishingAllowed, publishingAuthorizationFailed } from "./publishing-policy";
 import { pool } from "@/health/db";
 import { getContent } from "@/lib/content/store";
 import { applyOffer } from "@/lib/offers";
@@ -280,7 +280,7 @@ export async function runInstagramStory(now = new Date(), opts: { refresh?: bool
   if (!instagramConfigured()) return { story: "off" };
   // The morning run keeps the long-lived Instagram token fresh (it refreshes at most weekly).
   const token = opts.refresh === false ? undefined : await refreshInstagramToken(now).catch(() => "failed" as const);
-  if (socialPublishingPaused()) return { story: "paused", token };
+  if (!platformPublishingAllowed("instagram")) return { story: "paused", token };
   const today = todayIST(now);
   // A festival day (special-days.ts) swaps the sales Story for its greeting.
   const special = specialStory(today);
@@ -303,8 +303,8 @@ const REEL_DEPS: ReelDeps = { render: renderReel, upload: putPublicMedia, remove
  */
 export async function runReels(now = new Date(), biz: PostBiz, deps: ReelDeps = REEL_DEPS): Promise<{ reel: string; instagram: string; facebook: string }> {
   if (socialPublishingPaused()) return { reel: "paused", instagram: "off", facebook: "off" };
-  const ig = instagramConfigured();
-  const fb = facebookConfigured();
+  const ig = instagramConfigured() && platformPublishingAllowed("instagram");
+  const fb = facebookConfigured() && platformPublishingAllowed("facebook");
   if (!ig && !fb) return { reel: "off", instagram: "off", facebook: "off" };
   const today = todayIST(now);
   // The owner's own ready-made Reel (special-days.ts, slot "evening") takes this slot on its day.
@@ -344,6 +344,11 @@ export async function runReels(now = new Date(), biz: PostBiz, deps: ReelDeps = 
     if (r?.ok) {
       await recordPost(id, r);
       return "reel";
+    }
+    // Authorization errors will affect the photo endpoint too; do not issue a second publish request.
+    if (r && !r.ok && publishingAuthorizationFailed(r.error)) {
+      await recordPost(id, r);
+      return `failed: ${r.error.slice(0, 160)}`;
     }
     // A ready-made Reel has no matching photo post: record the failure and let the retry run try again.
     if (special) {
@@ -395,8 +400,8 @@ export async function runMonthPost(slot: FeedSlot, now = new Date(), biz: PostBi
     return res.ok ? "published" : `failed: ${res.error.slice(0, 160)}`;
   };
   const [instagram, facebook] = await Promise.all([
-    one(instagramConfigured(), `instagram-${slot}`, () => publishInstagramPhoto(image, post.instagram)),
-    one(facebookConfigured(), `facebook-${slot}`, () => publishFacebookPhoto(image, post.facebook)),
+    one(instagramConfigured() && platformPublishingAllowed("instagram"), `instagram-${slot}`, () => publishInstagramPhoto(image, post.instagram)),
+    one(facebookConfigured() && platformPublishingAllowed("facebook"), `facebook-${slot}`, () => publishFacebookPhoto(image, post.facebook)),
   ]);
   return { instagram, facebook };
 }
@@ -419,8 +424,8 @@ export async function runSecondReel(now = new Date(), biz: PostBiz, deps: Second
   const special = monthPlanOn() ? specialReel(today) : null;
   const post = special ?? (monthPlanOn() ? secondReelPost(today, biz) : null);
   if (!post) return { reel: "not-scheduled", instagram: "not-scheduled", facebook: "not-scheduled" };
-  const ig = instagramConfigured();
-  const fb = facebookConfigured();
+  const ig = instagramConfigured() && platformPublishingAllowed("instagram");
+  const fb = facebookConfigured() && platformPublishingAllowed("facebook");
   const igId = ig ? await claimPost("instagram-reel2", today, post.theme) : null;
   const fbId = fb ? await claimPost("facebook-reel2", today, post.theme) : null;
   const skip = (on: boolean): ChannelResult => (on ? "already-posted" : "off");
