@@ -235,14 +235,14 @@ export async function dispatch(
       [MARKETING_KINDS, channels],
     );
     // Promotions held by a Meta billing failure won't free up by waiting.
-    const waWaiting = !!pending.rows[0]?.wa && billingLeft > 0;
-    const emailWaiting = !!pending.rows[0]?.email;
+    const waWaiting = !!pending.rows[0]?.wa && billingLeft > 0 && marketingDailyCap() > 0;
+    const emailWaiting = !!pending.rows[0]?.email && emailMarketingDailyCap() > 0;
     // Room opened up (time passed) for something that is waiting: go and send it.
     if ((waWaiting && marketingLeft > 0) || (emailWaiting && emailLeft > 0)) return true;
     // Otherwise wait for the first blocked cap that frees up before the deadline.
     const frees = [waWaiting && marketingLeft <= 0 ? waFree : null, emailWaiting && emailLeft <= 0 ? emailFree : null].filter((d): d is Date => !!d).map((d) => d.getTime());
     const next = frees.length ? Math.min(...frees) : Infinity;
-    if (next + 1000 >= deadline) return false;
+    if (!Number.isFinite(next) || next + 1000 >= deadline) return false;
     const ms = Math.max(0, next - Date.now()) + 500;
     await new Promise((r) => setTimeout(r, ms));
     waitedMs += ms;
