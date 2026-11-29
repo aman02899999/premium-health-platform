@@ -46,7 +46,7 @@ export function ClipUpload() {
     if (!consent) return setMsg("Tick the box first.");
     try {
       setBusy("Starting…");
-      const start = await post({ action: "start", ext: file.name.split(".").pop() ?? "mp4" });
+      const start = await post({ action: "start", consent, ext: file.name.split(".").pop() ?? "mp4" });
       const s = (await start.json().catch(() => ({}))) as { id?: string; uploadUrl?: string; error?: string };
       if (!start.ok || !s.id || !s.uploadUrl) return setMsg(s.error ?? "Couldn't start the upload");
       setBusy("Uploading the video…");
@@ -78,7 +78,7 @@ export function ClipUpload() {
       <div className="mt-3 grid gap-2 md:grid-cols-2">
         <label className="block text-xs text-white/60">
           Video (MP4 or MOV, up to {MAX_CLIP_MB} MB)
-          <input type="file" accept="video/mp4,video/quicktime,video/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field mt-1 text-sm" />
+          <input type="file" accept="video/mp4,video/quicktime,video/*" onChange={(e) => {setFile(e.target.files?.[0] ?? null);setConsent(false);}} className="field mt-1 text-sm" />
         </label>
         <label className="block text-xs text-white/60">
           Hook, shown for the first 3 seconds ({hook.length}/70)
@@ -90,7 +90,7 @@ export function ClipUpload() {
         </label>
         <label className="flex items-start gap-2 text-xs text-white/75 md:col-span-2">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-          This is my own recording. Everyone who can be seen or heard in it agreed to be posted. It has no other creator&apos;s video or music in it.
+          This is my own recording. Everyone who can be seen or heard in it agreed to private processing and potential publication after review. It has no other creator&apos;s video or music in it.
         </label>
         <label className="flex items-center gap-2 text-xs text-white/70">
           <input type="checkbox" checked={medical} onChange={(e) => setMedical(e.target.checked)} /> Talks about a health condition (adds &quot;ask your doctor&quot;)
@@ -130,8 +130,8 @@ export function ClipUpload() {
               )}
               {c.status === "published" && !c.reelPermalink && <span className="text-white/45">{c.reelStatus ? `Reel: ${c.reelStatus}` : "Reel: waits for Instagram/Facebook"}</span>}
               {c.error === "Private draft awaiting final approval" && <button type="button" onClick={()=>void preview(c.id)} className="rounded bg-white/10 px-3 py-2 text-white">Review private draft</button>}
-              {(c.status === "ready" || c.status === "failed") && (
-                <button type="button" onClick={() => post({ action: "cancel", id: c.id }).then(reload)} className="rounded bg-white/10 px-2 py-1 font-semibold text-white/80 hover:bg-white/20">
+              {(c.status === "uploading" || c.status === "ready" || c.status === "failed" || c.error === "Private draft awaiting final approval") && (
+                <button type="button" onClick={async () => {const res=await post({action:"cancel",id:c.id});if(res.ok){setReview(null);await reload();}else setMsg("Cancellation failed");}} className="rounded bg-white/10 px-2 py-1 font-semibold text-white/80 hover:bg-white/20">
                   Cancel
                 </button>
               )}
