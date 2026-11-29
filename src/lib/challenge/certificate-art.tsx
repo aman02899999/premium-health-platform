@@ -2,8 +2,8 @@ import React from "react";
 // Certificate of Achievement artwork (A4 landscape, 1754 x 1240), black and gold to match the
 // brand's premium look. Pure: the route passes the record and the loaded assets, and a script can
 // render samples. Wording: "Certificate of Achievement", never "certified" (no accreditation).
-// Every number on it comes from the attempt record; nothing is invented (no ranks that can change).
-import { levelName, monthLabel, scorePct, tierFor, QUESTIONS_PER_ATTEMPT, type LevelId, type Tier } from "./levels";
+// No score, count, time or rank on it (owner, 29 Nov); the seal shows the tier only.
+import { levelName, monthLabel, tierFor, type LevelId, type Tier } from "./levels";
 
 export const CERT_SIZE = { width: 1754, height: 1240 } as const;
 
@@ -12,8 +12,6 @@ export type CertificateArtProps = {
   level: LevelId;
   month: string;
   correct: number;
-  /** Time taken for the whole quiz, if recorded. */
-  totalMs: number | null;
   code: string;
   issued: string;
   logo: string;
@@ -24,9 +22,9 @@ export type CertificateArtProps = {
 const GOLD = "#d9b45a";
 const GOLD_SOFT = "rgba(217,180,90,.45)";
 const MEDAL: Record<Tier, { ring: string; face: string; label: string; note: string }> = {
-  gold: { ring: "#f3d27a", face: "linear-gradient(145deg,#fbe39a,#b8892e)", label: "GOLD", note: "Gold distinction · 90% or more" },
-  silver: { ring: "#e3e7ec", face: "linear-gradient(145deg,#f6f7f9,#9aa2ad)", label: "SILVER", note: "Silver distinction · 80% or more" },
-  bronze: { ring: "#e0a46a", face: "linear-gradient(145deg,#eeb985,#8f5524)", label: "BRONZE", note: "Passed · 70% or more" },
+  gold: { ring: "#f3d27a", face: "linear-gradient(145deg,#fbe39a,#b8892e)", label: "GOLD", note: "Gold distinction" },
+  silver: { ring: "#e3e7ec", face: "linear-gradient(145deg,#f6f7f9,#9aa2ad)", label: "SILVER", note: "Silver distinction" },
+  bronze: { ring: "#e0a46a", face: "linear-gradient(145deg,#eeb985,#8f5524)", label: "BRONZE", note: "Level completed" },
 };
 
 /** What each level's questions cover (same topics as the level cards on /challenge). */
@@ -38,13 +36,6 @@ export const LEVEL_TOPICS: Record<LevelId, string[]> = {
 
 /** Medal on the seal: gold 90%+, silver 80%+, bronze for a pass (certificates exist only for passes). */
 export const medalFor = (correct: number) => MEDAL[tierFor(correct) ?? "bronze"];
-
-/** "4 min 12 s"; null when the time wasn't recorded. */
-export function timeTaken(ms: number | null): string | null {
-  if (ms === null || !Number.isFinite(ms) || ms <= 0) return null;
-  const s = Math.round(ms / 1000);
-  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
-}
 
 const Corner = ({ top, left }: { top: boolean; left: boolean }) => (
   <div style={{ position: "absolute", [top ? "top" : "bottom"]: 30, [left ? "left" : "right"]: 30, width: 90, height: 90, display: "flex" }}>
@@ -98,12 +89,10 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 export function CertificateArt(p: CertificateArtProps) {
   const tier = tierFor(p.correct) ?? "bronze";
   const medal = MEDAL[tier];
-  const time = timeTaken(p.totalMs);
+  // Owner, 29 Nov: no score, correct count or time on the certificate; level and month only.
   const stats = [
-    { label: "SCORE", value: `${scorePct(p.correct)}%` },
-    { label: "CORRECT", value: `${p.correct} / ${QUESTIONS_PER_ATTEMPT}` },
     { label: "LEVEL", value: levelName(p.level) },
-    time ? { label: "TIME", value: time } : { label: "MONTH", value: monthLabel(p.month) },
+    { label: "MONTH", value: monthLabel(p.month) },
   ];
   const seal = 230;
   return (

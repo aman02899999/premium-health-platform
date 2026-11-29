@@ -24,7 +24,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
   const issued = new Date(cert.issuedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
   return new ImageResponse(
-    <CertificateArt name={cert.name} level={cert.level} month={cert.month} correct={cert.correct} totalMs={cert.totalMs} verifyUrl={verifyUrl} code={cert.code} issued={issued} logo={logo} qr={qr} />,
+    <CertificateArt name={cert.name} level={cert.level} month={cert.month} correct={cert.correct} verifyUrl={verifyUrl} code={cert.code} issued={issued} logo={logo} qr={qr} />,
     {
       ...CERT_SIZE,
       fonts: [
