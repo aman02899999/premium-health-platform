@@ -17,7 +17,7 @@ describe.skipIf(!url)("library download entitlement",()=>{
  }
  it("rejects unpaid, expired and fully refunded orders on both claim and recovery",async()=>{
   for(const args of [["created",0,0],["paid",366,0],["paid",0,14900]] as const){
-   const o=await seed(...args);
+   const o=await seed(args[0],args[1],args[2]);
    expect(await orders.orderByToken(o.token)).toBeNull();
    expect(await orders.claimDownload(o.id,slug)).toBe(false);
    expect(await orders.recoverToken("test@example.invalid",o.paymentId)).toBeNull();
