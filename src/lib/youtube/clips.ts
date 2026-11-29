@@ -184,3 +184,44 @@ export async function shareClipsAsReels(phone: string): Promise<string> {
   ]);
   return ok ? `reel posted for ${r.id.slice(0, 8)}` : `reel ${status}: ${errors}`;
 }
+
+
+// Private render-only protocol: separate from the legacy publishing worker.
+// A pending render is never automatically reclaimed. Draft files are never public.
+export type ClipRenderJob = {id:string;rawUrl:string;draftUpload:string;input:ClipInput;index:number};
+const draftPath=(id:string)=>"private/clips/"+id+"/draft.mp4";
+
+export async function claimClipRender():Promise<ClipRenderJob|null> {
+  if(!clipsConfigured()||process.env.PRIVATE_CLIP_RENDER_ENABLED!=="true") return null;
+  await privateBucket();
+  const {rows}=await pool.query<{id:string;seq:string;source_path:string;hook:string;captions:string[];medical:boolean}>(
+    `update public.phone_clips set status='pending',claimed_at=now(),error='Private render in progress'
+      where id=(select id from public.phone_clips where status='ready' and consent=true
+      and source_path like 'private/clips/%' and final_path is null
+      order by created_at limit 1 for update skip locked)
+      returning id,seq,source_path,hook,captions,medical`
+  );
+  const r=rows[0];
+  if(!r) return null;
+  return {id:r.id,rawUrl:await privateDownload(r.source_path),draftUpload:await privateUpload(draftPath(r.id)),
+    input:{hook:r.hook,captions:r.captions,medical:r.medical,consent:true},index:CLIP_INDEX_BASE+Number(r.seq)};
+}
+
+export async function recordClipRender(id:string,ok:boolean):Promise<boolean> {
+  if(ok){
+    const bucket=await privateBucket();
+    const {data,error}=await bucket.list("private/clips/"+id,{search:"draft.mp4",limit:10});
+    const file=data?.find(f=>f.name==="draft.mp4");
+    const size=Number(file?.metadata?.size);
+    if(error||!file||!Number.isSafeInteger(size)||size<=0||size>MAX_SOURCE_BYTES||file.metadata?.mimetype!=="video/mp4") return false;
+  }
+  // Keep rendered drafts pending, but distinguish them from an uncertain publishing attempt.
+  // The next review stage will use this private path; legacy share only sees published rows.
+  const {rowCount}=await pool.query(
+    `update public.phone_clips set final_path=$2,error=$3,status=$4 where id=$1
+      and status='pending' and error='Private render in progress' and consent=true
+      and source_path like 'private/clips/%'`,
+    [id,ok?draftPath(id):null,ok?"Private draft awaiting final approval":"Private render failed",ok?"pending":"failed"]
+  );
+  return rowCount===1;
+}
