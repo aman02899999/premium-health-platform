@@ -111,7 +111,9 @@ export type RunnerClipJob = { id: string; rawUrl: string; finalUpload: string; i
 
 /** Claim only explicitly consented ready clips; never reclaim an uncertain pending upload. */
 export async function claimClip(token: string, phone: string, privacy: VideoMeta["privacy"]): Promise<RunnerClipJob | null> {
-  if (!clipsConfigured()) return null;
+  // The legacy runner renders and uploads in one call, without final-file approval.
+  // Keep it blocked for private clips until the separate review/publish protocol is ready.
+  if (!clipsConfigured() || process.env.ALLOW_UNREVIEWED_CLIP_PUBLISH !== "true") return null;
   const { rows } = await pool.query<{ id: string; seq: string; source_path: string; hook: string; captions: string[]; medical: boolean }>(
     `update public.phone_clips set status = 'pending', claimed_at = now(), error = null
       where id = (select id from public.phone_clips
@@ -155,7 +157,7 @@ export async function retryClip(id: string): Promise<void> {
  * quietly while the Meta tokens are missing or broken, so clips catch up once they are fixed.
  */
 export async function shareClipsAsReels(phone: string): Promise<string> {
-  if (socialPublishingPaused()) return "paused";
+  if (socialPublishingPaused() || process.env.ALLOW_UNREVIEWED_CLIP_PUBLISH !== "true") return "paused: final clip approval required";
   const igEnabled = instagramConfigured() && platformPublishingAllowed("instagram");
   const fbEnabled = facebookConfigured() && platformPublishingAllowed("facebook");
   if (!igEnabled && !fbEnabled) return "instagram/facebook not connected or publishing paused";
