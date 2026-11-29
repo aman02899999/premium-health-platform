@@ -1,4 +1,5 @@
 import "server-only";
+import { paidCustomerAiAllowed } from "./customer-ai-policy";
 import Anthropic from "@anthropic-ai/sdk";
 import { pool } from "@/health/db";
 import { getContent } from "@/lib/content/store";
@@ -22,7 +23,7 @@ import {
 } from "./agent-core";
 
 /** The Claude API key is set in Vercel (ANTHROPIC_API_KEY); without it the agent stays off. */
-export const aiConfigured = () => process.env.ALLOW_PAID_CUSTOMER_AI === "true" && Boolean(process.env.ANTHROPIC_API_KEY);
+export const aiConfigured = () => paidCustomerAiAllowed(process.env);
 
 export async function getAgentSettings(): Promise<AgentSettings> {
   const { rows } = await pool.query<{ settings: unknown }>(`select settings from public.ai_agent_settings where id = 1`).catch(() => ({ rows: [] as { settings: unknown }[] }));
