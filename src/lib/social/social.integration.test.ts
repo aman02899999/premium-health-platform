@@ -17,6 +17,7 @@ describe.skipIf(!url)("social automation on a real database", () => {
   const calls: { url: string; body: Record<string, unknown> | null; auth?: string }[] = [];
   let publishFails = false;
   let reelFails = false;
+  let facebookAuthFails = false;
   let collabFails = false;
   let recentMedia: { id: string; caption: string; permalink: string; timestamp: string }[] = [];
   let publishTimesOut = false;
@@ -54,6 +55,7 @@ describe.skipIf(!url)("social automation on a real database", () => {
       if (u.endsWith("/PAGE1/messages")) return json({ recipient_id: "u2", message_id: "fbmid.out" });
       if (u.endsWith("/PAGE1/photos")) return json({ id: "photo1", post_id: "PAGE1_post9" });
       if (u.endsWith("/PAGE1/video_reels")) {
+        if (facebookAuthFails) return json({ error: { message: "(#200) Permissions error" } }, 403);
         if (reelFails) return json({ error: { message: "(#100) Reels upload not allowed" } }, 400);
         const phase = (JSON.parse(init?.body ?? "{}") as { upload_phase?: string }).upload_phase;
         return phase === "start" ? json({ video_id: "v77", upload_url: "https://rupload.facebook.test/video-upload/v21.0/v77" }) : json({ success: true });
@@ -69,6 +71,7 @@ describe.skipIf(!url)("social automation on a real database", () => {
     calls.length = 0;
     publishFails = false;
     reelFails = false;
+    facebookAuthFails = false;
     collabFails = false;
     recentMedia = [];
     publishTimesOut = false;
@@ -250,6 +253,26 @@ describe.skipIf(!url)("social automation on a real database", () => {
     const again: string[] = [];
     expect(await social.runReels(new Date("2026-10-12T15:40:00Z"), biz, fakeDeps(again))).toEqual({ reel: "already-posted", instagram: "already-posted", facebook: "already-posted" });
     expect(again).toEqual([]);
+  });
+
+  it("does not attempt a photo on Facebook when authorization fails, and keeps Instagram working", async () => {
+    facebookAuthFails = true;
+    const out = await social.runReels(new Date("2026-10-12T13:20:00Z"), biz, fakeDeps([]));
+    expect(out.instagram).toBe("reel");
+    expect(out.facebook).toMatch(/failed:.*Permissions error/);
+    expect(calls.filter((c) => c.url.endsWith("/PAGE1/photos"))).toHaveLength(0);
+    expect((await pool.query("select status from public.social_posts where channel = 'facebook'")).rows[0].status).toBe("failed");
+  });
+
+  it("pauses Facebook publishing without stopping Instagram", async () => {
+    process.env.FACEBOOK_PUBLISHING_PAUSED = "true";
+    try {
+      const out = await social.runReels(new Date("2026-10-12T13:20:00Z"), biz, fakeDeps([]));
+      expect(out).toMatchObject({ instagram: "reel", facebook: "off" });
+      expect(calls.filter((c) => c.url.includes("/PAGE1/"))).toHaveLength(0);
+    } finally {
+      delete process.env.FACEBOOK_PUBLISHING_PAUSED;
+    }
   });
 
   it("a Reel that can't be published falls back to the day's photo, so the feed never misses a day", async () => {
