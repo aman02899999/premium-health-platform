@@ -58,12 +58,13 @@ async function signedUpload(path: string): Promise<string> {
 }
 
 /** Step 1 in Admin: a row and a signed URL for the raw file. */
-export async function startClip(ext: string, by: string): Promise<{ id: string; uploadUrl: string }> {
+export async function startClip(ext: string, by: string, consent: unknown): Promise<{ id: string; uploadUrl: string }> {
   if (!clipsConfigured()) throw new Error("Supabase Storage is not configured");
+  if (consent !== true) throw new Error("Explicit recording consent required");
   const id = randomUUID();
   const path = "private/" + clipPath(id, ext);
   const uploadUrl = await privateUpload(path);
-  await pool.query(`insert into public.phone_clips (id, source_path, hook, consent, created_by) values ($1, $2, '', false, $3)`, [id, path, by.slice(0, 200)]);
+  await pool.query(`insert into public.phone_clips (id, source_path, hook, consent, created_by) values ($1, $2, '', true, $3)`, [id, path, by.slice(0, 200)]);
   return { id, uploadUrl };
 }
 
@@ -92,7 +93,7 @@ export async function finishClip(id: string, raw: unknown): Promise<{ ok: true }
 }
 
 export async function cancelClip(id: string): Promise<void> {
-  await pool.query(`update public.phone_clips set status = 'cancelled' where id = $1 and status in ('uploading', 'ready', 'failed')`, [id]);
+  await pool.query(`update public.phone_clips set status = 'cancelled' where id = $1 and (status in ('uploading', 'ready', 'failed') or (status='pending' and error='Private draft awaiting final approval'))`, [id]);
 }
 
 export type ClipRow = { id: string; status: string; hook: string; captions: string[]; youtubeUrl: string | null; reelStatus: string | null; reelPermalink: string | null; error: string | null; createdAt: string };
@@ -113,7 +114,7 @@ export type RunnerClipJob = { id: string; rawUrl: string; finalUpload: string; i
 export async function claimClip(token: string, phone: string, privacy: VideoMeta["privacy"]): Promise<RunnerClipJob | null> {
   // The legacy runner renders and uploads in one call, without final-file approval.
   // Keep it blocked for private clips until the separate review/publish protocol is ready.
-  if (!clipsConfigured() || process.env.ALLOW_UNREVIEWED_CLIP_PUBLISH !== "true") return null;
+  if (!clipsConfigured() || process.env.PRIVATE_CLIP_RENDER_ENABLED === "true" || process.env.ALLOW_UNREVIEWED_CLIP_PUBLISH !== "true") return null;
   const { rows } = await pool.query<{ id: string; seq: string; source_path: string; hook: string; captions: string[]; medical: boolean }>(
     `update public.phone_clips set status = 'pending', claimed_at = now(), error = null
       where id = (select id from public.phone_clips
