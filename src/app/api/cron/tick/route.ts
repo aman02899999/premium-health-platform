@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { dueJobs } from "@/lib/cron-schedule";
+import { claimPublishingDispatch, guardedPublishingJob } from "@/lib/automation/dispatch-guard";
 import { localGet } from "@/lib/local-get";
 import { paymentSafetyNet } from "@/lib/payments/safety-net";
 import { recordStatus } from "@/lib/growth/system-status";
@@ -17,11 +18,20 @@ export async function GET(req: Request) {
   const now = new Date();
   const origin = `http://127.0.0.1:${process.env.PORT || 3000}`;
   const ran: Record<string, number | string> = {};
+  const duplicateSlots: string[] = [];
   // Every tick: payments the browser and the webhook both missed, and diet plans that never got
   // built. Read-only towards Razorpay; never throws.
   const payments = await paymentSafetyNet(now);
   for (const job of dueJobs(now)) {
     try {
+      // Claim only publishing dispatches. Other jobs, including payments, stay independent.
+      // Opt-in until the rollout is verified against the existing server-only ledger.
+      if (process.env.DURABLE_PUBLISH_DISPATCH === "true" && guardedPublishingJob(job)) {
+        if (await claimPublishingDispatch(job, now) === "duplicate") {
+          duplicateSlots.push(job.path);
+          continue;
+        }
+      }
       // Not fetch(): it gives up after 5 minutes, which froze long Reel jobs half way (see local-get.ts).
       const status = await localGet(`${origin}${job.path}`, { authorization: req.headers.get("authorization") ?? "" });
       ran[job.path] = status;
@@ -33,7 +43,7 @@ export async function GET(req: Request) {
   }
   const failed = Object.entries(ran).filter(([, status]) => typeof status !== "number" || status < 200 || status >= 300).map(([path]) => path);
   const ok = payments.ok && failed.length === 0;
-  const summary = { ok, at: now.toISOString(), payments: { ok: payments.ok, checked: payments.checked, recovered: payments.recovered, plansFinished: payments.plansFinished }, attempted: Object.keys(ran).length, failed };
+  const summary = { ok, at: now.toISOString(), payments: { ok: payments.ok, checked: payments.checked, recovered: payments.recovered, plansFinished: payments.plansFinished }, attempted: Object.keys(ran).length, failed, duplicateSlots };
   // Record only job names and counts. Keep HTTP 200 for completed orchestration:
   // blind retries of external side effects are not a safe recovery mechanism.
   await recordStatus("cron-tick", summary);
