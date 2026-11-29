@@ -31,5 +31,5 @@ export async function operationsData(now = new Date()) {
         count(*) filter(where status='failed' and created_at >= now()-interval '7 days')::int as failed
       from public.message_outbox`)).rows[0]),
   ]);
-  return { from,to,publishing,revenue: revenue ? { netPaise: revenue.totals.netPaise, orders: revenue.totals.orders, leads: revenue.leads.total, converted: revenue.leads.converted, rate: revenue.leads.conversionRate } : null, leads, scheduler, outbox };
+  return { from,to,publishing,revenue: revenue ? { netPaise: revenue.totals.netPaise, orders: revenue.totals.orders, leads: revenue.leads.total, converted: revenue.leads.converted, rate: revenue.leads.conversionRate, lines: revenue.lines, grossPaise: revenue.totals.grossPaise, refundedPaise: revenue.totals.refundedPaise, pendingOrders: revenue.totals.pendingOrders, failedOrders: revenue.totals.failedOrders, buyers: revenue.buyers, unavailable: revenue.unavailable } : null, leads, scheduler, outbox };
 }
