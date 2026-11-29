@@ -60,6 +60,23 @@ async function approvePoster(form: FormData) {
   revalidatePath("/admin/campaign-review");
 }
 
+async function revokePoster(form: FormData) {
+  "use server";
+  const role=await adminRole();
+  if(role!=="owner"&&role!=="manager") throw new Error("Forbidden");
+  if(!isDbConfigured) throw new Error("Review storage unavailable");
+  const campaign=reviewableCampaigns().find(c=>c.concept.id===form.get("id"));
+  const option=campaign&&finalCaptionOptions(campaign.concept.id).find(o=>o.platform===form.get("platform")&&o.language===form.get("language"));
+  const version=form.get("finalVersion");
+  if(!campaign||!option||typeof version!=="string"||!/^[a-f0-9]{64}$/.test(version)) throw new Error("Invalid poster review");
+  const key="evergreen-final:"+campaign.concept.id+":"+option.platform+":"+option.language;
+  await pool.query(
+    "update public.system_status set value=value || jsonb_build_object('approved',false,'revokedBy',$3::text),updated_at=now() where key=$1 and value->>'version'=$2",
+    [key,version,(await adminIdentity()).slice(0,200)]
+  );
+  revalidatePath("/admin/campaign-review");
+}
+
 export default async function CampaignReviewPage(){
   const role = await adminRole();
   if (!role) redirect("/admin/login");
@@ -92,7 +109,8 @@ export default async function CampaignReviewPage(){
           <dl className="mt-3 space-y-1 text-xs text-white/65">{finalCaptionOptions(concept.id).map(o=>{
             const final=reviews.find(r=>r.key==="evergreen-final:"+concept.id+":"+o.platform+":"+o.language);
             const v=final?.value as {approved?:boolean;copyVersion?:string;version?:string}|undefined;
-            return <div key={o.platform+o.language} className="flex flex-wrap justify-between gap-2"><dt>{o.platform} · {o.language}</dt><dd>{v?.approved===true&&v.copyVersion===version&&typeof v.version==="string"?"Fingerprint recorded · "+v.version.slice(0,12):"No current final review"}</dd></div>;
+            const current=v?.approved===true&&v.copyVersion===version&&typeof v.version==="string"&&final&&row&&new Date(final.updated_at).getTime()>=new Date(row.updated_at).getTime();
+            return <div key={o.platform+o.language} className="flex flex-wrap justify-between gap-2"><dt>{o.platform} · {o.language}</dt><dd className="flex flex-wrap items-center gap-2">{current?"Fingerprint recorded · "+v.version!.slice(0,12):"No current final review"}{current&&<form action={revokePoster}><input type="hidden" name="id" value={concept.id}/><input type="hidden" name="platform" value={o.platform}/><input type="hidden" name="language" value={o.language}/><input type="hidden" name="finalVersion" value={v.version}/><button className="text-amber-200 underline">Revoke</button></form>}</dd></div>;
           })}</dl>
         </>}
       </section>;
