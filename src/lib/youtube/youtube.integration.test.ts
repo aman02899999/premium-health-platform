@@ -45,6 +45,7 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
     process.env.YOUTUBE_CLIENT_SECRET = "secret";
     delete process.env.YOUTUBE_SHORTS;
     delete process.env.YOUTUBE_PRIVACY;
+    delete process.env.YOUTUBE_CONSERVATIVE_RETRY;
     uploads.length = 0;
     fail = null;
     privacy = "public";
@@ -142,6 +143,29 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
       expect((await rows())[0]).toMatchObject({ status: "failed", error: "Render/upload: boom" });
       const retry = await yt.claimRunnerShort(2, now, biz, deps);
       expect(typeof retry === "string" ? retry : retry.slot).toBe(2);
+    });
+
+    it("does not reclaim an interrupted pending slot even after its old lease would expire", async () => {
+      await connect();
+      const first = await yt.claimRunnerShort(1, now, biz, deps);
+      if (typeof first === "string") throw new Error(first);
+      await pool.query("update public.social_posts set created_at=now()-interval '2 hours' where id=$1",[first.id]);
+      expect(await yt.claimRunnerShort(1, now, biz, deps)).toBe("already-posted");
+      expect(await yt.recordRunnerShort(first.id,{ok:true,id:"late-video",privacy:"public",url:"https://youtube.com/shorts/late-video"})).toBe(true);
+    });
+
+    it("holds an uncertain script across days in conservative mode", async () => {
+      await connect();
+      process.env.YOUTUBE_CONSERVATIVE_RETRY="true";
+      try {
+        const first=await yt.claimRunnerShort(1,now,biz,deps);
+        if(typeof first==="string") throw new Error(first);
+        await yt.recordRunnerShort(first.id,{ok:false,error:"Upload response lost",quota:false});
+        expect(await yt.claimRunnerShort(1,now,biz,deps)).toBe("already-posted");
+        const next=await yt.claimRunnerShort(1,new Date("2026-11-07T02:30:00Z"),biz,deps);
+        if(typeof next==="string") throw new Error(next);
+        expect(next.shortId).not.toBe(first.shortId);
+      } finally { delete process.env.YOUTUBE_CONSERVATIVE_RETRY; }
     });
 
     it("an expired sign-in fails the claim and gives the runner nothing", async () => {
