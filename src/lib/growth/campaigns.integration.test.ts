@@ -303,6 +303,28 @@ describe.skipIf(!url)("audience and campaigns on a real database", () => {
     }
   }, 30_000);
 
+  it("does not wait for deliberately disabled marketing quotas, but still sends utility messages", async () => {
+    const outbox = await import("./outbox");
+    await pool.query(
+      `insert into public.message_outbox (channel, to_address, kind, body, template, dedupe_key, status, sent_at) values
+        ('whatsapp', '919000000091', 'offer-broadcast', 'x', 'tpl', 'disabled-old', 'sent', now() - interval '23 hours 59 minutes 55 seconds'),
+        ('whatsapp', '919000000092', 'offer-broadcast', 'x', 'tpl', 'disabled-new', 'pending', null),
+        ('whatsapp', '919000000093', 'welcome', 'x', 'tpl', 'disabled-utility', 'pending', null)`,
+    );
+    process.env.WHATSAPP_MARKETING_DAILY_CAP = "0";
+    process.env.EMAIL_MARKETING_DAILY_CAP = "0";
+    try {
+      const result = await outbox.dispatch(10, Date.now() + 60_000, { waitForCap: true });
+      expect(result).toMatchObject({ sent: 1, failed: 0, marketingHeld: true });
+      expect(result.waitedMs).toBeUndefined();
+      expect(sent.map((x) => x.to)).toEqual(["919000000093"]);
+      expect((await pool.query("select status from public.message_outbox where dedupe_key = 'disabled-new'")).rows[0].status).toBe("pending");
+    } finally {
+      delete process.env.WHATSAPP_MARKETING_DAILY_CAP;
+      delete process.env.EMAIL_MARKETING_DAILY_CAP;
+    }
+  });
+
   it("the daily run doesn't wait when the cap frees up only after its deadline", async () => {
     const outbox = await import("./outbox");
     await pool.query(
