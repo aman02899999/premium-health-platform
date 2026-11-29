@@ -82,6 +82,17 @@ describe.skipIf(!url)("revenue report", () => {
     expect(r.unavailable.length).toBeGreaterThan(0);
   });
 
+  it("does not count a purchase after the report period as a lead conversion", async () => {
+    await pool.query(`insert into public.leads (name, phone, source, status, created_at) values
+      ('After period', '9000000401', 'website', 'new', '2026-10-09T06:00:00Z'),
+      ('Inside period', '+91 90000 00402', 'website', 'new', '2026-10-09T06:00:00Z')`);
+    await membership("order_future", "9000000401", 150000, "2026-10-18T18:30:00Z");
+    await membership("order_inside", "9000000402", 150000, "2026-10-18T18:29:59Z");
+    const r = await report.revenueReport({ from: "2026-10-01", to: "2026-10-18" });
+    expect(r.leads).toMatchObject({ total: 2, converted: 1, conversionRate: 0.5 });
+    expect(r.totals.orders).toBe(1);
+  });
+
   it("gives no average or rates when there is nothing to divide by", async () => {
     const r = await report.revenueReport({ from: "2026-10-01", to: "2026-10-18" });
     expect(r.totals.averageOrderPaise).toBeNull();
