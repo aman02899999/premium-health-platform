@@ -11,6 +11,7 @@ import { HeroOfferCard } from "@/components/home/HeroOfferCard";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { heroOffer } from "@/lib/hero-offer";
 import { PlanGrid } from "@/components/home/PlanGrid";
+import { FitnessOnboarding } from "@/components/home/FitnessOnboarding";
 import { PlanFinder } from "@/components/home/PlanFinder";
 import { razorpayConfigured } from "@/lib/payments/razorpay";
 import { Gallery3D } from "@/components/home/Gallery3D";
@@ -168,6 +169,8 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- MEMBERSHIP ---------- */}
+      <FitnessOnboarding />
+
       {/* Show membership decisions before media browsing. */}
       <section className="cv-auto mx-auto max-w-7xl px-4 pb-16 pt-20 sm:px-6">
         <SectionHeading eyebrow="Membership" title="Plans &" highlight="prices" intro="Every plan in one list. No hidden charges, and your first session is free." />
