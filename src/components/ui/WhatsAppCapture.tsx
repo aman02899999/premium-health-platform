@@ -76,19 +76,22 @@ export function WhatsAppCapture({ whatsapp }: { whatsapp: string }) {
     if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) return setError("Please check your email address, or leave it blank.");
     setBusy(true);
     const eventId = newEventId();
-    trackPixel("Lead", { content_name: f.interest }, eventId);
-    // keepalive: the request finishes even though WhatsApp opens straight away.
+    // Open WhatsApp without waiting, but count a Lead only after the server accepts it.
+    // keepalive lets the save finish even when the visitor leaves this page.
     fetch("/api/leads", {
       method: "POST",
       keepalive: true,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: f.name.trim(), phone: digits.slice(-10), email: f.email.trim(), interest: f.interest, marketing: f.marketing && !!f.email.trim(), source: `whatsapp-${f.interest}`, message: target!.text.slice(0, 600), goal: LABEL[f.interest].slice(0, 60), eventId }),
+    }).then((res) => {
+      if (!res.ok) return;
+      trackPixel("Lead", { content_name: f.interest }, eventId);
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ at: Date.now() }));
+      } catch {
+        /* ignore */
+      }
     }).catch(() => {});
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ at: Date.now() }));
-    } catch {
-      /* ignore */
-    }
     const msg = `Hi, I'm ${f.name.trim()}. I'm interested in ${LABEL[f.interest]}.${target!.text ? ` ${target!.text}` : ""}`;
     open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`);
     setBusy(false);
@@ -156,7 +159,7 @@ export function WhatsAppCapture({ whatsapp }: { whatsapp: string }) {
         >
           Skip and open WhatsApp
         </button>
-        <p className="mt-3 text-center text-[11px] text-white/35">We use these details only to reply to you. See our privacy policy.</p>
+        <p className="mt-3 text-center text-[11px] text-white/35">We use these details to reply to you, and send marketing emails only if you opt in.</p>
       </form>
     </div>
   );
