@@ -11,7 +11,7 @@ import path from "node:path";
 import { setThumbnail } from "@/lib/youtube/client";
 import { hindiThumbnail } from "@/lib/youtube/hindi-thumb";
 import type { RunnerJob, RunnerLongJob } from "@/lib/youtube/automation";
-import type { RunnerClipJob } from "@/lib/youtube/clips";
+import type { RunnerClipJob, ClipRenderJob } from "@/lib/youtube/clips";
 import { renderClip } from "@/lib/youtube/clips-render";
 import { RELEASE_INTRO, noteEntry, packFileName, releaseTag } from "@/lib/rumble/pack";
 
@@ -143,6 +143,33 @@ async function runClip(): Promise<boolean> {
   return result.ok;
 }
 
+async function runPrivateClipRender(): Promise<boolean> {
+  const claim = await call({ action: "claim-clip-render" });
+  const job = claim.job as ClipRenderJob | undefined;
+  if (!job) return claim.ok === true;
+  let ok = false;
+  try {
+    const res = await fetch(job.rawUrl, { signal: AbortSignal.timeout(120_000), redirect: "error" });
+    if (!res.ok) throw new Error("Private source unavailable");
+    const source = Buffer.from(await res.arrayBuffer());
+    const limit = 50 * 1024 * 1024;
+    if (!source.length || source.length > limit) throw new Error("Source exceeds limit");
+    const video = await renderClip(source, job.input, job.index);
+    if (!video.length || video.length > limit) throw new Error("Draft exceeds limit");
+    const put = await fetch(job.draftUpload, {
+      method: "PUT", headers: { "content-type": "video/mp4", "x-upsert": "false" },
+      body: new Uint8Array(video), signal: AbortSignal.timeout(120_000), redirect: "error",
+    });
+    ok = put.ok;
+  } catch {
+    // Never log private signed URLs or provider response bodies.
+    console.error("Private clip rendering or storage failed");
+  }
+  const recorded = await call({ action: "result-clip-render", id: job.id, ok });
+  console.log(ok && recorded.ok === true ? "Private video draft awaiting approval" : "Private render needs attention");
+  return ok && recorded.ok === true;
+}
+
 async function main() {
   if (!SECRET) throw new Error("CRON_SECRET is not set (GitHub → Settings → Secrets and variables → Actions)");
   const arg = process.argv[2] ?? "all";
@@ -152,6 +179,8 @@ async function main() {
   // Long videos go out with the midday slot, and the late run retries any that failed.
   if (arg === "2" || arg === "all") ok = (await runLong()) && ok;
   ok = (await runClip()) && ok;
+  // Older production servers do not support the new protocol. Explicit opt-in after rollout.
+  if (process.env.PRIVATE_CLIP_RENDER_ENABLED === "true") ok = (await runPrivateClipRender()) && ok;
   if (!ok) process.exitCode = 1;
 }
 
