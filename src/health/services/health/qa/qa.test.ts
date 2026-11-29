@@ -1,5 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { unifiedHealthSearch } from "../search";
+
+// Offline retrieval must work even when no remote health provider is available.
+vi.mock("../registry", () => ({ enabledProviders: () => [], listProviders: () => [] }));
 
 describe("QA retrieval-first", () => {
   it("returns categorized results for diabetes millets", async () => {
