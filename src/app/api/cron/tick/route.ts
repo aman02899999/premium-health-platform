@@ -5,6 +5,7 @@ import { claimPublishingDispatch, guardedPublishingJob } from "@/lib/automation/
 import { localGet } from "@/lib/local-get";
 import { paymentSafetyNet } from "@/lib/payments/safety-net";
 import { recordStatus } from "@/lib/growth/system-status";
+import { evergreenQueueEnabled, evergreenWindow, runQueuedPosters } from "@/lib/social/evergreen-queue";
 
 export const dynamic = "force-dynamic";
 // The slowest job (a Reel render) takes a few minutes; Cloud Run's request timeout is set to 15 min.
@@ -39,6 +40,16 @@ export async function GET(req: Request) {
     } catch (err) {
       ran[job.path] = `error: ${(err as Error).message.slice(0, 120)}`;
       console.error(`[tick] ${job.path} failed:`, (err as Error).message);
+    }
+  }
+  // Reuse the existing Cloud Scheduler; no new recurring cloud service.
+  if (evergreenQueueEnabled() && evergreenWindow(now)) {
+    try {
+      const result = await runQueuedPosters(now);
+      await recordStatus("evergreen-run", { ...result, at: now.toISOString() });
+      ran["evergreen-posters"] = result.attention ? "needs attention" : 200;
+    } catch {
+      ran["evergreen-posters"] = "queue check failed";
     }
   }
   const failed = Object.entries(ran).filter(([, status]) => typeof status !== "number" || status < 200 || status >= 300).map(([path]) => path);
