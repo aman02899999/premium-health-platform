@@ -1,6 +1,7 @@
 import { socialPublishingPaused, platformPublishingAllowed } from "@/lib/social/publishing-policy";
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import { pool } from "@/health/db";
 import { facebookConfigured, instagramConfigured, publishFacebookReel, publishInstagramReel } from "@/lib/social/meta";
 import { SITE_URL } from "@/lib/site";
@@ -15,7 +16,27 @@ import { CLIP_INDEX_BASE, CLIP_TAGS, checkClipInput, clipDescription, clipPath, 
 const BUCKET = "social-media";
 const base = () => (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
 const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
-export const clipsConfigured = () => Boolean(base() && key()) && process.env.ALLOW_PUBLIC_RAW_CLIPS === "true";
+const PRIVATE_BUCKET = "phone-clips-private";
+export const clipsConfigured = () => Boolean(base() && key()) && process.env.PRIVATE_PHONE_CLIPS_ENABLED === "true";
+const storage = () => createClient(base(), key(), {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}).storage;
+async function privateBucket() {
+  const client=storage();
+  const {data,error}=await client.getBucket(PRIVATE_BUCKET);
+  if(error||!data||data.public!==false) throw new Error("Private clip bucket unavailable");
+  return client.from(PRIVATE_BUCKET);
+}
+async function privateUpload(path:string) {
+  const bucket=await privateBucket();
+  const {data,error}=await bucket.createSignedUploadUrl(path,{upsert:false});
+  if(error||!data?.signedUrl) throw new Error("Private upload authorization failed");
+  return data.signedUrl;
+}
+async function privateDownload(path:string) {
+  const bucket=await privateBucket();
+  const {data,error}=await bucket.createSignedUrl(path,600);
+  if(error||!data?.signedUrl) throw new Error("Private download authorization failed");
+  return data.signedUrl;
+}
 const publicUrl = (path: string) => `${base()}/storage/v1/object/public/${BUCKET}/${path}`;
 
 /** A one-time URL the browser (or the runner) can PUT one file to. */
@@ -36,8 +57,8 @@ async function signedUpload(path: string): Promise<string> {
 export async function startClip(ext: string, by: string): Promise<{ id: string; uploadUrl: string }> {
   if (!clipsConfigured()) throw new Error("Supabase Storage is not configured");
   const id = randomUUID();
-  const path = clipPath(id, ext);
-  const uploadUrl = await signedUpload(path);
+  const path = "private/" + clipPath(id, ext);
+  const uploadUrl = await privateUpload(path);
   await pool.query(`insert into public.phone_clips (id, source_path, hook, consent, created_by) values ($1, $2, '', false, $3)`, [id, path, by.slice(0, 200)]);
   return { id, uploadUrl };
 }
@@ -46,7 +67,7 @@ export async function startClip(ext: string, by: string): Promise<{ id: string; 
 export async function finishClip(id: string, raw: unknown): Promise<{ ok: true } | { ok: false; errors: string[] }> {
   const c = checkClipInput(raw);
   if (!c.ok) return c;
-  const { rowCount } = await pool.query(`update public.phone_clips set hook = $2, captions = $3, medical = $4, consent = true, status = 'ready' where id = $1 and status = 'uploading'`, [
+  const { rowCount } = await pool.query(`update public.phone_clips set hook = $2, captions = $3, medical = $4, consent = true, status = 'ready' where id = $1 and status = 'uploading' and source_path like 'private/clips/%'`, [
     id,
     c.value.hook,
     JSON.stringify(c.value.captions),
@@ -79,7 +100,7 @@ export async function claimClip(token: string, phone: string, privacy: VideoMeta
   const { rows } = await pool.query<{ id: string; seq: string; source_path: string; hook: string; captions: string[]; medical: boolean }>(
     `update public.phone_clips set status = 'pending', claimed_at = now(), error = null
       where id = (select id from public.phone_clips
-                   where status = 'ready' and consent = true
+                   where status = 'ready' and consent = true and source_path like 'private/clips/%'
                    order by created_at limit 1 for update skip locked)
       returning id, seq, source_path, hook, captions, medical`,
   );
@@ -89,7 +110,7 @@ export async function claimClip(token: string, phone: string, privacy: VideoMeta
   const finalUpload = await signedUpload(finalPath(r.id));
   return {
     id: r.id,
-    rawUrl: publicUrl(r.source_path),
+    rawUrl: await privateDownload(r.source_path),
     finalUpload,
     input,
     index: CLIP_INDEX_BASE + Number(r.seq),
