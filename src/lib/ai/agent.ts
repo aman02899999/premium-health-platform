@@ -22,7 +22,7 @@ import {
 } from "./agent-core";
 
 /** The Claude API key is set in Vercel (ANTHROPIC_API_KEY); without it the agent stays off. */
-export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
+export const aiConfigured = () => process.env.ALLOW_PAID_CUSTOMER_AI === "true" && Boolean(process.env.ANTHROPIC_API_KEY);
 
 export async function getAgentSettings(): Promise<AgentSettings> {
   const { rows } = await pool.query<{ settings: unknown }>(`select settings from public.ai_agent_settings where id = 1`).catch(() => ({ rows: [] as { settings: unknown }[] }));
@@ -74,7 +74,7 @@ export type AgentResult = { ok: true; answer: AgentAnswer; usage: Usage; model: 
  * sends anything; the caller decides. A refusal or an unusable answer becomes a hand-off.
  */
 export async function draftAnswer(q: { question: string; history?: ChatTurn[]; name?: string; settings?: AgentSettings }, call: ModelCall = callClaude): Promise<AgentResult> {
-  if (!aiConfigured() && call === callClaude) return { ok: false, error: "The AI agent needs ANTHROPIC_API_KEY in Vercel." };
+  if (!aiConfigured() && call === callClaude) return { ok: false, error: "Paid customer AI is disabled or its API key is missing. Use the existing rule-based replies or enable paid inference only after owner approval." };
   const settings = q.settings ?? (await getAgentSettings());
   const c = await getContent();
   const knowledge = buildKnowledge(c, applyOffer(c.plans, todayIST(), c.offers), SITE_URL, settings.knowledge);
