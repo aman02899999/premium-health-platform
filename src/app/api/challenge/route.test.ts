@@ -42,7 +42,9 @@ describe("challenge API", () => {
 
   it("needs sign-in", async () => {
     customer.mockResolvedValue(null);
-    expect((await GET()).status).toBe(401);
+    const g = await GET();
+    expect(g.status).toBe(200);
+    expect(await g.json()).toEqual({ signedIn: false });
     expect((await POST(req({ action: "start", level: "beginner" }))).status).toBe(401);
   });
 

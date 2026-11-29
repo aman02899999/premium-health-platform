@@ -618,8 +618,8 @@ export function ChallengeApp() {
   const [busy, setBusy] = useState<LevelId | null>(null);
   const [error, setError] = useState("");
 
-  const handle = useCallback((r: { status: number; data: Me & { error?: string } }) => {
-    if (r.status === 401) return setStatus("signin");
+  const handle = useCallback((r: { status: number; data: Me & { error?: string; signedIn?: false } }) => {
+    if (r.status === 401 || r.data?.signedIn === false) return setStatus("signin");
     if (r.status !== 200) return setStatus("error");
     setMe(r.data);
     if (r.data.active && !r.data.active.finished) setPlaying(r.data.active);

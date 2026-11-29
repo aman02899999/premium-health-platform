@@ -42,9 +42,12 @@ async function result(userId: string, f: Finished) {
 }
 
 export async function GET() {
-  const g = await player();
-  if (g.error) return g.error;
-  const userId = g.c.id;
+  // Signed-out visitors get a plain "not signed in" answer, not a 401, so the play page shows the
+  // sign-in card without a red error in the browser console.
+  if (!isDbConfigured) return json({ error: "The challenge is temporarily unavailable." }, 503);
+  const c = await currentCustomer();
+  if (!c) return json({ signedIn: false });
+  const userId = c.id;
   const now = Date.now();
   const [profile, hist, attempts, live, active, starts, referral, prizes, share, daily] = await Promise.all([getProfile(userId), history(userId), attemptsOf(userId), liveQuestions(), current(userId, now), lastStarts(userId), referralStats(userId), prizesOf(userId), shareTask(userId, null, ""), dailyState(userId)]);
   const levels = LEVELS.map((l) => {
@@ -61,7 +64,7 @@ export async function GET() {
   });
   const mine = prizes.map((z) => ({ claimCode: z.status === "won" ? z.claimCode : null, month: z.month, prize: z.prize, status: z.status, level: z.level }));
   const done = attempts.filter((a) => a.finished).map((a) => ({ level: a.level, month: a.month, pct: a.correct === null ? null : scorePct(a.correct), tier: a.correct === null ? null : tierFor(a.correct), certificateCode: a.certificateCode }));
-  return json({ name: g.c.name, profile, levels, active, badges: badgesFor(hist), referral, prizes: mine, attempts: done, share, daily });
+  return json({ name: c.name, profile, levels, active, badges: badgesFor(hist), referral, prizes: mine, attempts: done, share, daily });
 }
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

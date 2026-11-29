@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { BadgeCheck, Download, Share2 } from "lucide-react";
 import { isDbConfigured } from "@/health/db";
 import { SITE_URL } from "@/lib/site";
-import { levelName, monthLabel, scorePct } from "@/lib/challenge/levels";
+import { levelName, monthLabel } from "@/lib/challenge/levels";
 import { certificate } from "@/lib/challenge/store";
 
 // Public verify page for a Certificate of Achievement. Shows only first name + surname initial.
@@ -16,7 +16,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
   const cert = isDbConfigured ? await certificate(code) : null;
   if (!cert) notFound();
   const image = `/api/challenge/certificate/${cert.code}`;
-  const share = `Maine Royal Knowledge Challenge ka ${levelName(cert.level)} level ${scorePct(cert.correct)}% se pass kiya! Aap bhi try karo: ${SITE_URL}/challenge`;
+  const share = `Maine Royal Knowledge Challenge ka ${levelName(cert.level)} level pass kiya! Aap bhi try karo: ${SITE_URL}/challenge`;
   return (
     <section className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 sm:pt-36">
       <p className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-semibold text-emerald-200 ring-1 ring-emerald-400/40">
@@ -24,7 +24,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
       </p>
       <h1 className="mt-3 font-display text-3xl text-white">Certificate of Achievement</h1>
       <p className="mt-2 text-white/80">
-        <strong className="text-white">{cert.name}</strong> passed the {levelName(cert.level)} level of the Royal Knowledge Challenge with {scorePct(cert.correct)}% in {monthLabel(cert.month)}. Code {cert.code}.
+        <strong className="text-white">{cert.name}</strong> passed the {levelName(cert.level)} level of the Royal Knowledge Challenge in {monthLabel(cert.month)}. Code {cert.code}.
       </p>
       {/* A generated PNG from our own API route: next/image would only re-encode it. */}
       <a href={image} target="_blank" rel="noopener" className="mt-6 block overflow-hidden rounded-2xl ring-1 ring-white/10">
