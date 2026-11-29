@@ -431,17 +431,17 @@ export async function leaderboard(level: LevelId, month: string, viewer: string 
   };
 }
 
-export type Certificate = { code: string; name: string; level: LevelId; month: string; correct: number; issuedAt: string };
+export type Certificate = { code: string; name: string; level: LevelId; month: string; correct: number; issuedAt: string; totalMs: number | null };
 
 export async function certificate(certCode: string): Promise<Certificate | null> {
   if (!/^RFC-[0-9A-F]{8}$/.test(certCode)) return null;
   const { rows } = await pool.query(
-    `select a.certificate_code, a.level, a.month, a.correct, a.finished_at, p.first_name, p.last_initial
+    `select a.certificate_code, a.level, a.month, a.correct, a.total_ms, a.finished_at, p.first_name, p.last_initial
        from public.challenge_attempts a join public.challenge_profiles p on p.user_id = a.user_id where a.certificate_code = $1`,
     [certCode],
   );
   const r = rows[0];
-  return r && isLevel(r.level) ? { code: r.certificate_code, name: publicName(r.first_name, r.last_initial), level: r.level, month: r.month, correct: r.correct, issuedAt: r.finished_at.toISOString() } : null;
+  return r && isLevel(r.level) ? { code: r.certificate_code, name: publicName(r.first_name, r.last_initial), level: r.level, month: r.month, correct: r.correct, issuedAt: r.finished_at.toISOString(), totalMs: r.total_ms ?? null } : null;
 }
 
 // ───────── Prizes ─────────
