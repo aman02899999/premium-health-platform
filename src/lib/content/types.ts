@@ -2,6 +2,7 @@
 // Pages read it server-side; the admin saves it back as a whole.
 
 import type { Offer } from "../offers";
+import type { QuickLink } from "../quick-links-config";
 
 export type Business = {
   name: string;
@@ -165,6 +166,8 @@ export type SiteContent = {
   announcement: string;
   /** Time-boxed membership offers (admin → Offers). Empty list = no offers. See lib/offers.ts. */
   offers: Offer[];
+  /** Quick-access buttons under the home hero (admin → Home & Hero). Links and prices come from code. */
+  quickLinks: QuickLink[];
 };
 
 export type Lead = {

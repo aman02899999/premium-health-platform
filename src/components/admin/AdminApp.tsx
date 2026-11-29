@@ -39,6 +39,7 @@ import { Markdown } from "@/components/blog/Markdown";
 import { ListEditor, ObjectEditor, type Field } from "./fields";
 import { LibraryAdmin } from "./LibraryAdmin";
 import { OffersEditor } from "./OffersEditor";
+import { DEFAULT_QUICK_LINKS, QUICK_LINK_OPTIONS, type QuickLink } from "@/lib/quick-links-config";
 import { DEFAULT_POSTS } from "@/lib/content/default-posts";
 import { LOCAL_POSTS } from "@/lib/content/local-posts";
 
@@ -318,6 +319,24 @@ export function AdminApp({ storage }: { storage: string }) {
                     { key: "primaryCta", label: "Main button text" },
                     { key: "secondaryCta", label: "Second button text" },
                     { key: "image", label: "Hero photo (optional — the founder photo shows when empty)", type: "image" },
+                  ]}
+                />
+              </Card>
+              <Card
+                title="Quick-access buttons"
+                help="One-tap buttons under the hero, straight to the things that earn money. Change the wording, order or turn one off. Links and prices are filled in automatically, and the festive tile hides itself when the offer ends."
+              >
+                <ListEditor
+                  items={content.quickLinks ?? DEFAULT_QUICK_LINKS}
+                  titleKey="label"
+                  onChange={(v) => set("quickLinks", v)}
+                  create={(): QuickLink => ({ id: "challenge", label: "", note: "", show: true })}
+                  addLabel="Add button"
+                  fields={[
+                    { key: "id", label: "Goes to", type: "select", options: QUICK_LINK_OPTIONS },
+                    { key: "show", label: "Show on the home page", type: "bool" },
+                    { key: "label", label: "Button text (blank = default)" },
+                    { key: "note", label: "Small line under it" },
                   ]}
                 />
               </Card>
