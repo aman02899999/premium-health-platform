@@ -11,6 +11,7 @@ import { HeroOfferCard } from "@/components/home/HeroOfferCard";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { heroOffer } from "@/lib/hero-offer";
 import { PlanGrid } from "@/components/home/PlanGrid";
+import { FitnessHelp } from "@/components/home/FitnessHelp";
 import { FitnessOnboarding } from "@/components/home/FitnessOnboarding";
 import { PlanFinder } from "@/components/home/PlanFinder";
 import { razorpayConfigured } from "@/lib/payments/razorpay";
@@ -170,6 +171,7 @@ export default async function HomePage() {
 
       {/* ---------- MEMBERSHIP ---------- */}
       <FitnessOnboarding />
+      <FitnessHelp />
 
       {/* Show membership decisions before media browsing. */}
       <section className="cv-auto mx-auto max-w-7xl px-4 pb-16 pt-20 sm:px-6">
