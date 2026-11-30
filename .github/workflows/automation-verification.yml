@@ -46,6 +46,7 @@ jobs:
           npm run check:posts
           npm run check:ads
           node scripts/marketing-calendar.mjs
+          node scripts/check-global-episodes.mjs
       - name: Migrate disposable test database
         env:
           PGPASSWORD: rfc_ci_only
