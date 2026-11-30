@@ -142,7 +142,7 @@ export async function claimClip(token: string, phone: string, privacy: VideoMeta
 /** The runner's report. A failed clip can be posted again from Admin (it goes back to ready). */
 export async function recordClip(id: string, result: UploadResult, uploadedFinal: boolean): Promise<boolean> {
   const { rowCount } = await pool.query(
-    `update public.phone_clips set status = $2, youtube_id = $3, youtube_url = $4, error = $5, final_path = $6 where id = $1 and status = 'pending' and coalesce(error,'') not in ('Private render in progress','Private draft awaiting final approval')`,
+    `update public.phone_clips set status = $2, youtube_id = $3, youtube_url = $4, error = $5, final_path = $6 where id = $1 and status = 'pending' and coalesce(error,'') not in ('Private render in progress','Private draft awaiting final approval','Approved YouTube dispatch in progress','Approved YouTube dispatch uncertain')`,
     [id, result.ok ? "published" : "failed", result.ok ? result.id : null, result.ok ? result.url : null, result.ok ? null : result.error.slice(0, 300), result.ok && uploadedFinal ? finalPath(id) : null],
   );
   return (rowCount ?? 0) > 0;
@@ -166,7 +166,7 @@ export async function shareClipsAsReels(phone: string): Promise<string> {
   if (!igEnabled && !fbEnabled) return "instagram/facebook not connected or publishing paused";
   const { rows } = await pool.query<{ id: string; hook: string; captions: string[]; medical: boolean; final_path: string; reel_status: string | null }>(
     `select id, hook, captions, medical, final_path, reel_status from public.phone_clips
-      where status = 'published' and final_path is not null and (reel_status is null or reel_status like 'retry%') order by created_at limit 1`,
+      where status = 'published' and final_path is not null and final_path not like 'private/%' and (reel_status is null or reel_status like 'retry%') order by created_at limit 1`,
   );
   const r = rows[0];
   if (!r) return "nothing to share";
@@ -257,4 +257,37 @@ export async function saveClipDraftReview(id:string,version:string,by:string,app
       on conflict(key) do update set value=excluded.value,updated_at=excluded.updated_at`,
     ["clip-review:"+id,JSON.stringify({version,hash:review.hash,approved,by:by.slice(0,200)}),id,draftPath(id),review.hook,JSON.stringify(review.captions),review.medical]);
   return rowCount===1;
+}
+
+
+// Reserve a reviewed draft for one YouTube dispatch. Disabled until the dedicated runner
+// is enabled. Never reclaim uncertain dispatches and never expose the source recording.
+export async function claimApprovedClip():Promise<{id:string;preview:string;hash:string;version:string;input:ClipInput}|null>{
+  if(!clipsConfigured()||socialPublishingPaused()||process.env.APPROVED_CLIP_PUBLISH_ENABLED!=="true")return null;
+  const {rows}=await pool.query<{id:string;approval:unknown}>(
+    `select c.id,s.value as approval from public.phone_clips c join public.system_status s on s.key='clip-review:'||c.id::text
+      where c.status='pending' and c.consent=true and c.error='Private draft awaiting final approval'
+      and s.value->'approved'='true'::jsonb order by c.created_at limit 1`);
+  const candidate=rows[0];
+  if(!candidate)return null;
+  const review=await clipDraftReview(candidate.id);
+  if(!review)return null;
+  const approval=candidate.approval as {approved?:unknown;version?:unknown;hash?:unknown}|null;
+  if(approval?.approved!==true||approval.version!==review.version||approval.hash!==review.hash)return null;
+  // Lock both records; concurrent revoke and dispatch must serialize. No network within transaction.
+  const client=await pool.connect();
+  try{
+    await client.query("begin");
+    const {rows:locked}=await client.query(
+      `select c.id from public.phone_clips c join public.system_status s on s.key='clip-review:'||c.id::text
+        where c.id=$1 and c.status='pending' and c.consent=true and c.error='Private draft awaiting final approval'
+        and c.final_path=$2 and c.hook=$3 and c.captions=$4::jsonb and c.medical=$5
+        and s.value=$6::jsonb for update of c,s`,
+      [candidate.id,draftPath(candidate.id),review.hook,JSON.stringify(review.captions),review.medical,JSON.stringify(approval)]);
+    if(!locked.length){await client.query("rollback");return null;}
+    await client.query("update public.phone_clips set error='Approved YouTube dispatch in progress',claimed_at=now() where id=$1",[candidate.id]);
+    await client.query("commit");
+  }catch(err){await client.query("rollback").catch(()=>{});throw err;}finally{client.release();}
+  return {id:candidate.id,preview:review.preview,hash:review.hash,version:review.version,
+    input:{hook:review.hook,captions:review.captions,medical:review.medical,consent:true}};
 }
