@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { openFDAProvider } from "./provider";
 
 describe("openfda provider", () => {
@@ -9,8 +9,14 @@ describe("openfda provider", () => {
   });
 
   it("search returns structure even on failure", async () => {
-    const res = await openFDAProvider.search({ query: "nonexistentdrugxyz123", limit: 1 });
-    expect(res).toHaveProperty("data");
-    expect(res).toHaveProperty("live");
+    const mock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Simulated network failure"));
+    try {
+      const res = await openFDAProvider.search({ query: "nonexistentdrugxyz123", limit: 1 });
+      expect(res.data).toEqual([]);
+      expect(res.live).toBe(false);
+      expect(mock).toHaveBeenCalled();
+    } finally {
+      mock.mockRestore();
+    }
   });
 });
