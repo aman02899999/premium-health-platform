@@ -291,3 +291,14 @@ export async function claimApprovedClip():Promise<{id:string;preview:string;hash
   return {id:candidate.id,preview:review.preview,hash:review.hash,version:review.version,
     input:{hook:review.hook,captions:review.captions,medical:review.medical,consent:true}};
 }
+
+
+// Only the dedicated dispatch can settle this reservation. Uncertain uploads are never retried.
+export async function recordApprovedClip(id:string,result:UploadResult):Promise<boolean>{
+ const valid=result.ok&&/^[A-Za-z0-9_-]{11}$/.test(result.id)&&result.url===`https://youtube.com/shorts/${result.id}`&&["public","unlisted","private"].includes(result.privacy);
+ const {rowCount}=await pool.query(
+  `update public.phone_clips set status=$2,error=$3,youtube_id=$4,youtube_url=$5
+    where id=$1 and status='pending' and error='Approved YouTube dispatch in progress'`,
+  [id,valid?"published":"pending",valid?null:"Approved YouTube dispatch uncertain",valid&&result.ok?result.id:null,valid&&result.ok?result.url:null]);
+ return rowCount===1;
+}
