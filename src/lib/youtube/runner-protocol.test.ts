@@ -43,6 +43,16 @@ describe("parseRunnerRequest", () => {
     expect(parseRunnerRequest({action:"result-clip-render",id:ID,result:{ok:true}},SLOTS).ok).toBe(false);
   });
 
+  it("accepts only exact private YouTube staging results",()=>{
+    const result={ok:true,id:"abc_DEF-123",privacy:"private",url:"https://youtube.com/shorts/abc_DEF-123"};
+    expect(parseRunnerRequest({action:"claim-approved-clip"},SLOTS).ok).toBe(true);
+    expect(parseRunnerRequest({action:"result-approved-clip",id:ID,result},SLOTS).ok).toBe(true);
+    for(const patch of [{privacy:"public"},{privacy:"unlisted"},{url:"https://youtube.com/shorts/other"},{id:"short"}]){
+      expect(parseRunnerRequest({action:"result-approved-clip",id:ID,result:{...result,...patch}},SLOTS).ok).toBe(false);
+    }
+    expect(parseRunnerRequest({action:"result-approved-clip",id:ID,result:{ok:false,error:"uncertain"}},SLOTS).ok).toBe(true);
+  });
+
   it("rejects a bad row id, a missing body and unknown actions", () => {
     expect(parseRunnerRequest({ action: "result", id: "1; drop table", result: { ok: false, error: "e" } }, SLOTS).ok).toBe(false);
     expect(parseRunnerRequest(null, SLOTS).ok).toBe(false);
