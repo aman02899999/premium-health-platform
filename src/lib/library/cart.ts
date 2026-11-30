@@ -3,7 +3,7 @@
 
 export type PriceTable = {
   books: Record<string, { title: string; volume: number; price: number }>;
-  bundles: Record<string, { name: string; slugs: string[]; price: number }>;
+  bundles: Record<string, { name: string; slugs: string[]; price: number; standalone?: boolean }>;
   complete: { id: string; name: string; slugs: string[]; price: number };
 };
 
@@ -52,11 +52,12 @@ export function priceCart(items: string[], t: PriceTable): CartQuote | null {
   const hasComplete = ids.includes(t.complete.id);
   const bundleIds = ids.filter((id) => t.bundles[id]);
   const bookIds = ids.filter((id) => t.books[id]);
+  const standaloneIds = bundleIds.filter((id) => t.bundles[id].standalone);
   const inBundles = new Set(bundleIds.flatMap((id) => t.bundles[id].slugs));
 
   const lines: CartLine[] = [];
   if (hasComplete) lines.push({ id: t.complete.id, kind: "complete", title: t.complete.name, price: t.complete.price, included: false });
-  for (const id of bundleIds) lines.push({ id, kind: "bundle", title: t.bundles[id].name, price: t.bundles[id].price, included: hasComplete });
+  for (const id of bundleIds) lines.push({ id, kind: "bundle", title: t.bundles[id].name, price: t.bundles[id].price, included: hasComplete && !t.bundles[id].standalone });
   for (const id of bookIds) {
     const b = t.books[id];
     lines.push({ id, kind: "book", title: `Vol. ${b.volume} · ${b.title}`, price: b.price, included: hasComplete || inBundles.has(id) });
@@ -68,8 +69,11 @@ export function priceCart(items: string[], t: PriceTable): CartQuote | null {
   const discount = Math.round(loose.reduce((s, l) => s + l.price, 0) * discountRate);
   const subtotal = charged.reduce((s, l) => s + l.price, 0);
   const total = subtotal - discount;
-  const slugs = hasComplete ? [...t.complete.slugs] : [...new Set([...bundleIds.flatMap((id) => t.bundles[id].slugs), ...bookIds])];
-  return { lines, subtotal, discountRate, discount, total, slugs, completeIsCheaper: !hasComplete && total > t.complete.price };
+  const slugs = hasComplete
+    ? [...new Set([...t.complete.slugs, ...standaloneIds.flatMap((id) => t.bundles[id].slugs)])]
+    : [...new Set([...bundleIds.flatMap((id) => t.bundles[id].slugs), ...bookIds])];
+  const completeIsCheaper = !hasComplete && standaloneIds.length === 0 && total > t.complete.price;
+  return { lines, subtotal, discountRate, discount, total, slugs, completeIsCheaper };
 }
 
 /** The ids in a ?add= value that the catalogue knows (books, bundles, complete library), once each. */

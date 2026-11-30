@@ -1,5 +1,6 @@
 import { BOOKS, type Book } from "./catalog";
 import { BUNDLES, COMPLETE_LIBRARY_PRICE } from "./bundles";
+import { TRANSFORMATION_BUNDLE } from "./transformation-bundle";
 import { priceCart, type CartQuote, type PriceTable } from "./cart";
 
 // Ways to buy: a single book, a combo/section bundle, a cart of several (multi-book
@@ -26,14 +27,23 @@ export const libraryListPrice = () => BOOKS.reduce((sum, b) => sum + b.price, 0)
 export function priceTable(): PriceTable {
   return {
     books: Object.fromEntries(BOOKS.map((b) => [b.slug, { title: b.title, volume: b.volume, price: b.price }])),
-    bundles: Object.fromEntries(BUNDLES.map((b) => [b.id, { name: b.name, slugs: b.slugs, price: b.price }])),
+    bundles: {
+      ...Object.fromEntries(BUNDLES.map((b) => [b.id, { name: b.name, slugs: b.slugs, price: b.price }])),
+      [TRANSFORMATION_BUNDLE.slug]: {
+        name: TRANSFORMATION_BUNDLE.title,
+        slugs: [TRANSFORMATION_BUNDLE.slug],
+        price: TRANSFORMATION_BUNDLE.price,
+        standalone: true,
+      },
+    },
     complete: { id: COMPLETE_LIBRARY_ID, name: `Complete Premium Library (${BOOKS.length} books)`, slugs: BOOKS.map((b) => b.slug), price: COMPLETE_LIBRARY_PRICE },
   };
 }
 
 function orderTitle(q: CartQuote): string {
   const charged = q.lines.filter((l) => !l.included);
-  const title = charged.length === 1 ? charged[0].title : `${q.slugs.length} books: ${charged.map((l) => l.title.replace(/^Vol\. \d+ · /, "")).join(", ")}`;
+  const label = q.slugs.includes(TRANSFORMATION_BUNDLE.slug) ? "Library order" : `${q.slugs.length} books`;
+  const title = charged.length === 1 ? charged[0].title : `${label}: ${charged.map((l) => l.title.replace(/^Vol\. \d+ · /, "")).join(", ")}`;
   return title.length > 200 ? `${title.slice(0, 197)}…` : title;
 }
 

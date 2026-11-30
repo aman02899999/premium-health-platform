@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { bookBySlug } from "@/lib/library/pricing";
+import { TRANSFORMATION_BUNDLE } from "@/lib/library/transformation-bundle";
 import { claimDownload, orderByToken } from "@/lib/library/orders";
 import { librarySigningConfigured, signedBookUrl } from "@/lib/library/storage";
 
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string; slug: string }> }) {
   const { token, slug } = await params;
   const book = bookBySlug(slug);
-  if (!book) return NextResponse.json({ error: "Unknown book" }, { status: 404 });
+  if (!book && slug !== TRANSFORMATION_BUNDLE.slug) return NextResponse.json({ error: "Unknown PDF" }, { status: 404 });
   if (!librarySigningConfigured()) return NextResponse.json({ error: "Downloads are being set up — please try again shortly." }, { status: 503 });
 
   try {
@@ -18,7 +19,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     if (!(await claimDownload(order.id, slug))) {
       return NextResponse.json({ error: "Download limit reached for this book. WhatsApp us if you need help." }, { status: 429 });
     }
-    const filename = `Vol-${String(book.volume).padStart(2, "0")}-${book.title.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}.pdf`;
+    const filename = book
+      ? `Vol-${String(book.volume).padStart(2, "0")}-${book.title.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}.pdf`
+      : TRANSFORMATION_BUNDLE.filename;
     return NextResponse.redirect(await signedBookUrl(slug, filename), { status: 302, headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("[library] download failed:", (err as Error).message);

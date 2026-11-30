@@ -6,6 +6,7 @@ import { getContent } from "@/lib/content/store";
 import { pageMeta } from "@/lib/seo";
 import { BOOKS, CATEGORIES, coverSrc } from "@/lib/library/catalog";
 import { BUNDLES } from "@/lib/library/bundles";
+import { TRANSFORMATION_BUNDLE } from "@/lib/library/transformation-bundle";
 import { MULTI_BUY } from "@/lib/library/cart";
 import { COMPLETE_LIBRARY_ID, COMPLETE_LIBRARY_PRICE, libraryListPrice } from "@/lib/library/pricing";
 import { ratingSummaries, type RatingSummary } from "@/lib/library/reviews";
@@ -47,6 +48,16 @@ export default async function LibraryPage() {
         highlight="builds bodies"
         intro={`${BOOKS.length} premium guides on strength, nutrition, yoga, meditation, psychology and health — written for Indian lives. Buy one book, a combo for your goal, or own the whole library.`}
       />
+
+      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6" aria-labelledby="transformation-bundle">
+        <div className="glass brand-border flex flex-col items-start justify-between gap-5 rounded-3xl p-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 id="transformation-bundle" className="font-display text-2xl text-white">{TRANSFORMATION_BUNDLE.title}</h2>
+            <p className="mt-2 text-white/70">Four weeks of gym and home workouts, Indian meal ideas and printable trackers.</p>
+          </div>
+          <Link href={`/library/${TRANSFORMATION_BUNDLE.slug}`} className="btn-brand shrink-0 rounded-full px-5 py-3 text-sm font-bold">View the ₹{TRANSFORMATION_BUNDLE.price} bundle</Link>
+        </div>
+      </section>
 
       <section id="complete" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="glass brand-border grid gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]">
