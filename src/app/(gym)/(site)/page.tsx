@@ -11,7 +11,6 @@ import { HeroOfferCard } from "@/components/home/HeroOfferCard";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { heroOffer } from "@/lib/hero-offer";
 import { PlanGrid } from "@/components/home/PlanGrid";
-import { TransformationOffer } from "@/components/library/TransformationOffer";
 import { FitnessHelp } from "@/components/home/FitnessHelp";
 import { FitnessOnboarding } from "@/components/home/FitnessOnboarding";
 import { PlanFinder } from "@/components/home/PlanFinder";
@@ -189,7 +188,6 @@ export default async function HomePage() {
         </p>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6"><TransformationOffer source="homepage" /></div>
       <FitnessOnboarding />
       <FitnessHelp />
 
