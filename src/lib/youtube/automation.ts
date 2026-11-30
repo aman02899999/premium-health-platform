@@ -15,6 +15,9 @@ import { nextApproved, queuedShort, runAnswerJob, runTrendJob, type AnswerReport
 import { QUEUE_SLOT } from "./queue-core";
 import { LONG_HINDI, longTitleHindiFirst } from "./hindi";
 import { hindiThumbnail } from "./hindi-thumb";
+import { reserveDistribution, settleDistribution } from "./clip-distribution";
+import { releaseExistingVideo } from "./public-release";
+import { clipDraftReview } from "./clips";
 import { claimApprovedClip, claimClip, recordClip, type RunnerClipJob } from "./clips";
 import { clipTitle, clipDescription, CLIP_TAGS } from "./clips-core";
 import { LONG_VIDEOS, SERIES_SHORT_SLOT, dueLongVideo, seriesDay, longVideoDescription, longVideoFile, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
@@ -435,4 +438,38 @@ export async function claimRunnerApprovedClip(biz:PostBiz){
  // First rollout stages the approved video privately on YouTube, not publicly.
  const meta:VideoMeta={title:clipTitle(job.input.hook),description:clipDescription(job.input,SITE_URL,biz.phone,job.id),tags:CLIP_TAGS,privacy:"private"};
  return {...job,token:at.token,meta};
+}
+
+
+// One approved public release per scheduled invocation; never re-upload the video.
+export async function runApprovedYoutubeRelease(){
+ if(!youtubeShortsOn()||process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED!=="true")return "off";
+ await pool.query("update public.clip_distribution set status='needs_reconciliation',updated_at=now() where platform='youtube' and status='dispatching' and claimed_at<now()-interval '45 minutes'");
+ const {rows}=await pool.query<{clip_id:string;version:string;media_hash:string;youtube_id:string}>(
+  `select d.clip_id,d.version,d.media_hash,c.youtube_id from public.clip_distribution d join public.phone_clips c on c.id=d.clip_id
+  where d.platform='youtube' and d.status='queued' and c.status='published' and c.error='Staged privately on YouTube' and c.consent=true
+  order by d.approved_at limit 1`);
+ const job=rows[0];
+ if(!job)return "none";
+ if(!/^[A-Za-z0-9_-]{11}$/.test(job.youtube_id))return "invalid staged video";
+ const refresh=await token(REFRESH_KEY);
+ if(!refresh)return "not-connected";
+ const at=await accessToken(refresh);
+ if(!at.ok)return "not-connected";
+ const review=await clipDraftReview(job.clip_id,true);
+ if(!review||review.version!==job.version||review.hash!==job.media_hash)return "review mismatch";
+ if(!youtubeShortsOn()||process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED!=="true")return "off";
+ const hash=await reserveDistribution(job.clip_id,"youtube",job.version);
+ if(!hash)return "not claimed";
+ let success=false;
+ try{
+  if(hash===review.hash){
+   const {rows:current}=await pool.query("select id from public.phone_clips where id=$1 and youtube_id=$2 and consent=true and error='Staged privately on YouTube' and hook=$3 and captions=$4::jsonb and medical=$5",[job.clip_id,job.youtube_id,review.hook,JSON.stringify(review.captions),review.medical]);
+   if(current.length&&youtubeShortsOn()&&process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED==="true")success=await releaseExistingVideo(at.token,job.youtube_id);
+  }
+ }finally{
+  const saved=await settleDistribution(job.clip_id,"youtube",job.version,success?job.youtube_id:null);
+  if(!saved)throw new Error("YouTube distribution settlement failed");
+ }
+ return success?"published":"needs reconciliation";
 }
