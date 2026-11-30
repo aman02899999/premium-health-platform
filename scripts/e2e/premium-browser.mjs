@@ -12,6 +12,9 @@ try {
   const see=async locator=>{await locator.waitFor({state:"visible",timeout:15000});};
   const press=async (scope,name)=>{const button=scope.getByRole("button",{name,exact:true});await button.click();};
   await go("/");
+  const global=page.getByRole("link",{name:"Online coaching from home",exact:true});
+  await see(global);
+  assert.equal(new URL(await global.getAttribute("href"),base).pathname,"/health/premium");
   const start=page.locator("#fitness-start");
   await see(start.getByRole("heading",{name:"Build your strength foundation"}));
   await press(start,"General wellness");
@@ -57,6 +60,12 @@ try {
   await finder.getByRole("spinbutton").fill("1");
   await see(finder.getByText("No matches. Try a different goal or budget.",{exact:true}));
   console.log(width+"px product finder OK");
+  await go("/health/premium");
+  const inquiry=page.getByRole("link",{name:"Ask about international coaching",exact:true});
+  await see(inquiry);
+  assert.equal(new URL(await inquiry.getAttribute("href"),base).pathname,"/health/consultation");
+  await see(page.getByText("International payment availability is not guaranteed.",{exact:false}));
+  console.log(width+"px global coaching conversion paths OK");
   await context.close();
  }
 }finally{await browser.close();}
