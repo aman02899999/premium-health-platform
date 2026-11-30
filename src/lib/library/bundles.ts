@@ -38,10 +38,7 @@ function make(id: string, kind: Bundle["kind"], name: string, tagline: string, f
   return { id, kind, name, tagline, forWho, volumes, slugs: books.map((b) => b.slug), listPrice, price: Math.min(BUNDLE_CAP, offerPrice(listPrice, kind === "combo" ? COMBO_OFF : SECTION_OFF)) };
 }
 
-export const ULTIMATE_TRANSFORMATION_ID = "combo-ultimate-transformation";
-
 const COMBOS: Bundle[] = [
-  { ...make(ULTIMATE_TRANSFORMATION_ID, "combo", "Royal Fitness Ultimate Transformation Bundle", "Train smarter, eat better and build lasting habits", "Ten complete fitness PDF books for adults: gym and home strength, nutrition, fat-loss education, recovery and sustainable habits.", [1, 2, 3, 5, 8, 11, 13, 14, 18, 34]), price: 200 },
   make("combo-home-fitness", "combo", "Home Fitness Starter Kit", "Strength, movement and habits at home", "Busy adults seeking minimal-equipment training and sustainable routines.", [5, 8, 9, 34]),
   make("combo-protein-meal-prep", "combo", "Protein & Meal Prep Toolkit", "Practical meals for busy training days", "Readers who want Indian food, protein guidance and weekly meal preparation.", [13, 14, 18]),
   make("combo-mobility-core", "combo", "Mobility, Balance & Core Collection", "Move with confidence and build control", "Adults seeking beginner-friendly movement, yoga and everyday function.", [8, 19, 22, 57]),
