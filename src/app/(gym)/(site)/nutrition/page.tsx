@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { TransformationOffer } from "@/components/library/TransformationOffer";
 import Link from "next/link";
 import { getContent } from "@/lib/content/store";
 import { FOODS } from "@/lib/fitness/foods";
@@ -33,7 +32,6 @@ export default function NutritionPage() {
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <MealBuilder />
         <NutritionTracker />
-        <TransformationOffer source="nutrition" />
         <NextStep kind="food" />
         <p className="mt-8 text-center text-sm text-white/60">
           Not sure what your targets are? Use the{" "}
