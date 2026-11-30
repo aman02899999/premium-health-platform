@@ -3,7 +3,7 @@ import Image from "next/image";
 import {bundleById,ULTIMATE_TRANSFORMATION_ID} from "@/lib/library/bundles";
 import {coverSrc,BOOKS} from "@/lib/library/catalog";
 
-export function TransformationOffer({source}:{source:"library"|"workout_planner"|"nutrition"}){
+export function TransformationOffer({source}:{source:"library"|"workout_planner"|"nutrition"|"homepage"}){
  const bundle=bundleById(ULTIMATE_TRANSFORMATION_ID)!;
  const pages=BOOKS.filter(b=>bundle.slugs.includes(b.slug)).reduce((sum,b)=>sum+b.pages,0);
  return <aside aria-label="Ultimate Transformation Bundle" className="mx-auto my-8 grid max-w-6xl gap-6 overflow-hidden rounded-3xl border border-amber-300/25 bg-gradient-to-br from-[#182b44] via-ink to-[#22201d] p-6 shadow-xl sm:grid-cols-[1fr_180px] sm:p-8">
