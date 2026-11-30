@@ -160,8 +160,8 @@ export default async function HomePage() {
               { href: "/health/premium?utm_source=homepage&utm_medium=journey&utm_campaign=global_coaching", title: "Online coaching", text: "Personal diet and training programmes. Ask about international availability.", label: "Explore online coaching", icon: Globe2 },
               { href: "/diet-plans", title: "Plan your nutrition", text: "Explore diet guidance for your everyday routine.", label: "Explore diet plans", icon: Salad },
             ].map((item) => (
-              <Link key={item.href} href={item.href} className="group flex h-full min-w-0 flex-col rounded-2xl border border-white/10 bg-ink/60 p-5 transition hover:border-sky/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky">
-                <item.icon aria-hidden className="h-6 w-6 text-sky" />
+              <Link key={item.href} href={item.href} className="group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-sky/20 bg-gradient-to-br from-[#172c43] via-ink to-[#0a1524] p-5 shadow-[0_12px_0_-7px_#102539,0_20px_30px_-18px_#000] transition-colors hover:border-sky/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky">
+                <span className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-sky/30 bg-sky/10 shadow-[inset_0_1px_0_#ffffff22,0_6px_12px_#0005]"><item.icon aria-hidden className="h-6 w-6 text-sky" /></span>
                 <h3 className="mt-4 text-lg font-bold text-white">{item.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-white/65">{item.text}</p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-sky">{item.label}<ArrowRight aria-hidden className="h-4 w-4" /></span>
@@ -172,8 +172,6 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- MEMBERSHIP ---------- */}
-      <FitnessOnboarding />
-      <FitnessHelp />
 
       {/* Show membership decisions before media browsing. */}
       <section className="cv-auto mx-auto max-w-7xl px-4 pb-16 pt-20 sm:px-6">
@@ -186,6 +184,9 @@ export default async function HomePage() {
           </Link>
         </p>
       </section>
+
+      <FitnessOnboarding />
+      <FitnessHelp />
 
       {/* ---------- VIDEOS ---------- */}
       {/* YouTube + Instagram, playable on the page. Pictures until tapped, so the page stays fast. */}
