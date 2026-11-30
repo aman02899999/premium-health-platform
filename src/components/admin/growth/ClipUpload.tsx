@@ -14,7 +14,7 @@ async function fetchClips(): Promise<Loaded> {
 const post = (body: object) => fetch("/api/admin/youtube/clips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const STATUS: Record<string, string> = { uploading: "Uploading", ready: "Waiting for private rendering", pending: "Making the video…", published: "On YouTube", failed: "Failed", cancelled: "Cancelled" };
 
-/** "Drop your phone clip": the owner's own recording, captioned, with music and the end card, posted for them. */
+/** "Drop your phone clip": the owner's own recording, captioned, with music and the end card, prepared for private review. */
 export function ClipUpload() {
   const [data, setData] = useState<Loaded>({});
   const [file, setFile] = useState<File | null>(null);
@@ -26,7 +26,7 @@ export function ClipUpload() {
   const [msg, setMsg] = useState("");
   const [review,setReview]=useState<{id:string;preview:string;version:string;hook:string;captions:string[]}|null>(null);
   const [confirmed,setConfirmed]=useState(false);
-  const preview=async(id:string)=>{setReview(null);setConfirmed(false);try{const res=await post({action:"preview",id});const j=await res.json();if(!res.ok)throw Error(j.error||"Preview unavailable");setReview({id,...j.review});}catch{setMsg("Private preview unavailable. Try again.");}};
+  const preview=async(id:string)=>{setBusy("Loading private preview…");setMsg("");setReview(null);setConfirmed(false);try{const res=await post({action:"preview",id});const j=await res.json();if(!res.ok)throw Error(j.error||"Preview unavailable");setReview({id,...j.review});}catch{setMsg("Private preview unavailable. Try again.");}finally{setBusy("");}};
   const decide=async(approved:boolean)=>{if(!review|| (approved&&!confirmed))return;setBusy("Saving review…");try{const res=await post({action:"review",id:review.id,version:review.version,approved});setMsg(res.ok?(approved?"Approval saved. Publishing is not enabled.":"Approval revoked."):"Review not saved; reload preview.");if(res.ok)setReview(null);}catch{setMsg("Review request failed");}finally{setBusy("");}};
   const reload = useCallback(() => fetchClips().then(setData), []);
   useEffect(() => {
@@ -63,6 +63,9 @@ export function ClipUpload() {
       setConsent(false);
       setMedical(false);
       void reload();
+    } catch {
+      setMsg("Upload or save request failed. Check the clip list before trying again.");
+      await reload();
     } finally {
       setBusy("");
     }
@@ -75,7 +78,7 @@ export function ClipUpload() {
         Film it vertical, up to {MAX_CLIP_SECONDS} seconds: a form fix, a member&apos;s lift (with their OK), or you reacting to a fitness myth in your own words. The site adds your hook, the caption lines, its own music under your voice and the gym&apos;s end card, then prepares a private draft for review. Only your own recordings: never someone else&apos;s video.
       </p>
       {data.configured === false && <p className="mt-2 text-xs text-amber-200">Supabase Storage isn&apos;t set up on this server, so clips can&apos;t be uploaded yet.</p>}
-      <div className="mt-3 grid gap-2 md:grid-cols-2">
+      <fieldset disabled={!!busy} className="mt-3 grid gap-2 md:grid-cols-2">
         <label className="block text-xs text-white/60">
           Video (MP4 or MOV, up to {MAX_CLIP_MB} MB)
           <input type="file" accept="video/mp4,video/quicktime,video/*" onChange={(e) => {setFile(e.target.files?.[0] ?? null);setConsent(false);}} className="field mt-1 text-sm" />
@@ -95,11 +98,11 @@ export function ClipUpload() {
         <label className="flex items-center gap-2 text-xs text-white/70">
           <input type="checkbox" checked={medical} onChange={(e) => setMedical(e.target.checked)} /> Talks about a health condition (adds &quot;ask your doctor&quot;)
         </label>
-      </div>
-      <button type="button" disabled={!!busy} onClick={send} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50">
+      </fieldset>
+      <button type="button" disabled={!!busy || data.configured !== true} onClick={send} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50">
         <Upload className="h-3.5 w-3.5" /> {busy || "Upload for review"}
       </button>
-      {msg && <p className="mt-2 text-xs text-white/75">{msg}</p>}
+      {msg && <p role="status" className="mt-2 text-xs text-white/75">{msg}</p>}
       {data.error && <p className="mt-2 text-xs text-amber-200">{data.error}</p>}
       {review && <section className="mt-4 space-y-3 rounded-xl border border-white/15 p-4">
         <h4 className="font-bold text-white">{review.hook}</h4>
@@ -107,7 +110,7 @@ export function ClipUpload() {
         <p className="text-xs text-white/70">{review.captions.join(" · ")}</p>
         <p className="break-all text-xs text-white/50">Version: {review.version}</p>
         <label className="flex gap-2 text-sm text-white"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I reviewed the full video, audio, claims and participant consent.</label>
-        <div className="flex flex-wrap gap-2"><button type="button" disabled={!confirmed||!!busy} onClick={()=>void decide(true)} className="rounded-lg bg-emerald-700 px-3 py-2 text-white disabled:opacity-50">Approve draft</button><button type="button" disabled={!!busy} onClick={()=>void decide(false)} className="rounded-lg bg-white/10 px-3 py-2 text-white">Revoke approval</button><button type="button" onClick={()=>setReview(null)} className="text-white/70">Close</button></div>
+        <div className="flex flex-wrap gap-2"><button type="button" disabled={!confirmed||!!busy} onClick={()=>void decide(true)} className="rounded-lg bg-emerald-700 px-3 py-2 text-white disabled:opacity-50">Approve draft</button><button type="button" disabled={!!busy} onClick={()=>void decide(false)} className="rounded-lg bg-white/10 px-3 py-2 text-white">Revoke approval</button><button type="button" disabled={!!busy} onClick={()=>setReview(null)} className="text-white/70">Close</button></div>
       </section>}
       {!!data.clips?.length && (
         <ul className="mt-3 divide-y divide-white/5 rounded-xl border border-white/10">
@@ -129,9 +132,9 @@ export function ClipUpload() {
                 </a>
               )}
               {c.status === "published" && !c.reelPermalink && <span className="text-white/45">{c.reelStatus ? `Reel: ${c.reelStatus}` : "Reel: waits for Instagram/Facebook"}</span>}
-              {c.error === "Private draft awaiting final approval" && <button type="button" onClick={()=>void preview(c.id)} className="rounded bg-white/10 px-3 py-2 text-white">Review private draft</button>}
+              {c.error === "Private draft awaiting final approval" && <button type="button" disabled={!!busy} onClick={()=>void preview(c.id)} className="rounded bg-white/10 px-3 py-2 text-white">Review private draft</button>}
               {(c.status === "uploading" || c.status === "ready" || c.status === "failed" || c.error === "Private draft awaiting final approval") && (
-                <button type="button" onClick={async () => {const res=await post({action:"cancel",id:c.id});if(res.ok){setReview(null);await reload();}else setMsg("Cancellation failed");}} className="rounded bg-white/10 px-2 py-1 font-semibold text-white/80 hover:bg-white/20">
+                <button type="button" disabled={!!busy} onClick={async () => {setBusy("Cancelling…");setMsg("");try{const res=await post({action:"cancel",id:c.id});if(res.ok){setReview(null);setConfirmed(false);setMsg("Clip cancelled.");}else setMsg("Clip could not be cancelled in its current state.");await reload();}catch{setMsg("Cancellation request failed. Check the clip list before retrying.");}finally{setBusy("");}}} className="rounded bg-white/10 px-2 py-1 font-semibold text-white/80 hover:bg-white/20">
                   Cancel
                 </button>
               )}
