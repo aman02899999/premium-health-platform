@@ -246,6 +246,23 @@ describe.skipIf(!url)("Razorpay payments on a real database", () => {
     expect((await pool.query("select 1 from public.members")).rowCount).toBe(1);
   });
 
+  it("reconciliation leaves mismatched, refunded and multiple captures for review", async () => {
+    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_x");
+    vi.stubEnv("RAZORPAY_KEY_SECRET", "s");
+    for (const id of ["order_RaceA123","order_RaceB123","order_RaceC123"]) await membership(id,200000,"created","now() - interval '1 hour'");
+    vi.stubGlobal("fetch",vi.fn(async (u:string)=>{
+      const id=u.split("/").at(-2);
+      const p={id:"pay_test123",order_id:id,amount:200000,currency:"INR",status:"captured"};
+      const items=id==="order_RaceA123"?[{...p,order_id:"order_other123"}]:id==="order_RaceB123"?[{...p,amount_refunded:200000}]:[p,{...p,id:"pay_test456"}];
+      return new Response(JSON.stringify({items}));
+    }));
+    const result=await reconcile.reconcilePayments();
+    expect(result.recovered).toEqual([]);
+    expect(result.mismatched).toHaveLength(3);
+    expect(result.errors).toEqual([]);
+    expect((await pool.query("select 1 from public.membership_orders where status='paid'")).rowCount).toBe(0);
+  });
+
   it("reconciliation does nothing without Razorpay keys", async () => {
     vi.stubEnv("RAZORPAY_KEY_ID", "");
     vi.stubEnv("RAZORPAY_KEY_SECRET", "");
