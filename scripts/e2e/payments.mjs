@@ -85,7 +85,7 @@ try {
     check(P, "Razorpay order amount = server price", fakeOrder?.amount === o.json.amount, `rzp=${fakeOrder?.amount}`);
     const forged = await post("/api/membership/verify", { orderId: o.json.orderId, paymentId: "pay_forged0000001", signature: "00".repeat(32) });
     check(P, "forged checkout signature refused", forged.status === 400, String(forged.status));
-    const pay = rzp.newPaymentId();
+    const pay = rzp.capture(o.json.orderId, o.json.amount);
     const v = await post("/api/membership/verify", { orderId: o.json.orderId, paymentId: pay, signature: checkoutSig(o.json.orderId, pay) });
     check(P, "browser verify marks it paid", v.status === 200 && v.json.ok === true && !v.json.pending, `${v.status} validUntil=${v.json.validUntil}`);
     const member = await row(`select m.expires_on from public.members m join public.membership_orders o on o.phone = m.phone where o.razorpay_order_id = $1`, [o.json.orderId]);
@@ -132,7 +132,7 @@ try {
       { "x-forwarded-for": "10.0.1.1" },
     );
     check(P, "order created at the server's price", o.status === 200 && Number.isInteger(o.json.amount), `${o.status} amount=${o.json.amount} ${o.json.error ?? ""}`);
-    const pay = rzp.newPaymentId();
+    const pay = rzp.capture(o.json.orderId, o.json.amount);
     const v = await post("/api/diet-chart/verify", { razorpay_order_id: o.json.orderId, razorpay_payment_id: pay, razorpay_signature: checkoutSig(o.json.orderId, pay), orderId: o.json.orderId, paymentId: pay, signature: checkoutSig(o.json.orderId, pay) });
     check(P, "browser verify marks it paid", v.status === 200, `${v.status} ${JSON.stringify(v.json).slice(0, 120)}`);
     await new Promise((r) => setTimeout(r, 1500)); // receipts are queued after the response
@@ -153,7 +153,7 @@ try {
     );
     check(P, "order created at the server's price", o.status === 200 && Number.isInteger(o.json.amount), `${o.status} amount=${o.json.amount} ${o.json.error ?? ""}`);
     if (o.status === 200) {
-      const pay = rzp.newPaymentId();
+      const pay = rzp.capture(o.json.orderId, o.json.amount);
       const v = await post("/api/shop/verify", { razorpay_order_id: o.json.orderId, razorpay_payment_id: pay, razorpay_signature: checkoutSig(o.json.orderId, pay), orderId: o.json.orderId, paymentId: pay, signature: checkoutSig(o.json.orderId, pay) });
       check(P, "browser verify marks it paid", v.status === 200, `${v.status} ${JSON.stringify(v.json).slice(0, 120)}`);
       const stock = await row(`select stock from public.shop_products where id = $1`, [prod.id]);
@@ -189,7 +189,7 @@ try {
     const P = "pay-link";
     const orderId = `order_e2epay${randomBytes(4).toString("hex")}`;
     await pool.query(`insert into public.payment_requests (token, purpose, amount_paise, expires_at, razorpay_order_id) values ($1, 'E2E fee', 150000, now() + interval '1 day', $2)`, [randomBytes(8).toString("hex"), orderId]);
-    const pay = rzp.newPaymentId();
+    const pay = rzp.capture(orderId, 150000);
     const v = await post("/api/pay/verify", { razorpay_order_id: orderId, razorpay_payment_id: pay, razorpay_signature: checkoutSig(orderId, pay) });
     check(P, "browser verify marks it paid", v.status === 200 && v.json.ok === true, `${v.status}`);
     await webhookRefundDuplicate(P, "public.payment_requests", orderId, pay, 150000);
