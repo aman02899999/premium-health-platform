@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { isDbConfigured } from "@/health/db";
 import { nurtureBusiness } from "@/lib/growth/daily";
-import { claimRunnerClip, claimRunnerLong, claimRunnerShort, recordRunnerClip, recordRunnerLong, recordRunnerShort, YT_SLOTS, type YtSlot } from "@/lib/youtube/automation";
-import { claimClipRender, recordClipRender } from "@/lib/youtube/clips";
+import { claimRunnerApprovedClip, claimRunnerClip, claimRunnerLong, claimRunnerShort, recordRunnerClip, recordRunnerLong, recordRunnerShort, YT_SLOTS, type YtSlot } from "@/lib/youtube/automation";
+import { claimClipRender, recordClipRender, recordApprovedClip } from "@/lib/youtube/clips";
 import { parseRunnerRequest } from "@/lib/youtube/runner-protocol";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +29,14 @@ export async function POST(req: Request) {
       const job = await claimRunnerLong(new Date());
       return NextResponse.json(typeof job === "string" ? { ok: true, status: job } : { ok: true, job }, { headers: { "cache-control": "no-store" } });
     }
+    if(parsed.value.action==="claim-approved-clip"){
+      const job=await claimRunnerApprovedClip(await nurtureBusiness());
+      return NextResponse.json(job?{ok:true,job}:{ok:true,status:"none"},{headers:{"cache-control":"private, no-store"}});
+    }
+    if(parsed.value.action==="result-approved-clip"){
+      const saved=await recordApprovedClip(parsed.value.id,parsed.value.result);
+      return NextResponse.json({ok:saved},{status:saved?200:409,headers:{"cache-control":"no-store"}});
+    }
     if (parsed.value.action === "claim-clip-render") {
       const job=await claimClipRender();
       return NextResponse.json(job?{ok:true,job}:{ok:true,status:"none"},{headers:{"cache-control":"no-store"}});
@@ -49,7 +57,7 @@ export async function POST(req: Request) {
     const saved = v.action === "result-long" ? await recordRunnerLong(v.id, v.result) : await recordRunnerShort(v.id, v.result);
     return NextResponse.json({ ok: saved }, { status: saved ? 200 : 409 });
   } catch (err) {
-    console.error("[youtube-runner] failed:", (err as Error).message);
+    console.error("[youtube-runner] failed:", err instanceof Error ? err.name : "unknown");
     return NextResponse.json({ ok: false, error: "Run failed" }, { status: 500 });
   }
 }
