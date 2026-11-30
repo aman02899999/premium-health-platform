@@ -151,9 +151,9 @@ async function runPrivateClipRender(): Promise<boolean> {
   try {
     const res = await fetch(job.rawUrl, { signal: AbortSignal.timeout(120_000), redirect: "error" });
     if (!res.ok) throw new Error("Private source unavailable");
-    const source = Buffer.from(await res.arrayBuffer());
     const limit = 50 * 1024 * 1024;
-    if (!source.length || source.length > limit) throw new Error("Source exceeds limit");
+    const { boundedVideo } = await import("../src/lib/youtube/bounded-video");
+    const source = await boundedVideo(res, limit);
     const video = await renderClip(source, job.input, job.index);
     if (!video.length || video.length > limit) throw new Error("Draft exceeds limit");
     const put = await fetch(job.draftUpload, {
