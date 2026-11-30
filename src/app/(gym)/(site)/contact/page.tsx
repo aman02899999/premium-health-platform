@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   return pageMeta(c, {
     title: "Contact & Free Trial — Gym in Sector 93 Noida",
-    description: `Book a free trial at ${c.business.name}. Call ${c.business.phone}, WhatsApp us or visit ${fullAddress(c.business)}.`,
+    description: `Book a free gym trial at ${c.business.name} in Sector 93, Noida. Get directions, view opening hours or contact us on WhatsApp.`,
     path: "/contact",
   });
 }

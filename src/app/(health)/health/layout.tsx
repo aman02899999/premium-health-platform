@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { SITE } from "@/health/lib/site";
 import { HealthShell } from "@/health/components/HealthShell";
+import { AttributionTracker } from "@/components/ui/AttributionTracker";
 import { ADSENSE_CLIENT } from "@/lib/adsense";
 import { organizationJsonLd, websiteJsonLd } from "@/health/lib/seo";
 
@@ -63,7 +64,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }} />
       </head>
-      <HealthShell>{children}</HealthShell>
+      <HealthShell><AttributionTracker />{children}</HealthShell>
     </html>
   );
 }

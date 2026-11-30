@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   return pageMeta(c, {
     title: "Personal Indian Diet & Fitness Plan by a Coach",
-    description: `A personal Indian diet and workout plan made for your body by a ${c.business.name} coach: your calories and protein, your regional food, in katori and roti measures. Plans from ₹${DIET_PLANS[0].priceRupees.toLocaleString("en-IN")}; PDF on WhatsApp and email within ${DIET_CHART.turnaround}.`,
+    description: "Get a coach-made Indian diet and workout plan with portions, calorie and protein targets, plus regional food options. Explore the 7-day trial.",
     path: "/diet-chart",
   });
 }

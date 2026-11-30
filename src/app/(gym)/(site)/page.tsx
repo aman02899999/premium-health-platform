@@ -43,7 +43,10 @@ import { resolveQuickLinks } from "@/lib/quick-links";
 export const revalidate = 21600; // 6h: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
 
 /** Same canonical as the layout, plus the Hindi version of this page (/hi/gym) for hreflang. */
-export const metadata: Metadata = { alternates: { canonical: SITE_URL, languages: hiGymLanguages() } };
+export const metadata: Metadata = {
+  description: "Join Royal Fitness Club in Sector 93, Noida for strength training, cardio and personal coaching. Book a free gym trial or explore online coaching.",
+  alternates: { canonical: SITE_URL, languages: hiGymLanguages() },
+};
 
 const DEFAULT_HERO_IMAGE = "/gallery/aman-sharma-royal-fitness-gym.webp";
 
