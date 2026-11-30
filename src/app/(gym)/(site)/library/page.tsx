@@ -12,6 +12,7 @@ import { ratingSummaries, type RatingSummary } from "@/lib/library/reviews";
 import { PageHero } from "@/components/ui/Section";
 import { AddToCart } from "@/components/library/AddToCart";
 import { BundleCard } from "@/components/library/BundleCard";
+import { librarySigningConfigured, uploadedBookSlugs } from "@/lib/library/storage";
 import { ProductFinder } from "@/components/library/ProductFinder";
 import { LibraryGrid } from "@/components/library/LibraryGrid";
 
@@ -34,6 +35,8 @@ export default async function LibraryPage() {
   } catch (err) {
     console.error("[library] ratings unavailable:", (err as Error).message);
   }
+  const uploaded = librarySigningConfigured() ? await uploadedBookSlugs().catch(() => null) : null;
+  const completeReady = uploaded !== null && BOOKS.every(b => uploaded.has(b.slug));
   const list = libraryListPrice();
   const saving = Math.round((1 - COMPLETE_LIBRARY_PRICE / list) * 100);
   const totalPages = BOOKS.reduce((s, b) => s + b.pages, 0);
@@ -50,6 +53,7 @@ export default async function LibraryPage() {
       />
 
       <ProductFinder />
+      {uploaded !== null && !completeReady && <p className="mx-auto max-w-6xl px-4 text-sm text-white/70 sm:px-6">{BOOKS.filter(b => uploaded.has(b.slug)).length} of {BOOKS.length} catalogue titles are currently confirmed in storage.</p>}
       <section id="complete" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="glass brand-border grid gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
@@ -72,8 +76,8 @@ export default async function LibraryPage() {
               <li className="flex gap-2"><Sparkles className="h-4 w-4 shrink-0 text-brand" /> Worksheets & trackers in every book</li>
             </ul>
             <div className="mt-6 max-w-md">
-              <AddToCart id={COMPLETE_LIBRARY_ID} buyLabel="Get all books" />
-              <p className="mt-3 text-xs text-white/45">Instant download after payment · UPI, cards, net banking · Secured by Razorpay</p>
+              {completeReady ? <AddToCart id={COMPLETE_LIBRARY_ID} buyLabel="Get all books" /> : <p role="status" className="rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">The complete collection is temporarily unavailable while we verify all downloads. Browse individual guides below; availability is checked before payment.</p>}
+              <p className="mt-3 text-xs text-white/45">Available PDFs can be downloaded after payment · Secured by Razorpay</p>
             </div>
           </div>
           <div className="relative hidden min-h-[320px] overflow-hidden lg:block" aria-hidden>
