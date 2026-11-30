@@ -85,33 +85,37 @@ export default async function HomePage() {
       {/* ---------- HERO ---------- */}
       {/* Spotlight hero: the founder on the real gym floor, plus one CSS-3D offer card. No WebGL here,
           so phones paint the photo straight away (the old three.js dumbbell is no longer loaded on home). */}
-      <section className="relative isolate min-h-[100svh] overflow-hidden">
-        <div className="absolute inset-x-0 top-0 -z-20 h-[62svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[58%]">
-          <SmartImage src={heroImage} alt={`${founder}, founder and head coach, training at ${b.name}`} priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-[center_25%]" />
+      <section aria-label="Royal Fitness Club" className="relative isolate min-h-[100svh] overflow-hidden bg-[#080f1a]">
+        <div className="absolute inset-x-0 top-0 -z-20 h-[64svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[66%]">
+          <SmartImage src={heroImage} alt={`${founder}, founder and head coach, training at ${b.name}`} priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-[center_25%] saturate-[.85] contrast-[1.08]" />
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_38%,rgba(6,17,28,.55)_62%,rgba(6,17,28,.15)_100%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_0%,var(--color-ink)_40%,rgba(6,17,28,.7)_56%,rgba(6,17,28,.1)_80%,rgba(6,17,28,.35)_100%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-56 bg-gradient-to-t from-ink to-transparent lg:block" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_15%,#d6ab6630,transparent_42%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-[4%] hidden w-px bg-gradient-to-b from-transparent via-[#d6ab6650] to-transparent lg:block" />
+        <div aria-hidden className="pointer-events-none absolute right-[6%] top-[20%] hidden h-[60%] w-[35%] rounded-[50%] border border-[#d6ab6620] lg:block" />
         <span aria-hidden className="hero-93 pointer-events-none absolute -z-10 hidden select-none lg:block">93</span>
 
         <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-4 pb-16 pt-[44svh] sm:px-6 lg:justify-center lg:pb-24 lg:pt-40">
           <div className="max-w-2xl">
+            <div className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.3em] text-[#e5c78b]"><span aria-hidden className="h-px w-8 bg-[#e5c78b]"/>Royal Fitness / Performance Club</div>
             <Reveal>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-black/40 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-brand backdrop-blur">
                 <MapPin className="h-3.5 w-3.5" /> {c.hero.eyebrow}
               </p>
             </Reveal>
             <Reveal delay={100}>
-              <h1 className="font-display text-5xl leading-[0.95] text-white sm:text-7xl lg:text-[5.5rem]">
+              <h1 className="font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.94] tracking-[-.045em] text-white [text-shadow:0_8px_32px_#0007]">
                 {c.hero.title}
                 <br />
-                <span className="text-brand-gradient">{c.hero.highlight}</span>
+                <span className="bg-gradient-to-br from-[#fff0c9] via-[#d9b879] to-[#9e7546] bg-clip-text text-transparent">{c.hero.highlight}</span>
               </h1>
             </Reveal>
             <Reveal delay={200}>
               <p className="mt-6 max-w-xl text-lg text-white/75 sm:text-xl">{c.hero.subtitle}</p>
             </Reveal>
             <Reveal delay={300} className="mt-9 flex flex-wrap gap-3">
-              <Link href="#trial" className="btn-brand inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-bold">
+              <Link href="#trial" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#f4dfb7] via-[#e5c78b] to-[#c49a60] px-7 py-4 text-base font-bold text-[#101827] shadow-[0_12px_40px_-15px_#e5c78b] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 {c.hero.primaryCta} <ArrowRight className="h-5 w-5" />
               </Link>
               <Link href="/membership" className="glass inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold text-white hover:ring-1 hover:ring-brand/60">
@@ -130,7 +134,7 @@ export default async function HomePage() {
 
       {/* ---------- STATS ---------- */}
       <section className="relative z-10 -mt-10 px-4 sm:px-6">
-        <div className="glass brand-border mx-auto grid max-w-6xl grid-cols-2 divide-white/10 rounded-3xl md:grid-cols-4 md:divide-x">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 divide-white/10 rounded-3xl border border-[#d6ab6638] bg-gradient-to-br from-[#1b2a3a] via-[#111a27] to-[#0a111c] shadow-[0_20px_60px_-25px_#000] md:grid-cols-4 md:divide-x">
           {c.stats.map((s) => (
             <div key={s.label} className="min-w-0 px-3 py-5 text-center sm:p-8">
               <div className="font-display text-[clamp(1.6rem,8.5vw,2.25rem)] leading-tight text-brand-gradient [overflow-wrap:anywhere] sm:text-5xl">
