@@ -7,7 +7,7 @@ export async function privateClipRetentionAudit(){
  const {rows}=await pool.query<{total:string;cancelled_candidates:string;protected:string;abandoned_uploads:string}>(
   `with inventory as (
     select c.id,c.status,c.created_at,
-     (c.status='cancelled' and c.created_at < now()-interval '30 days'
+     (c.status='cancelled' and coalesce(c.cancelled_at < now()-interval '30 days',false) and c.private_media_purged_at is null
       and not exists(select 1 from public.clip_distribution d where d.clip_id=c.id
        and d.status in ('queued','dispatching','needs_reconciliation','published'))) as candidate
     from public.phone_clips c
