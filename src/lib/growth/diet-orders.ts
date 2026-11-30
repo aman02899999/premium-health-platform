@@ -56,7 +56,7 @@ export async function markDietPaid(razorpayOrderId: string, paymentId: string): 
   const { rows } = await pool.query<Row & { was_paid: boolean }>(
     `update public.diet_orders o set status = 'paid', razorpay_payment_id = coalesce(o.razorpay_payment_id, $2), paid_at = coalesce(o.paid_at, now()), updated_at = now()
        from (select id, status = 'paid' as was_paid from public.diet_orders where razorpay_order_id = $1 for update) prev
-      where o.id = prev.id
+      where o.id = prev.id and (o.razorpay_payment_id is null or o.razorpay_payment_id = $2)
       returning ${COLUMNS.split(", ").map((c) => `o.${c}`).join(", ")}, prev.was_paid`,
     [razorpayOrderId, paymentId],
   );
