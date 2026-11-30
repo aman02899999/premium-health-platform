@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOOKS, CATEGORIES, TIERS } from "./catalog";
-import { BUNDLES } from "./bundles";
+import { BUNDLES, ULTIMATE_TRANSFORMATION_ID } from "./bundles";
 import { priceCart } from "./cart";
 import { EXCERPTS } from "./excerpts";
 import { parseReviewForm } from "./review-form";
@@ -69,7 +69,8 @@ describe("bundles", () => {
       expect(b.slugs.length).toBeGreaterThanOrEqual(3);
       expect(b.listPrice).toBe(b.slugs.reduce((s, slug) => s + bookBySlug(slug)!.price, 0));
       expect(b.price).toBeLessThan(b.listPrice * 0.65);
-      expect(String(b.price)).toMatch(/(49|99)$/);
+      if (b.id === ULTIMATE_TRANSFORMATION_ID) expect(b.price).toBe(200);
+      else expect(String(b.price)).toMatch(/(49|99)$/);
     }
   });
 
@@ -124,9 +125,11 @@ describe("cart pricing", () => {
   });
 
   it("server quote charges only the charged lines", () => {
-    const q = quoteCart([BUNDLES[0].id, BUNDLES[0].slugs[0], b])!;
-    expect(q.itemId.split(",")).toEqual([BUNDLES[0].id, b]);
-    expect(q.amountPaise).toBe((BUNDLES[0].price + price(b)) * 100);
+    const bundle = BUNDLES[0];
+    const outside = BOOKS.find(book => !bundle.slugs.includes(book.slug))!.slug;
+    const q = quoteCart([bundle.id, bundle.slugs[0], outside])!;
+    expect(q.itemId.split(",")).toEqual([bundle.id, outside]);
+    expect(q.amountPaise).toBe((bundle.price + price(outside)) * 100);
   });
 });
 
