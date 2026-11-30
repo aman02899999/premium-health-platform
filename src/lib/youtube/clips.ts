@@ -264,6 +264,10 @@ export async function saveClipDraftReview(id:string,version:string,by:string,app
 // is enabled. Never reclaim uncertain dispatches and never expose the source recording.
 export async function claimApprovedClip():Promise<{id:string;preview:string;hash:string;version:string;input:ClipInput}|null>{
   if(!clipsConfigured()||socialPublishingPaused()||process.env.APPROVED_CLIP_PUBLISH_ENABLED!=="true")return null;
+  // An interrupted runner is never automatically restarted. Retain its reservation for manual review.
+  await pool.query(`update public.phone_clips set error='Approved YouTube dispatch uncertain'
+    where status='pending' and error='Approved YouTube dispatch in progress'
+    and claimed_at < now() - interval '45 minutes'`);
   const {rows}=await pool.query<{id:string;approval:unknown}>(
     `select c.id,s.value as approval from public.phone_clips c join public.system_status s on s.key='clip-review:'||c.id::text
       where c.status='pending' and c.consent=true and c.error='Private draft awaiting final approval'
@@ -299,6 +303,6 @@ export async function recordApprovedClip(id:string,result:UploadResult):Promise<
  const {rowCount}=await pool.query(
   `update public.phone_clips set status=$2,error=$3,youtube_id=$4,youtube_url=$5
     where id=$1 and status='pending' and error='Approved YouTube dispatch in progress'`,
-  [id,valid?"published":"pending",valid?null:"Approved YouTube dispatch uncertain",valid&&result.ok?result.id:null,valid&&result.ok?result.url:null]);
+  [id,valid?"published":"pending",valid?"Staged privately on YouTube":"Approved YouTube dispatch uncertain",valid&&result.ok?result.id:null,valid&&result.ok?result.url:null]);
  return rowCount===1;
 }
