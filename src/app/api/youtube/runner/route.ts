@@ -4,6 +4,7 @@ import { isDbConfigured } from "@/health/db";
 import { nurtureBusiness } from "@/lib/growth/daily";
 import { runApprovedYoutubeRelease, claimRunnerApprovedClip, claimRunnerClip, claimRunnerLong, claimRunnerShort, recordRunnerClip, recordRunnerLong, recordRunnerShort, YT_SLOTS, type YtSlot } from "@/lib/youtube/automation";
 import { claimClipRender, recordClipRender, recordApprovedClip } from "@/lib/youtube/clips";
+import { runApprovedMetaRelease } from "@/lib/youtube/meta-distribution";
 import { parseRunnerRequest } from "@/lib/youtube/runner-protocol";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,10 @@ export async function POST(req: Request) {
     if (parsed.value.action === "claim-long") {
       const job = await claimRunnerLong(new Date());
       return NextResponse.json(typeof job === "string" ? { ok: true, status: job } : { ok: true, job }, { headers: { "cache-control": "no-store" } });
+    }
+    if(parsed.value.action==="release-approved-meta"){
+      const status=await runApprovedMetaRelease(parsed.value.platform,(await nurtureBusiness()).phone);
+      return NextResponse.json({ok:["off","none","published","not claimed"].includes(status),status},{headers:{"cache-control":"no-store"}});
     }
     if(parsed.value.action==="release-approved-youtube"){
       const status=await runApprovedYoutubeRelease();
