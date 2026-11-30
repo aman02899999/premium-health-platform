@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TransformationOffer } from "@/components/library/TransformationOffer";
 import { getContent } from "@/lib/content/store";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { StrengthEstimate } from "@/components/hub/StrengthEstimate";
@@ -27,6 +28,7 @@ export default async function PlannerPage() {
         <WorkoutPlanner gymName={c.business.name} />
         <StrengthEstimate />
         <SessionPreparation />
+        <TransformationOffer source="workout_planner" />
         <NextStep kind="workout" />
       </section>
     </>
