@@ -5,6 +5,7 @@ export type RunnerRequest =
   | { action: "result"; id: string; result: UploadResult }
   | { action: "claim-long" }
   | { action: "result-long"; id: string; result: UploadResult }
+  | { action: "release-approved-meta"; platform:"instagram"|"facebook" }
   | { action: "release-approved-youtube" }
   | { action: "claim-approved-clip" }
   | { action: "result-approved-clip"; id: string; result: UploadResult }
@@ -24,6 +25,10 @@ export function parseRunnerRequest(body: unknown, slots: readonly number[]): { o
     return typeof b.slot === "number" && slots.includes(b.slot) ? { ok: true, value: { action: "claim", slot: b.slot } } : { ok: false, error: "Unknown slot" };
   }
   if (b.action === "claim-long") return { ok: true, value: { action: "claim-long" } };
+  if (b.action === "release-approved-meta") {
+    if(b.platform!=="instagram"&&b.platform!=="facebook")return {ok:false,error:"Invalid Meta destination"};
+    return {ok:true,value:{action:"release-approved-meta",platform:b.platform}};
+  }
   if (b.action === "release-approved-youtube") return {ok:true,value:{action:"release-approved-youtube"}};
   if (b.action === "claim-approved-clip") return {ok:true,value:{action:"claim-approved-clip"}};
   if (b.action === "result-approved-clip") {
