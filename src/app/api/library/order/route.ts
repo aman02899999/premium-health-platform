@@ -36,13 +36,13 @@ export async function POST(req: Request) {
   // Never take money for a book we can't deliver: every PDF in the order must already be uploaded.
   try {
     if (!librarySigningConfigured()) throw new Error("download signing is not configured");
-    const uploaded = await uploadedBookSlugs();
+    const uploaded = await uploadedBookSlugs(true);
     if (quote.slugs.some((slug) => !uploaded.has(slug))) {
-      return NextResponse.json({ error: "Some of these books are still being prepared for download. Please WhatsApp us and we'll send them as soon as they're ready." }, { status: 503 });
+      return NextResponse.json({ error: "One or more selected books are not ready for download. No payment order was created. Please choose another item or contact support." }, { status: 503 });
     }
   } catch (err) {
     console.error("[library] availability check failed:", (err as Error).message);
-    return NextResponse.json({ error: "Downloads are temporarily unavailable — please WhatsApp us to buy." }, { status: 503 });
+    return NextResponse.json({ error: "Downloads are temporarily unavailable. No payment order was created. Please try again later." }, { status: 503 });
   }
 
   try {
