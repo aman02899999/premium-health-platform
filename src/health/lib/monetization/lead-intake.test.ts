@@ -19,14 +19,22 @@ describe("parseHealthLead", () => {
     expect(parseHealthLead({ ...ok, email: "" })).toMatchObject({ email: null });
   });
 
-  it("needs a name, a 10-digit mobile, consent and a known service", () => {
+  it("needs a name, a valid mobile, consent and a known service", () => {
     expect(parseHealthLead({ ...ok, name: "A" })).toBe("Please enter your name.");
-    expect(parseHealthLead({ ...ok, phone: "" })).toBe("Please enter a valid 10-digit mobile number so we can call you back.");
-    expect(parseHealthLead({ ...ok, phone: "12345 67890" })).toBe("Please enter a valid 10-digit mobile number so we can call you back.");
+    expect(parseHealthLead({ ...ok, phone: "" })).toBe("Please enter a valid mobile number (India: 10 digits; elsewhere: +country code and number).");
+    expect(parseHealthLead({ ...ok, phone: "12345 67890" })).toBe("Please enter a valid mobile number (India: 10 digits; elsewhere: +country code and number).");
     expect(parseHealthLead({ ...ok, email: "not-an-email" })).toBe("Please enter a valid email, or leave it blank.");
     expect(parseHealthLead({ ...ok, consent: false })).toBe("Please tick the box so we can contact you.");
     expect(parseHealthLead({ ...ok, service: "anything" })).toMatchObject({ source: "health-general", goal: "General enquiry" });
     expect(parseHealthLead(null)).toBe("Invalid request");
+  });
+
+  it("preserves international numbers without Indian truncation", () => {
+    expect(parseHealthLead({...ok,phone:"+44 7911 123456"})).toMatchObject({phone:"+447911123456"});
+    expect(parseHealthLead({...ok,phone:"+1 (415) 555-0123"})).toMatchObject({phone:"+14155550123"});
+    expect(typeof parseHealthLead({...ok,phone:"447911123456"})).toBe("string");
+    expect(typeof parseHealthLead({...ok,phone:"+91 1234567890"})).toBe("string");
+    expect(parseHealthLead({...ok,service:"constructor"})).toMatchObject({source:"health-general"});
   });
 
   it("keeps within the leads table's limits", () => {
