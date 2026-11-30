@@ -150,31 +150,39 @@ export default async function HomePage() {
       {/* One tap to each paid feature (Admin → Home & Hero → Quick-access buttons). */}
       <QuickLinks tiles={quickTiles} />
 
-      {/* ---------- START HERE ---------- */}
-      <section aria-labelledby="journey-heading" className="mx-auto max-w-6xl px-4 pb-4 pt-12 sm:px-6">
-        <div className="rounded-[2rem] border border-white/10 bg-white/[.025] p-5 sm:p-8">
+      {/* ---------- CUSTOMER JOURNEYS ---------- */}
+      <section aria-labelledby="journey-heading" className="mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6">
+        <div className="relative isolate overflow-hidden rounded-[2rem] border border-[#c8a56b]/25 bg-[#0a111c] p-5 sm:p-10">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_0%,#263a50,transparent_58%)]"/>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[.2em] text-sky">Your fitness journey</p>
-              <h2 id="journey-heading" className="font-display mt-2 text-3xl text-white sm:text-4xl">Find your next step.</h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">Train in Noida or explore personal coaching from wherever you live.</p>
+              <p className="text-xs font-bold uppercase tracking-[.25em] text-[#e5c78b]">Your fitness journey / 01</p>
+              <h2 id="journey-heading" className="font-display mt-3 text-4xl leading-tight text-white sm:text-5xl">Choose your next move.</h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">Meet our team in Noida, join the club or explore coaching from home.</p>
             </div>
-            <Link href="/portal" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-sky hover:underline">Explore our platforms <ArrowRight aria-hidden className="h-4 w-4" /></Link>
+            <Link href="/portal" className="inline-flex min-h-11 items-center gap-2 py-2 text-sm font-semibold text-[#e5c78b] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">Explore our platforms <ArrowRight aria-hidden className="h-4 w-4" /></Link>
           </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 lg:grid-cols-3">
             {[
-              { href: "#trial", title: "Visit the club", text: "Request your first session and meet the team.", label: "Book a free trial", icon: MapPin },
-              { href: "/membership", title: "Train at Royal", text: "Compare current membership options and choose your plan.", label: "View memberships", icon: Dumbbell },
-              { href: "/health/premium?utm_source=homepage&utm_medium=journey&utm_campaign=global_coaching", title: "Online coaching", text: "Personal diet and training programmes. Ask about international availability.", label: "Explore online coaching", icon: Globe2 },
-              { href: "/diet-plans", title: "Plan your nutrition", text: "Explore diet guidance for your everyday routine.", label: "Explore diet plans", icon: Salad },
+              { href: "#trial", title: "Experience the club", text: "Request a free trial session, see our equipment and meet the team.", label: "Book a free trial", icon: MapPin, tag: "01 / Visit in person" },
+              { href: "/membership?utm_source=homepage&utm_medium=journey&utm_campaign=membership", title: "Become a member", text: "Compare current membership plans and choose a training schedule that suits you.", label: "View memberships", icon: Dumbbell, tag: "02 / Train at Royal" },
+              { href: "/health/premium?utm_source=homepage&utm_medium=journey&utm_campaign=global_coaching", title: "Coaching from home", text: "Explore personal training and nutrition programmes. Ask about international availability.", label: "Explore online coaching", icon: Globe2, tag: "03 / Train anywhere" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} className="group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-sky/20 bg-gradient-to-br from-[#172c43] via-ink to-[#0a1524] p-5 shadow-[0_12px_0_-7px_#102539,0_20px_30px_-18px_#000] transition-colors hover:border-sky/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky">
-                <span className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-sky/30 bg-sky/10 shadow-[inset_0_1px_0_#ffffff22,0_6px_12px_#0005]"><item.icon aria-hidden className="h-6 w-6 text-sky" /></span>
-                <h3 className="mt-4 text-lg font-bold text-white">{item.title}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-white/65">{item.text}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-sky">{item.label}<ArrowRight aria-hidden className="h-4 w-4" /></span>
+              <Link key={item.href} href={item.href} className="group relative isolate flex min-h-[250px] min-w-0 flex-col overflow-hidden rounded-2xl border border-[#c8a56b]/25 bg-gradient-to-br from-[#233549] via-[#111b2a] to-[#090f19] p-6 shadow-[0_14px_0_-9px_#09101b,0_24px_40px_-24px_#000] transition-colors hover:border-[#e5c78b]/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e5c78b]">
+                <span aria-hidden className="absolute -right-5 -top-5 text-[#e5c78b]/[.045]"><item.icon className="h-40 w-40"/></span>
+                <span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#e5c78b]">{item.tag}</span>
+                <span className="mt-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#e5c78b]/35 bg-[#e5c78b]/10 shadow-[inset_0_1px_0_#ffffff22,0_6px_12px_#0005]"><item.icon aria-hidden className="h-6 w-6 text-[#e5c78b]" /></span>
+                <h3 className="mt-4 text-xl font-bold text-white">{item.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-white/75">{item.text}</p>
+                <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#e5c78b]">{item.label}<ArrowRight aria-hidden className="h-4 w-4" /></span>
               </Link>
             ))}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-sm text-white/70">
+            <span>Prefer to start independently?</span>
+            <Link href="/tools" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#e5c78b] hover:underline focus-visible:outline-2">Free fitness tools <ArrowRight aria-hidden className="h-4 w-4"/></Link>
+            <Link href="/diet-plans" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#e5c78b] hover:underline focus-visible:outline-2">Diet plans <ArrowRight aria-hidden className="h-4 w-4"/></Link>
+            <Link href="/library" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#e5c78b] hover:underline focus-visible:outline-2">Premium library <ArrowRight aria-hidden className="h-4 w-4"/></Link>
           </div>
         </div>
       </section>
