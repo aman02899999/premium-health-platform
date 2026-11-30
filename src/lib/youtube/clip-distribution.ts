@@ -13,12 +13,12 @@ export async function reserveDistribution(clipId:string,platform:ClipPlatform,ve
     returning d.media_hash`,[clipId,platform,version]);
  return rows[0]?.media_hash??null;
 }
-export async function settleDistribution(clipId:string,platform:ClipPlatform,version:string,providerId:string|null){
+export async function settleDistribution(clipId:string,platform:ClipPlatform,version:string,providerId:string|null,confirmed=providerId!==null){
  if(providerId!==null&&(!providerId.trim()||providerId.length>200))return false;
  const {rowCount}=await pool.query(
   `update public.clip_distribution set status=$4,provider_id=$5,updated_at=now()
     where clip_id=$1 and platform=$2 and version=$3 and status='dispatching'`,
-  [clipId,platform,version,providerId?"published":"needs_reconciliation",providerId]);
+  [clipId,platform,version,providerId&&confirmed?"published":"needs_reconciliation",providerId]);
  return rowCount===1;
 }
 export async function cancelDistribution(clipId:string,platform:ClipPlatform){
