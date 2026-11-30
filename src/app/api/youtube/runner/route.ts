@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { isDbConfigured } from "@/health/db";
 import { nurtureBusiness } from "@/lib/growth/daily";
-import { claimRunnerApprovedClip, claimRunnerClip, claimRunnerLong, claimRunnerShort, recordRunnerClip, recordRunnerLong, recordRunnerShort, YT_SLOTS, type YtSlot } from "@/lib/youtube/automation";
+import { runApprovedYoutubeRelease, claimRunnerApprovedClip, claimRunnerClip, claimRunnerLong, claimRunnerShort, recordRunnerClip, recordRunnerLong, recordRunnerShort, YT_SLOTS, type YtSlot } from "@/lib/youtube/automation";
 import { claimClipRender, recordClipRender, recordApprovedClip } from "@/lib/youtube/clips";
 import { parseRunnerRequest } from "@/lib/youtube/runner-protocol";
 
@@ -28,6 +28,10 @@ export async function POST(req: Request) {
     if (parsed.value.action === "claim-long") {
       const job = await claimRunnerLong(new Date());
       return NextResponse.json(typeof job === "string" ? { ok: true, status: job } : { ok: true, job }, { headers: { "cache-control": "no-store" } });
+    }
+    if(parsed.value.action==="release-approved-youtube"){
+      const status=await runApprovedYoutubeRelease();
+      return NextResponse.json({ok:status!=="needs reconciliation",status},{headers:{"cache-control":"no-store"}});
     }
     if(parsed.value.action==="claim-approved-clip"){
       const job=await claimRunnerApprovedClip(await nurtureBusiness());
