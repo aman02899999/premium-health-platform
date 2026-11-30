@@ -209,6 +209,18 @@ async function main() {
     ok=release.ok===true&&ok;
     console.log("Approved YouTube release:",String(release.status));
   }
+  for(const platform of ["instagram","facebook"] as const){
+    const flag=platform==="instagram"?"APPROVED_INSTAGRAM_PUBLIC_ENABLED":"APPROVED_FACEBOOK_PUBLIC_ENABLED";
+    if(process.env[flag]!=="true")continue;
+    try{
+      const release=await call({action:"release-approved-meta",platform});
+      ok=release.ok===true&&ok;
+      console.log("Approved Meta release:",platform,String(release.status));
+    }catch{
+      ok=false;
+      console.error("Approved Meta release needs attention:",platform);
+    }
+  }
   if (!ok) process.exitCode = 1;
 }
 
