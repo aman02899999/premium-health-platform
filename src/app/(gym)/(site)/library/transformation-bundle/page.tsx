@@ -10,7 +10,8 @@ import {librarySigningConfigured,uploadedBookSlugs} from "@/lib/library/storage"
 import {razorpayConfigured} from "@/lib/payments/razorpay";
 import {AddToCart} from "@/components/library/AddToCart";
 
-export const revalidate=60;
+// Check purchase readiness at request time; avoid frequent ISR writes.
+export const revalidate = 0;
 const path="/library/transformation-bundle";
 const bundle=bundleById(ULTIMATE_TRANSFORMATION_ID)!;
 const books=BOOKS.filter(b=>bundle.slugs.includes(b.slug));
