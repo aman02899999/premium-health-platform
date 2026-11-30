@@ -89,7 +89,7 @@ export async function markPaid(razorpayOrderId: string, paymentId: string): Prom
             razorpay_payment_id = coalesce(razorpay_payment_id, $2),
             paid_at = coalesce(paid_at, now()),
             updated_at = now()
-      where razorpay_order_id = $1
+      where razorpay_order_id = $1 and (razorpay_payment_id is null or razorpay_payment_id = $2)
       returning ${COLUMNS}`,
     [razorpayOrderId, paymentId],
   );
