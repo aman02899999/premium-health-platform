@@ -318,3 +318,12 @@ export async function publishFacebookReel(videoUrl: string, caption: string, str
   if (!finish.ok || finish.json.success === false || (strict && finish.json.success !== true)) return fail(finish);
   return { ok: true, id: videoId, permalink: `https://www.facebook.com/reel/${videoId}` };
 }
+
+
+/** Read-only confirmation for an accepted Facebook Reel. Never starts another upload. */
+export async function facebookReelConfirmed(videoId:string):Promise<boolean>{
+ if(!facebookConfigured()||!/^\d{1,40}$/.test(videoId))return false;
+ const r=await graph(`${FB_API()}/${videoId}?fields=id,status`,{headers:{authorization:`Bearer ${await facebookPageToken()}`},redirect:"error"});
+ const status=r.json.status as {video_status?:string;publishing_phase?:{status?:string;publish_status?:string}}|undefined;
+ return r.ok&&r.json.id===videoId&&status?.video_status==="ready"&&status.publishing_phase?.status==="complete"&&status.publishing_phase.publish_status==="published";
+}
