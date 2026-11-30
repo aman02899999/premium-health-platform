@@ -92,8 +92,9 @@ export async function finishClip(id: string, raw: unknown): Promise<{ ok: true }
   return rowCount ? { ok: true } : { ok: false, errors: ["This clip was already saved"] };
 }
 
-export async function cancelClip(id: string): Promise<void> {
-  await pool.query(`update public.phone_clips set status = 'cancelled' where id = $1 and (status in ('uploading', 'ready', 'failed') or (status='pending' and error='Private draft awaiting final approval'))`, [id]);
+export async function cancelClip(id: string): Promise<boolean> {
+  const {rowCount} = await pool.query(`update public.phone_clips set status = 'cancelled' where id = $1 and (status in ('uploading', 'ready', 'failed') or (status='pending' and error='Private draft awaiting final approval'))`, [id]);
+  return rowCount === 1;
 }
 
 export type ClipRow = { id: string; status: string; hook: string; captions: string[]; youtubeUrl: string | null; reelStatus: string | null; reelPermalink: string | null; error: string | null; createdAt: string };
