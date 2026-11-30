@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Crown, Dumbbell, Globe2, MapPin, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { GlobalGlobe } from "@/components/home/GlobalGlobe";
 import { Breadcrumbs } from "@/health/components/ui";
 import { DIET_PLANS } from "@/lib/growth/config";
 import { nurtureBusiness } from "@/lib/growth/daily";
@@ -33,6 +34,7 @@ export default async function PremiumPage() {
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_20%,#354961,transparent_60%)]"/>
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 h-[28rem] w-[28rem] rounded-full border border-[#e5c78b]/20"/>
         <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 -z-10 h-[22rem] w-[22rem] rounded-full border border-[#e5c78b]/10"/>
+        <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]"><div>
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#e5c78b]"><Crown className="h-4 w-4" /> Premium · by {gym}</p>
         <h1 className="font-display mt-6 max-w-4xl text-5xl font-black leading-[.98] tracking-tight sm:text-6xl lg:text-7xl">Your goals.<br/><span className="text-[#e5c78b]">Your personal coaching plan.</span></h1>
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/80">
@@ -48,6 +50,7 @@ export default async function PremiumPage() {
         </div>
         <p className="mt-3 text-xs text-white/75">Prices in INR. Delivered as a PDF on WhatsApp and email. One trial per person. International payment availability is not guaranteed.</p>
         <Link href={`/health/consultation?${utm("international")}`} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full border border-sky-300/50 px-5 py-3 text-sm font-bold text-sky-100 hover:bg-sky-500/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><Globe2 className="h-4 w-4" /> Ask about international coaching <ArrowRight aria-hidden className="h-4 w-4"/></Link>
+        </div><GlobalGlobe /></div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
