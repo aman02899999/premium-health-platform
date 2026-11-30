@@ -53,6 +53,16 @@ try {
   await page.getByRole("button",{name:"Commit to 6 months",exact:true}).click();
   await see(page.getByText("No eligible recommendation matches your selections. Adjust your budget or speak with our team.",{exact:true}));
   console.log(width+"px membership budget guard OK");
+  await go("/progress");
+  const planner=page.locator("#transformation-planner");
+  const habit=planner.getByRole("checkbox",{name:"Planned balanced meals"});
+  await habit.check();
+  await page.reload({waitUntil:"domcontentloaded"});
+  await see(planner.getByRole("heading",{name:"Build a routine that lasts"}));
+  await page.waitForFunction(()=>document.querySelector("#transformation-planner fieldset")?.disabled===false);
+  assert.equal(await habit.isChecked(),true);
+  await habit.uncheck();
+  console.log(width+"px transformation planner persistence OK");
   await go("/library");
   const finder=page.locator('section[aria-labelledby="product-finder-heading"]');
   await press(finder,"Strength & muscle");
