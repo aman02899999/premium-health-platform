@@ -9,7 +9,7 @@ export function TransformationPlanner(){
  const [day,setDay]=useState(1);
  const [ready,setReady]=useState(false);
  const [notice,setNotice]=useState("");
- useEffect(()=>{try{setDays(cleanPlanner(JSON.parse(localStorage.getItem(KEY)??"{}")));}catch{setNotice("Saved data could not be loaded.");}setReady(true);},[]);
+ useEffect(()=>{const timer=window.setTimeout(()=>{try{setDays(cleanPlanner(JSON.parse(localStorage.getItem(KEY)??"{}")));}catch{setNotice("Saved data could not be loaded.");}setReady(true);},0);return ()=>window.clearTimeout(timer);},[]);
  const summary=plannerSummary(days);
  function save(next:PlannerDays){setDays(next);try{localStorage.setItem(KEY,JSON.stringify(next));setNotice("");}catch{setNotice("Browser storage unavailable. Export your progress before leaving.");}}
  function download(){const url=URL.createObjectURL(new Blob([plannerCsv(days)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="royal-fitness-90-day-planner.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
