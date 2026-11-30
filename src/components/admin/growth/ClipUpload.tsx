@@ -27,7 +27,7 @@ export function ClipUpload() {
   const [review,setReview]=useState<{id:string;preview:string;version:string;hook:string;captions:string[]}|null>(null);
   const [confirmed,setConfirmed]=useState(false);
   const preview=async(id:string)=>{setBusy("Loading private preview…");setMsg("");setReview(null);setConfirmed(false);try{const res=await post({action:"preview",id});const j=await res.json();if(!res.ok)throw Error(j.error||"Preview unavailable");setReview({id,...j.review});}catch{setMsg("Private preview unavailable. Try again.");}finally{setBusy("");}};
-  const decide=async(approved:boolean)=>{if(!review|| (approved&&!confirmed))return;setBusy("Saving review…");try{const res=await post({action:"review",id:review.id,version:review.version,approved});setMsg(res.ok?(approved?"Approval saved. Publishing is not enabled.":"Approval revoked."):"Review not saved; reload preview.");if(res.ok)setReview(null);}catch{setMsg("Review request failed");}finally{setBusy("");}};
+  const decide=async(approved:boolean)=>{if(!review|| (approved&&!confirmed))return;setBusy("Saving review…");try{const res=await post({action:"review",id:review.id,version:review.version,approved});setMsg(res.ok?(approved?"Approval saved. Eligible for private YouTube staging when enabled.":"Approval revoked."):"Review not saved; reload preview.");if(res.ok)setReview(null);}catch{setMsg("Review request failed");}finally{setBusy("");}};
   const reload = useCallback(() => fetchClips().then(setData), []);
   useEffect(() => {
     let live = true;
@@ -118,7 +118,7 @@ export function ClipUpload() {
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-xs">
               <span className="min-w-0 flex-1 truncate text-sm text-white/85">{c.hook || "(not saved)"}</span>
               <span className={c.status === "failed" ? "text-rose-300" : c.status === "published" ? "text-emerald-300" : "text-white/60"} title={c.error ?? undefined}>
-                {c.error === "Private draft awaiting final approval" ? "Ready for review" : STATUS[c.status] ?? c.status}
+                {c.error === "Private draft awaiting final approval" ? "Ready for review" : c.error === "Approved YouTube dispatch in progress" ? "Private YouTube upload in progress" : c.error === "Approved YouTube dispatch uncertain" ? "Manual reconciliation required — do not retry" : c.error === "Staged privately on YouTube" ? "Private on YouTube" : STATUS[c.status] ?? c.status}
                 {c.status === "failed" && c.error ? `: ${c.error}` : ""}
               </span>
               {c.youtubeUrl && (
@@ -131,7 +131,7 @@ export function ClipUpload() {
                   Reel ↗
                 </a>
               )}
-              {c.status === "published" && !c.reelPermalink && <span className="text-white/45">{c.reelStatus ? `Reel: ${c.reelStatus}` : "Reel: waits for Instagram/Facebook"}</span>}
+              {c.status === "published" && c.error !== "Staged privately on YouTube" && !c.reelPermalink && <span className="text-white/45">{c.reelStatus ? `Reel: ${c.reelStatus}` : "Reel: waits for Instagram/Facebook"}</span>}
               {c.error === "Private draft awaiting final approval" && <button type="button" disabled={!!busy} onClick={()=>void preview(c.id)} className="rounded bg-white/10 px-3 py-2 text-white">Review private draft</button>}
               {(c.status === "uploading" || c.status === "ready" || c.status === "failed" || c.error === "Private draft awaiting final approval") && (
                 <button type="button" disabled={!!busy} onClick={async () => {setBusy("Cancelling…");setMsg("");try{const res=await post({action:"cancel",id:c.id});if(res.ok){setReview(null);setConfirmed(false);setMsg("Clip cancelled.");}else setMsg("Clip could not be cancelled in its current state.");await reload();}catch{setMsg("Cancellation request failed. Check the clip list before retrying.");}finally{setBusy("");}}} className="rounded bg-white/10 px-2 py-1 font-semibold text-white/80 hover:bg-white/20">
