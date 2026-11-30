@@ -33,6 +33,11 @@ export async function reconcilePayments(now = new Date(), window: ReconcileWindo
     result.checked++;
     try {
       const payments = await fetchOrderPayments(o.razorpayOrderId);
+      const captures = payments.filter(p => p.status === "captured");
+      if (captures.length > 1) {
+        result.mismatched.push(`${o.razorpayOrderId}: multiple captured payments; manual review required`);
+        continue;
+      }
       const p = capturedPayment(payments);
       if (!p) {
         const refunded = payments.find((x) => x.status === "refunded");
@@ -42,12 +47,21 @@ export async function reconcilePayments(now = new Date(), window: ReconcileWindo
         if (authorized) result.mismatched.push(`${o.razorpayOrderId}: payment ${authorized.id} is authorized but not captured; capture it in Razorpay → Payments and turn on automatic capture`);
         continue;
       }
+      if (p.order_id !== o.razorpayOrderId || typeof p.id !== "string" || !p.id.startsWith("pay_") || p.id.length > 64 || p.id.length <= 4) {
+        result.mismatched.push(`${o.razorpayOrderId}: payment identity mismatch`);
+        continue;
+      }
+      if ((p.amount_refunded ?? 0) >= o.amountPaise) {
+        result.mismatched.push(`${o.razorpayOrderId}: captured payment fully refunded; not applied`);
+        continue;
+      }
       const problem = captureProblem({ kind: o.kind, amountPaise: o.amountPaise, status: "created", paymentId: null }, { paymentId: p.id, amountPaise: p.amount, currency: p.currency });
       if (problem) {
         result.mismatched.push(`${o.razorpayOrderId}: ${problem}`);
         continue;
       }
       if (await applyCapturedPayment(o.razorpayOrderId, p.id)) result.recovered.push({ kind: o.kind, razorpayOrderId: o.razorpayOrderId, paymentId: p.id });
+      else result.mismatched.push(`${o.razorpayOrderId}: captured payment not recorded; review required`);
     } catch (err) {
       result.errors.push(`${o.razorpayOrderId}: ${(err as Error).message}`);
     }
