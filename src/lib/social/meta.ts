@@ -156,11 +156,11 @@ export async function publishInstagramPhoto(imageUrl: string, caption: string): 
  * Publishes a Reel (also shown in the feed). Instagram downloads the MP4 from the public URL and
  * transcodes it, which takes up to a couple of minutes.
  */
-export async function publishInstagramReel(videoUrl: string, caption: string, opts: { collaborators?: string[] } = {}): Promise<SendResult & { permalink?: string }> {
+export async function publishInstagramReel(videoUrl: string, caption: string, opts: { collaborators?: string[]; strict?: boolean } = {}): Promise<SendResult & { permalink?: string }> {
   const media = { media_type: "REELS", video_url: videoUrl, caption: caption.slice(0, 2200), share_to_feed: "true" };
   const wait = { tries: 30, everyMs: 4000 };
   const collaborators = (opts.collaborators ?? []).map((u) => u.replace(/^@/, "").trim()).filter(Boolean).slice(0, 3);
-  if (!collaborators.length) return publishInstagramMedia(media, wait);
+  if (!collaborators.length || opts.strict) return publishInstagramMedia(media, wait, opts.strict);
   // A Collab invite: Instagram sends each account a request, and the Reel shows on their profile
   // once they accept. If Instagram refuses the invite (private account, wrong username), the Reel
   // still goes out on our own profile, so the slot isn't lost.
@@ -175,7 +175,7 @@ export async function publishInstagramStory(imageUrl: string): Promise<SendResul
   return publishInstagramMedia({ image_url: imageUrl, media_type: "STORIES" });
 }
 
-async function publishInstagramMedia(media: Record<string, string | string[]>, wait = { tries: 6, everyMs: 2000 }): Promise<SendResult & { permalink?: string; stage?: "create" }> {
+async function publishInstagramMedia(media: Record<string, string | string[]>, wait = { tries: 6, everyMs: 2000 }, strict = false): Promise<SendResult & { permalink?: string; stage?: "create" }> {
   const token = await instagramToken();
   if (!token) return { ok: false, error: "Instagram not configured", retry: false };
   const auth = { authorization: `Bearer ${token}`, "content-type": "application/json" };
@@ -183,7 +183,7 @@ async function publishInstagramMedia(media: Record<string, string | string[]>, w
   if (!user) return { ok: false, error: "Instagram token rejected (check INSTAGRAM_ACCESS_TOKEN)", retry: false };
 
   // A run that timed out may still have gone live on Instagram. Never post the same caption twice.
-  const already = await recentlyPublished(user, token, media.caption);
+  const already = strict ? null : await recentlyPublished(user, token, media.caption);
   if (already) return already;
   // Creating a video container and publishing it can take Instagram well over 15 s.
   const created = await graph(`${IG_API()}/${user}/media`, { method: "POST", headers: auth, body: JSON.stringify(media) }, 60_000);
@@ -195,6 +195,7 @@ async function publishInstagramMedia(media: Record<string, string | string[]>, w
   const what = media.media_type === "REELS" ? "video" : "image";
   for (let i = 0; ; i++) {
     const s = await graph(`${IG_API()}/${created.json.id}?fields=status_code`, { headers: { authorization: `Bearer ${token}` } });
+    if (strict && (!s.ok || !s.json.status_code)) return {ok:false,error:"Instagram processing state unavailable",retry:false};
     if (s.json.status_code === "FINISHED" || !s.json.status_code) break;
     if (s.json.status_code === "ERROR" || s.json.status_code === "EXPIRED") return { ok: false, error: `Instagram could not process the ${what} (${s.json.status_code})`, retry: false };
     // Photos are published after the last check either way; a video that isn't ready can't be.
@@ -207,7 +208,7 @@ async function publishInstagramMedia(media: Record<string, string | string[]>, w
   const published = await graph(`${IG_API()}/${user}/media_publish`, { method: "POST", headers: auth, body: JSON.stringify({ creation_id: created.json.id }) }, 60_000);
   if (!published.ok || !published.json.id) {
     // No answer in time: Instagram may have published it anyway.
-    if (published.status === 0) {
+    if (published.status === 0 && !strict) {
       const live = await recentlyPublished(user, token, media.caption);
       if (live) return live;
     }
@@ -294,7 +295,7 @@ export async function publishFacebookPhoto(imageUrl: string, caption: string): P
  * Publishes a Reel on the Page: start an upload, let Facebook fetch the MP4 from its public URL,
  * then publish it with the caption. Facebook finishes processing on its side after this returns.
  */
-export async function publishFacebookReel(videoUrl: string, caption: string): Promise<SendResult & { permalink?: string }> {
+export async function publishFacebookReel(videoUrl: string, caption: string, strict = false): Promise<SendResult & { permalink?: string }> {
   if (!facebookConfigured()) return { ok: false, error: "Facebook Page not configured", retry: false };
   const token = await facebookPageToken();
   const endpoint = `${FB_API()}/${process.env.FACEBOOK_PAGE_ID}/video_reels`;
@@ -303,13 +304,17 @@ export async function publishFacebookReel(videoUrl: string, caption: string): Pr
   const videoId = typeof start.json.video_id === "string" ? start.json.video_id : null;
   const uploadUrl = typeof start.json.upload_url === "string" ? start.json.upload_url : null;
   if (!start.ok || !videoId || !uploadUrl) return fail(start);
-  const upload = await graph(uploadUrl, { method: "POST", headers: { authorization: `OAuth ${token}`, file_url: videoUrl } });
-  if (!upload.ok || upload.json.success === false) return fail(upload);
+  if(strict){
+    const u=new URL(uploadUrl);
+    if(u.protocol!=="https:"||u.hostname!=="rupload.facebook.com"||u.username||u.password||u.port) return {ok:false,error:"Invalid Facebook upload endpoint",retry:false};
+  }
+  const upload = await graph(uploadUrl, { method: "POST", headers: { authorization: `OAuth ${token}`, file_url: videoUrl }, ...(strict?{redirect:"error" as const}:{}) });
+  if (!upload.ok || upload.json.success === false || (strict && upload.json.success !== true)) return fail(upload);
   const finish = await graph(endpoint, {
     method: "POST",
     headers: json,
     body: JSON.stringify({ upload_phase: "finish", video_id: videoId, video_state: "PUBLISHED", description: caption.slice(0, 5000) }),
   });
-  if (!finish.ok || finish.json.success === false) return fail(finish);
+  if (!finish.ok || finish.json.success === false || (strict && finish.json.success !== true)) return fail(finish);
   return { ok: true, id: videoId, permalink: `https://www.facebook.com/reel/${videoId}` };
 }
