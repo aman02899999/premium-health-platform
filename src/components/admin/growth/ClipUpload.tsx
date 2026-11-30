@@ -5,6 +5,9 @@ import { Upload } from "lucide-react";
 import type { ClipRow } from "@/lib/youtube/clips";
 import { MAX_CAPTIONS, MAX_CLIP_MB, MAX_CLIP_SECONDS } from "@/lib/youtube/clips-core";
 
+const PLATFORMS = ["youtube","instagram","facebook"] as const;
+type Destination = typeof PLATFORMS[number];
+type DistributionRow = {platform:Destination;status:string;version:string;provider_id:string|null};
 type Loaded = { clips?: ClipRow[]; configured?: boolean; error?: string };
 async function fetchClips(): Promise<Loaded> {
   const res = await fetch("/api/admin/youtube/clips", { cache: "no-store" }).catch(() => null);
@@ -26,7 +29,11 @@ export function ClipUpload() {
   const [msg, setMsg] = useState("");
   const [review,setReview]=useState<{id:string;preview:string;version:string;hook:string;captions:string[]}|null>(null);
   const [confirmed,setConfirmed]=useState(false);
-  const preview=async(id:string)=>{setBusy("Loading private preview…");setMsg("");setReview(null);setConfirmed(false);try{const res=await post({action:"preview",id});const j=await res.json();if(!res.ok)throw Error(j.error||"Preview unavailable");setReview({id,...j.review});}catch{setMsg("Private preview unavailable. Try again.");}finally{setBusy("");}};
+  const [distribution,setDistribution]=useState<DistributionRow[]|null>(null);
+  const [destination,setDestination]=useState<Destination>("youtube");
+  const openDistribution=async(id:string)=>{setBusy("Loading distribution review…");setReview(null);setDistribution(null);setConfirmed(false);setDestination("youtube");setMsg("");try{const res=await post({action:"distribution-preview",id});const j=await res.json();if(!res.ok||!Array.isArray(j.distribution))throw Error("Unavailable");setReview({id,...j.review});setDistribution(j.distribution);}catch{setMsg("Distribution review unavailable.");}finally{setBusy("");}};
+  const changeDistribution=async(cancel:boolean)=>{if(!review||(!cancel&&!confirmed))return;setBusy("Saving destination…");try{const res=await post({action:cancel?"distribution-cancel":"distribution-approve",id:review.id,platform:destination,version:review.version,confirmed});setMsg(res.ok?(cancel?"Destination cancelled.":"Destination approved and queued; public publishing is not connected yet."):"Destination changed or request rejected. Reopen review.");setReview(null);setDistribution(null);setConfirmed(false);}catch{setMsg("Request failed. Reopen review before retrying.");}finally{setBusy("");}};
+  const preview=async(id:string)=>{setBusy("Loading private preview…");setDistribution(null);setMsg("");setReview(null);setConfirmed(false);try{const res=await post({action:"preview",id});const j=await res.json();if(!res.ok)throw Error(j.error||"Preview unavailable");setReview({id,...j.review});}catch{setMsg("Private preview unavailable. Try again.");}finally{setBusy("");}};
   const decide=async(approved:boolean)=>{if(!review|| (approved&&!confirmed))return;setBusy("Saving review…");try{const res=await post({action:"review",id:review.id,version:review.version,approved});setMsg(res.ok?(approved?"Approval saved. Eligible for private YouTube staging when enabled.":"Approval revoked."):"Review not saved; reload preview.");if(res.ok)setReview(null);}catch{setMsg("Review request failed");}finally{setBusy("");}};
   const reload = useCallback(() => fetchClips().then(setData), []);
   useEffect(() => {
@@ -109,8 +116,8 @@ export function ClipUpload() {
         <video key={review.version} src={review.preview} controls playsInline preload="metadata" className="max-h-[60vh] w-full rounded-lg bg-black" />
         <p className="text-xs text-white/70">{review.captions.join(" · ")}</p>
         <p className="break-all text-xs text-white/50">Version: {review.version}</p>
-        <label className="flex gap-2 text-sm text-white"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I reviewed the full video, audio, claims and participant consent.</label>
-        <div className="flex flex-wrap gap-2"><button type="button" disabled={!confirmed||!!busy} onClick={()=>void decide(true)} className="rounded-lg bg-emerald-700 px-3 py-2 text-white disabled:opacity-50">Approve draft</button><button type="button" disabled={!!busy} onClick={()=>void decide(false)} className="rounded-lg bg-white/10 px-3 py-2 text-white">Revoke approval</button><button type="button" disabled={!!busy} onClick={()=>setReview(null)} className="text-white/70">Close</button></div>
+        <label className="flex gap-2 text-sm text-white"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> {distribution!==null?"I reviewed the entire video and authorize public distribution to the selected platform, including participant consent.":"I reviewed the full video, audio, claims and participant consent."}</label>
+        {distribution!==null ? <div className="space-y-3"><p className="text-xs text-amber-200">Public distribution workers are not connected yet. Approval creates a one-time destination slot; it does not publish immediately.</p><label className="block text-sm text-white">Destination<select className="field mt-1" value={destination} disabled={!!busy} onChange={e=>{setDestination(e.target.value as Destination);setConfirmed(false);}}>{PLATFORMS.map(p=><option key={p} value={p}>{p}</option>)}</select></label><ul className="space-y-1 text-xs text-white/70">{PLATFORMS.map(p=><li key={p}>{p}: {distribution.find(d=>d.platform===p)?.status.replaceAll("_"," ")??"Not approved"}</li>)}</ul><div className="flex flex-wrap gap-2"><button type="button" disabled={!!busy||!confirmed||distribution.some(d=>d.platform===destination)} onClick={()=>void changeDistribution(false)} className="rounded-lg bg-emerald-700 px-3 py-2 text-white disabled:opacity-50">Approve selected destination</button><button type="button" disabled={!!busy||!distribution.some(d=>d.platform===destination&&d.status==="queued")} onClick={()=>void changeDistribution(true)} className="rounded-lg bg-white/10 px-3 py-2 text-white disabled:opacity-50">Cancel queued destination</button><button type="button" disabled={!!busy} onClick={()=>{setReview(null);setDistribution(null);setConfirmed(false);}}>Close</button></div></div> : <div className="flex flex-wrap gap-2"><button type="button" disabled={!confirmed||!!busy} onClick={()=>void decide(true)} className="rounded-lg bg-emerald-700 px-3 py-2 text-white disabled:opacity-50">Approve draft</button><button type="button" disabled={!!busy} onClick={()=>void decide(false)} className="rounded-lg bg-white/10 px-3 py-2 text-white">Revoke approval</button><button type="button" disabled={!!busy} onClick={()=>setReview(null)} className="text-white/70">Close</button></div>}
       </section>}
       {!!data.clips?.length && (
         <ul className="mt-3 divide-y divide-white/5 rounded-xl border border-white/10">
@@ -132,6 +139,7 @@ export function ClipUpload() {
                 </a>
               )}
               {c.status === "published" && c.error !== "Staged privately on YouTube" && !c.reelPermalink && <span className="text-white/45">{c.reelStatus ? `Reel: ${c.reelStatus}` : "Reel: waits for Instagram/Facebook"}</span>}
+              {c.error === "Staged privately on YouTube" && <button type="button" disabled={!!busy} onClick={()=>void openDistribution(c.id)} className="rounded bg-white/10 px-3 py-2 text-white">Review social distribution</button>}
               {c.error === "Private draft awaiting final approval" && <button type="button" disabled={!!busy} onClick={()=>void preview(c.id)} className="rounded bg-white/10 px-3 py-2 text-white">Review private draft</button>}
               {(c.status === "uploading" || c.status === "ready" || c.status === "failed" || c.error === "Private draft awaiting final approval") && (
                 <button type="button" disabled={!!busy} onClick={async () => {setBusy("Cancelling…");setMsg("");try{const res=await post({action:"cancel",id:c.id});if(res.ok){setReview(null);setConfirmed(false);setMsg("Clip cancelled.");}else setMsg("Clip could not be cancelled in its current state.");await reload();}catch{setMsg("Cancellation request failed. Check the clip list before retrying.");}finally{setBusy("");}}} className="rounded bg-white/10 px-2 py-1 font-semibold text-white/80 hover:bg-white/20">
