@@ -70,7 +70,14 @@ try {
   await finder.getByRole("spinbutton").fill("1");
   await see(finder.getByText("No matches. Try a different goal or budget.",{exact:true}));
   console.log(width+"px product finder OK");
-  await go("/health/premium");
+  await context.clearCookies();
+  await go("/health/premium?utm_source=youtube&utm_campaign=beginner_fitness_academy");
+  await page.waitForFunction(() => document.cookie.includes("rfc_attr="));
+  const attributionCookie = (await context.cookies(base)).find(cookie => cookie.name === "rfc_attr");
+  assert.ok(attributionCookie);
+  const attribution = JSON.parse(decodeURIComponent(attributionCookie.value));
+  assert.equal(attribution.first.source, "youtube");
+  assert.equal(attribution.first.campaign, "beginner_fitness_academy");
   const inquiry=page.getByRole("link",{name:"Ask about international coaching",exact:true});
   await see(inquiry);
   assert.equal(new URL(await inquiry.getAttribute("href"),base).pathname,"/health/consultation");
