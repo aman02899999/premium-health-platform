@@ -94,7 +94,7 @@ export async function finishClip(id: string, raw: unknown): Promise<{ ok: true }
 }
 
 export async function cancelClip(id: string): Promise<boolean> {
-  const {rowCount} = await pool.query(`update public.phone_clips set status = 'cancelled' where id = $1 and (status in ('uploading', 'ready', 'failed') or (status='pending' and error='Private draft awaiting final approval'))`, [id]);
+  const {rowCount} = await pool.query(`update public.phone_clips set status = 'cancelled', cancelled_at=now() where id = $1 and (status in ('uploading', 'ready', 'failed') or (status='pending' and error='Private draft awaiting final approval'))`, [id]);
   return rowCount === 1;
 }
 
@@ -305,4 +305,32 @@ export async function recordApprovedClip(id:string,result:UploadResult):Promise<
     where id=$1 and status='pending' and error='Approved YouTube dispatch in progress'`,
   [id,valid?"published":"pending",valid?"Staged privately on YouTube":"Approved YouTube dispatch uncertain",valid&&result.ok?result.id:null,valid&&result.ok?result.url:null]);
  return rowCount===1;
+}
+
+
+// Internal cleanup only; exact object names under the clip's own private directory.
+export async function purgeCancelledPrivateMedia(){
+ if(!clipsConfigured()||process.env.PRIVATE_CLIP_CLEANUP_ENABLED!=="true")return {mode:"disabled",purged:0};
+ const bucket=await privateBucket();
+ const {rows}=await pool.query<{id:string;source_path:string}>(
+  `select c.id,c.source_path from public.phone_clips c
+   where c.status='cancelled' and c.cancelled_at<now()-interval '30 days'
+   and c.private_media_purged_at is null and c.source_path like 'private/clips/%'
+   and not exists(select 1 from public.clip_distribution d where d.clip_id=c.id and d.status<>'cancelled')
+   order by c.cancelled_at limit 3`);
+ let purged=0;
+ for(const row of rows){
+  const prefix="private/clips/"+row.id+"/";
+  if(!["mp4","mov","m4v","webm"].some(ext=>row.source_path===prefix+"raw."+ext))continue;
+  const {rows:current}=await pool.query(
+   `select id from public.phone_clips c where id=$1 and status='cancelled'
+    and cancelled_at<now()-interval '30 days' and private_media_purged_at is null
+    and source_path=$2 and not exists(select 1 from public.clip_distribution d where d.clip_id=c.id and d.status<>'cancelled')`,[row.id,row.source_path]);
+  if(!current.length)continue;
+  const {error}=await bucket.remove([row.source_path,prefix+"draft.mp4"]);
+  if(error)continue;
+  const {rowCount}=await pool.query("update public.phone_clips set private_media_purged_at=now() where id=$1 and status='cancelled' and private_media_purged_at is null",[row.id]);
+  if(rowCount===1)purged++;
+ }
+ return {mode:"enabled",purged};
 }
