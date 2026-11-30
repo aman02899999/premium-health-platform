@@ -48,6 +48,7 @@ jobs:
           INPUT_SLOT: ${{ github.event.inputs.slot }}
           PRIVATE_CLIP_RENDER_ENABLED: ${{ vars.PRIVATE_CLIP_RENDER_ENABLED }}
           APPROVED_CLIP_PUBLISH_ENABLED: ${{ vars.APPROVED_CLIP_PUBLISH_ENABLED }}
+          APPROVED_YOUTUBE_PUBLIC_ENABLED: ${{ vars.APPROVED_YOUTUBE_PUBLIC_ENABLED }}
         run: |
           case "$EVENT:$SCHEDULE" in
             "schedule:0 2 * * *") slot=1 ;;
