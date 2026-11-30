@@ -6,6 +6,8 @@
 import { SHORTS } from "@/lib/youtube/shorts-bank";
 import { renderShort } from "@/lib/youtube/shorts";
 import { uploadVideo, type UploadResult, type VideoMeta } from "@/lib/youtube/client";
+import { createHash } from "node:crypto";
+import { boundedVideo } from "@/lib/youtube/bounded-video";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setThumbnail } from "@/lib/youtube/client";
@@ -170,6 +172,26 @@ async function runPrivateClipRender(): Promise<boolean> {
   return ok && recorded.ok === true;
 }
 
+async function runApprovedClip():Promise<boolean>{
+ const claim=await call({action:"claim-approved-clip"});
+ const job=claim.job as {id:string;preview:string;hash:string;token:string;meta:VideoMeta}|undefined;
+ if(!job)return claim.ok===true;
+ let result:UploadResult={ok:false,error:"Approved clip dispatch requires review",quota:false};
+ try{
+  if(job.meta.privacy!=="private")throw new Error("Private staging required");
+  const response=await fetch(job.preview,{signal:AbortSignal.timeout(120_000),redirect:"error",cache:"no-store"});
+  const bytes=await boundedVideo(response,50*1024*1024);
+  if(createHash("sha256").update(bytes).digest("hex")!==job.hash)throw new Error("Approved content mismatch");
+  const uploaded=await uploadVideo(job.token,bytes,job.meta);
+  if(uploaded.ok&&uploaded.privacy==="private")result=uploaded;
+ }catch{
+  console.error("Approved clip dispatch requires manual review");
+ }
+ const saved=await call({action:"result-approved-clip",id:job.id,result});
+ // Never archive approved member footage in the public Rumble release.
+ return saved.ok===true&&result.ok;
+}
+
 async function main() {
   if (!SECRET) throw new Error("CRON_SECRET is not set (GitHub → Settings → Secrets and variables → Actions)");
   const arg = process.argv[2] ?? "all";
@@ -181,6 +203,7 @@ async function main() {
   ok = (await runClip()) && ok;
   // Older production servers do not support the new protocol. Explicit opt-in after rollout.
   if (process.env.PRIVATE_CLIP_RENDER_ENABLED === "true") ok = (await runPrivateClipRender()) && ok;
+  if (process.env.APPROVED_CLIP_PUBLISH_ENABLED === "true") ok = (await runApprovedClip()) && ok;
   if (!ok) process.exitCode = 1;
 }
 
