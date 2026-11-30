@@ -130,6 +130,31 @@ describe.skipIf(!url)("Razorpay payments on a real database", () => {
     expect((await pool.query("select 1 from public.members")).rowCount).toBe(1);
   });
 
+  it("flags concurrent conflicting membership captures without reporting a second purchase", async () => {
+    await membership("order_race_membership");
+    const results = await Promise.all([
+      proc.handleRazorpayEvent(captured("order_race_membership", "pay_race_a", 200000), noDefer),
+      proc.handleRazorpayEvent(captured("order_race_membership", "pay_race_b", 200000), noDefer),
+    ]);
+    expect(results.every(r => r.status === 200)).toBe(true);
+    expect(results.filter(r => r.purchase)).toHaveLength(1);
+    expect(results.filter(r => /Second payment/.test(r.detail))).toHaveLength(1);
+    expect((await pool.query("select 1 from public.members")).rowCount).toBe(1);
+    expect((await ledger.flaggedEvents()).some(e => /Second payment/.test(e.detail))).toBe(true);
+  });
+
+  it("flags concurrent conflicting store captures without decrementing stock twice", async () => {
+    const id = await shop("order_race_shop", 3);
+    const results = await Promise.all([
+      proc.handleRazorpayEvent(captured("order_race_shop", "pay_shop_a", 300000), noDefer),
+      proc.handleRazorpayEvent(captured("order_race_shop", "pay_shop_b", 300000), noDefer),
+    ]);
+    expect(results.every(r => r.status === 200)).toBe(true);
+    expect(results.filter(r => r.purchase)).toHaveLength(1);
+    expect(results.filter(r => /Second payment/.test(r.detail))).toHaveLength(1);
+    expect((await pool.query("select stock from public.shop_products where id=$1",[id])).rows[0].stock).toBe(2);
+  });
+
   it("store stock is taken once per payment, across webhook retries", async () => {
     const productId = await shop("order_S1", 3);
     await proc.handleRazorpayEvent(captured("order_S1", "pay_9", 300000), noDefer);
