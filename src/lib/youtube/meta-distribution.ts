@@ -32,12 +32,12 @@ export async function runApprovedMetaRelease(platform:Platform,phone:string){
    const caption=clipReelCaption({hook:review.hook,captions:review.captions,medical:review.medical,consent:true},phone)+(review.medical?"\nGeneral education, not medical advice. Consult your clinician.":"");
    const result=platform==="instagram"?await publishInstagramReel(review.preview,caption,{strict:true}):await publishFacebookReel(review.preview,caption,true);
    // Facebook accepts the publishing request asynchronously; do not claim it is live.
-   if(platform==="instagram"&&result.ok&&/^\d{1,40}$/.test(result.id))providerId=result.id;
+   if(result.ok&&/^\d{1,40}$/.test(result.id))providerId=result.id;
   }
  }catch{
   // Never log a provider error containing the temporary media URL.
  }finally{
-  if(!await settleDistribution(job.clip_id,platform,job.version,providerId))throw new Error("Meta distribution settlement failed");
+  if(!await settleDistribution(job.clip_id,platform,job.version,providerId,platform==="instagram"&&providerId!==null))throw new Error("Meta distribution settlement failed");
  }
- return providerId?"published":"needs reconciliation";
+ return providerId&&platform==="instagram"?"published":"needs reconciliation";
 }
