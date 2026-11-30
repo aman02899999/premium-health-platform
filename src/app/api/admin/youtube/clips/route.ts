@@ -7,9 +7,9 @@ import { cancelClip, clipsConfigured, finishClip, listClips, startClip, clipDraf
 // The owner's phone clips in Admin → Social (src/lib/youtube/clips.ts).
 // GET                                                        latest clips and where they posted
 // POST { action: "start", ext }                              a row and a one-time upload URL (the browser uploads straight to storage)
-// POST { action: "finish", id, hook, captions, medical, consent }  ready to post on the next runner run
+// POST { action: "finish", id, hook, captions, medical, consent }  ready for private rendering
 // POST { action: "cancel" | "retry", id }
-// Owners and managers only: whatever is saved here goes on the gym's channels.
+// Owners and managers only; uploading and reviewing do not authorize automatic publication.
 export const dynamic = "force-dynamic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,7 +28,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!(await isManager())) return NextResponse.json({ error: "Only the owner or a manager can post clips" }, { status: 403 });
+  if (!(await isManager())) return NextResponse.json({ error: "Owner or manager required" }, { status: 403 });
   if (!isDbConfigured) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
@@ -54,7 +54,9 @@ export async function POST(req: Request) {
       const r = await finishClip(b.id, b);
       return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false, errors: r.errors }, { status: 422 });
     }
-    if (b.action === "cancel") await cancelClip(b.id);
+    if (b.action === "cancel") {
+      if (!(await cancelClip(b.id))) return NextResponse.json({error:"Clip is not cancellable in its current state."},{status:409});
+    }
     else if (b.action === "retry") return NextResponse.json({ error: "Verify the previous upload on YouTube before resubmitting a clip." }, { status: 409 });
     else return NextResponse.json({ error: "Unknown action" }, { status: 400 });
     return NextResponse.json({ ok: true });
