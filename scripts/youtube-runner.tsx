@@ -204,6 +204,11 @@ async function main() {
   // Older production servers do not support the new protocol. Explicit opt-in after rollout.
   if (process.env.PRIVATE_CLIP_RENDER_ENABLED === "true") ok = (await runPrivateClipRender()) && ok;
   if (process.env.APPROVED_CLIP_PUBLISH_ENABLED === "true") ok = (await runApprovedClip()) && ok;
+  if (process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED === "true") {
+    const release=await call({action:"release-approved-youtube"});
+    ok=release.ok===true&&ok;
+    console.log("Approved YouTube release:",String(release.status));
+  }
   if (!ok) process.exitCode = 1;
 }
 
