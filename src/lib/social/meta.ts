@@ -327,3 +327,25 @@ export async function facebookReelConfirmed(videoId:string):Promise<boolean>{
  const status=r.json.status as {video_status?:string;publishing_phase?:{status?:string;publish_status?:string}}|undefined;
  return r.ok&&r.json.id===videoId&&status?.video_status==="ready"&&status.publishing_phase?.status==="complete"&&status.publishing_phase.publish_status==="published";
 }
+
+
+// Diagnostics disclose only a status. Do not refresh, send messages, publish or return tokens.
+export async function checkMetaConnection(platform:"instagram"|"facebook"|"whatsapp"):Promise<"missing"|"connected"|"unverified">{
+ try{
+  if(platform==="instagram"){
+   const token=await instagramToken();
+   if(!token)return "missing";
+   const r=await graph(`${IG_API()}/me?fields=user_id,username`,{headers:{authorization:`Bearer ${token}`},redirect:"error"});
+   const id=r.json.user_id??r.json.id;
+   return r.ok&&/^\d+$/.test(String(id))?"connected":"unverified";
+  }
+  if(platform==="facebook"){
+   if(!facebookConfigured())return "missing";
+   const r=await graph(`${FB_API()}/${encodeURIComponent(process.env.FACEBOOK_PAGE_ID!)}?fields=id`,{headers:{authorization:`Bearer ${process.env.FACEBOOK_PAGE_TOKEN}`},redirect:"error"});
+   return r.ok&&r.json.id===process.env.FACEBOOK_PAGE_ID?"connected":"unverified";
+  }
+  if(!whatsappReplyConfigured())return "missing";
+  const r=await graph(`${WA_API()}/${encodeURIComponent(process.env.WHATSAPP_PHONE_NUMBER_ID!)}?fields=id`,{headers:{authorization:`Bearer ${process.env.WHATSAPP_TOKEN}`},redirect:"error"});
+  return r.ok&&r.json.id===process.env.WHATSAPP_PHONE_NUMBER_ID?"connected":"unverified";
+ }catch{return "unverified";}
+}
