@@ -253,7 +253,8 @@ export async function saveClipDraftReview(id:string,version:string,by:string,app
     `insert into public.system_status(key,value,updated_at)
       select $1,$2::jsonb,now() from public.phone_clips where id=$3 and status='pending'
       and consent=true and error='Private draft awaiting final approval' and final_path=$4
+      and hook=$5 and captions=$6::jsonb and medical=$7
       on conflict(key) do update set value=excluded.value,updated_at=excluded.updated_at`,
-    ["clip-review:"+id,JSON.stringify({version,hash:review.hash,approved,by:by.slice(0,200)}),id,draftPath(id)]);
+    ["clip-review:"+id,JSON.stringify({version,hash:review.hash,approved,by:by.slice(0,200)}),id,draftPath(id),review.hook,JSON.stringify(review.captions),review.medical]);
   return rowCount===1;
 }
