@@ -127,7 +127,9 @@ export function Checkout({ table, online, whatsappBase }: { table: PriceTable; o
               <div className="min-w-0">
                 <p className={`font-semibold ${l.included ? "text-white/45 line-through" : "text-white"}`}>{l.title}</p>
                 <p className="text-xs text-white/45">
-                  {l.kind === "complete" ? "All books" : l.kind === "bundle" ? `${table.bundles[l.id].slugs.length} books · bundle` : "Single book"}
+                  {l.kind === "complete" ? "All books" : l.kind === "bundle"
+                    ? table.bundles[l.id].standalone ? "PDF bundle" : `${table.bundles[l.id].slugs.length} books · bundle`
+                    : "Single book"}
                   {l.included && " · already included in your bundle"}
                 </p>
               </div>

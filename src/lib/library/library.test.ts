@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOOKS, CATEGORIES, TIERS } from "./catalog";
 import { BUNDLES } from "./bundles";
+import { TRANSFORMATION_BUNDLE } from "./transformation-bundle";
 import { priceCart } from "./cart";
 import { EXCERPTS } from "./excerpts";
 import { parseReviewForm } from "./review-form";
@@ -36,6 +37,16 @@ describe("quoteLibrary", () => {
     expect(q.amountPaise).toBe(COMPLETE_LIBRARY_PRICE * 100);
     expect(q.slugs).toHaveLength(BOOKS.length);
     expect(COMPLETE_LIBRARY_PRICE).toBeLessThan(libraryListPrice());
+  });
+
+  it("prices the transformation PDF separately and preserves its paid entitlement", () => {
+    const { slug, title } = TRANSFORMATION_BUNDLE;
+    expect(quoteLibrary(slug)).toEqual({ itemId: slug, title, slugs: [slug], amountPaise: 20_000 });
+    expect(quoteLibrary(COMPLETE_LIBRARY_ID)?.slugs).not.toContain(slug);
+    const combined = quoteCart([COMPLETE_LIBRARY_ID, slug]);
+    expect(combined?.amountPaise).toBe((COMPLETE_LIBRARY_PRICE + 200) * 100);
+    expect(combined?.slugs).toContain(slug);
+    expect(priceCart([slug, ...BOOKS.slice(0, 20).map((b) => b.slug)], priceTable())?.completeIsCheaper).toBe(false);
   });
 
   it("rejects unknown items", () => {

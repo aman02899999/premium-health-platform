@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, Download, Bookmark } from "lucide-react";
 import { coverSrc } from "@/lib/library/catalog";
+import { TRANSFORMATION_BUNDLE } from "@/lib/library/transformation-bundle";
 import { orderByToken } from "@/lib/library/orders";
 import { DOWNLOADS_PER_BOOK, bookBySlug } from "@/lib/library/pricing";
 import { reviewsForOrder } from "@/lib/library/reviews";
@@ -40,7 +41,9 @@ export default async function AccessPage({ params, searchParams }: Props) {
     console.error("[library] order reviews unavailable:", (err as Error).message);
   }
   const firstName = order.name.split(" ")[0];
-  const books = order.slugs.map((s) => bookBySlug(s)).filter((b): b is NonNullable<typeof b> => Boolean(b));
+  const books = order.slugs
+    .map((slug) => slug === TRANSFORMATION_BUNDLE.slug ? { ...TRANSFORMATION_BUNDLE, volume: null } : bookBySlug(slug))
+    .filter((book): book is NonNullable<typeof book> => Boolean(book));
   return (
     <section className="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
       {paid && (
@@ -64,11 +67,13 @@ export default async function AccessPage({ params, searchParams }: Props) {
           return (
             <li key={b.slug} className="flex gap-4 rounded-2xl border border-white/10 bg-white/5 p-3">
               <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-md">
-                <Image src={coverSrc(b.volume)} alt="" fill sizes="64px" className="object-cover" />
+                {b.volume === null
+                  ? <Bookmark aria-hidden className="m-auto mt-8 h-7 w-7 text-brand" />
+                  : <Image src={coverSrc(b.volume)} alt="" fill sizes="64px" className="object-cover" />}
               </div>
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>
-                  <p className="text-xs text-white/45">Vol. {b.volume} · {b.pages} pages</p>
+                  <p className="text-xs text-white/45">{b.volume === null ? "PDF bundle" : `Vol. ${b.volume}`} · {b.pages} pages</p>
                   <p className="truncate font-semibold text-white">{b.title}</p>
                 </div>
                 {left > 0 ? (
@@ -78,9 +83,11 @@ export default async function AccessPage({ params, searchParams }: Props) {
                 ) : (
                   <p className="mt-2 text-sm text-white/50">Download limit reached</p>
                 )}
-                <div className="mt-3">
-                  <ReviewForm token={token} slug={b.slug} title={b.title} defaultName={firstName} existing={reviewed[b.slug]} />
-                </div>
+                {b.volume !== null && (
+                  <div className="mt-3">
+                    <ReviewForm token={token} slug={b.slug} title={b.title} defaultName={firstName} existing={reviewed[b.slug]} />
+                  </div>
+                )}
               </div>
             </li>
           );

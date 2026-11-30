@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Circle, Loader2, Upload } from "lucide-react";
 import { LibraryReviewsAdmin } from "./LibraryReviewsAdmin";
+import { TRANSFORMATION_BUNDLE } from "@/lib/library/transformation-bundle";
 
-type BookStatus = { volume: number; slug: string; title: string; uploaded: boolean };
+type BookStatus = { volume: number | null; slug: string; title: string; uploaded: boolean };
 type BookOrder = {
   id: string;
   createdAt: string;
@@ -58,7 +59,7 @@ export function LibraryAdmin() {
       <section className="rounded-2xl bg-coal p-5 ring-1 ring-white/10 sm:p-6">
         <h2 className="font-display text-xl text-white">Book PDFs</h2>
         <p className="mt-1 text-sm text-white/50">
-          Select all the PDFs at once (e.g. 01-foundations-of-strength.pdf … 60-strong-at-sixty.pdf). They go to a private bucket — buyers only ever get 60-second download links.
+          Upload files named for their catalogue slug, such as 01-foundations-of-strength.pdf or {TRANSFORMATION_BUNDLE.filename}. Buyers receive 60-second links to the private PDFs.
         </p>
         {!data.razorpay && <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">Online payment is off until the Razorpay keys are added in Vercel. The library shows a WhatsApp button meanwhile.</p>}
         {!data.signing && <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">Downloads need SUPABASE_SERVICE_ROLE_KEY on this deployment (the Supabase integration sets it for Production).</p>}
@@ -81,7 +82,7 @@ export function LibraryAdmin() {
           {data.books.map((b) => (
             <li key={b.slug} className="flex items-center gap-2 text-white/70">
               {b.uploaded ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" /> : <Circle className="h-4 w-4 shrink-0 text-white/25" />}
-              <span className="truncate">{b.volume}. {b.title}</span>
+              <span className="truncate">{b.volume === null ? "Bundle" : b.volume}. {b.title}</span>
             </li>
           ))}
         </ul>
@@ -133,7 +134,7 @@ export function LibraryAdmin() {
         )}
       </section>
 
-      <LibraryReviewsAdmin titles={Object.fromEntries(data.books.map((b) => [b.slug, `${b.volume}. ${b.title}`]))} />
+      <LibraryReviewsAdmin titles={Object.fromEntries(data.books.filter((b) => b.volume !== null).map((b) => [b.slug, `${b.volume}. ${b.title}`]))} />
     </div>
   );
 }
