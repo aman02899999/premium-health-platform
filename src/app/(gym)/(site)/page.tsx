@@ -11,6 +11,7 @@ import { HeroOfferCard } from "@/components/home/HeroOfferCard";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { heroOffer } from "@/lib/hero-offer";
 import { PlanGrid } from "@/components/home/PlanGrid";
+import { ImmersiveShowcase } from "@/components/home/ImmersiveShowcase";
 import { FitnessHelp } from "@/components/home/FitnessHelp";
 import { FitnessOnboarding } from "@/components/home/FitnessOnboarding";
 import { PlanFinder } from "@/components/home/PlanFinder";
@@ -188,6 +189,7 @@ export default async function HomePage() {
         </p>
       </section>
 
+      <ImmersiveShowcase />
       <FitnessOnboarding />
       <FitnessHelp />
 
