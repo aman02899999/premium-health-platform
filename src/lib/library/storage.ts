@@ -29,11 +29,14 @@ export async function signedBookUrl(slug: string, filename: string): Promise<str
 
 /** Slugs whose PDF is in the private bucket. Cached briefly so checkout doesn't list storage on every click. */
 let uploadedCache: { at: number; slugs: Set<string> } | null = null;
-export async function uploadedBookSlugs(): Promise<Set<string>> {
-  if (uploadedCache && Date.now() - uploadedCache.at < 60_000) return uploadedCache.slugs;
-  const { data, error } = await serviceClient().storage.from(LIBRARY_BUCKET).list("books", { limit: 1000 });
+export async function uploadedBookSlugs(fresh = false): Promise<Set<string>> {
+  if (!fresh && uploadedCache && Date.now() - uploadedCache.at < 60_000) return uploadedCache.slugs;
+  const client = serviceClient().storage;
+  const bucket = await client.getBucket(LIBRARY_BUCKET);
+  if (bucket.error || bucket.data?.public !== false) throw new Error("Private library unavailable");
+  const { data, error } = await client.from(LIBRARY_BUCKET).list("books", { limit: 1000 });
   if (error) throw new Error(error.message);
-  const slugs = new Set((data ?? []).filter((f) => f.name.endsWith(".pdf")).map((f) => f.name.replace(/\.pdf$/, "")));
+  const slugs = new Set((data ?? []).filter((f) => f.name.endsWith(".pdf") && Number.isFinite(Number(f.metadata?.size)) && Number(f.metadata?.size) > 0).map((f) => f.name.replace(/\.pdf$/, "")));
   uploadedCache = { at: Date.now(), slugs };
   return slugs;
 }
