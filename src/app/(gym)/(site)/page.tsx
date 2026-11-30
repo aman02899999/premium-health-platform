@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import { hiGymLanguages } from "@/lib/content/hindi-gym";
-import { ArrowRight, BadgeCheck, Cctv, Clock, DoorOpen, Dumbbell, MapPin, Phone, Salad, Snowflake, Star, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Cctv, Clock, DoorOpen, Dumbbell, Globe2, MapPin, Phone, Salad, Snowflake, Star, Users } from "lucide-react";
 import { getContent } from "@/lib/content/store";
 import { HUB } from "@/lib/hub";
 import { faqJsonLd } from "@/lib/seo";
@@ -114,6 +114,7 @@ export default async function HomePage() {
                 {c.hero.secondaryCta}
               </Link>
             </Reveal>
+            <Link href="/health/premium?utm_source=homepage&utm_medium=hero&utm_campaign=global_coaching" className="mt-4 inline-flex items-center gap-2 rounded-full border border-sky/40 bg-ink/60 px-5 py-3 text-sm font-bold text-sky hover:border-sky focus-visible:outline-2 focus-visible:outline-sky"><Globe2 aria-hidden className="h-4 w-4" /> Online coaching from home <ArrowRight aria-hidden className="h-4 w-4" /></Link>
             <Reveal delay={400} className="mt-10">
               <RatingBadge value={b.rating.value} count={b.rating.count} source={b.rating.source} href={/google/i.test(b.rating.source) ? b.googleMapsUrl : undefined} />
             </Reveal>
@@ -148,14 +149,15 @@ export default async function HomePage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[.2em] text-sky">Your fitness journey</p>
               <h2 id="journey-heading" className="font-display mt-2 text-3xl text-white sm:text-4xl">Find your next step.</h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">Visit the club, choose a membership, or build a routine from home.</p>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">Train in Noida or explore personal coaching from wherever you live.</p>
             </div>
             <Link href="/portal" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-sky hover:underline">Explore our platforms <ArrowRight aria-hidden className="h-4 w-4" /></Link>
           </div>
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { href: "#trial", title: "Visit the club", text: "Request your first session and meet the team.", label: "Book a free trial", icon: MapPin },
               { href: "/membership", title: "Train at Royal", text: "Compare current membership options and choose your plan.", label: "View memberships", icon: Dumbbell },
+              { href: "/health/premium?utm_source=homepage&utm_medium=journey&utm_campaign=global_coaching", title: "Online coaching", text: "Personal diet and training programmes. Ask about international availability.", label: "Explore online coaching", icon: Globe2 },
               { href: "/diet-plans", title: "Plan your nutrition", text: "Explore diet guidance for your everyday routine.", label: "Explore diet plans", icon: Salad },
             ].map((item) => (
               <Link key={item.href} href={item.href} className="group flex h-full min-w-0 flex-col rounded-2xl border border-white/10 bg-ink/60 p-5 transition hover:border-sky/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky">
