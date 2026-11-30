@@ -15,7 +15,8 @@ import { nextApproved, queuedShort, runAnswerJob, runTrendJob, type AnswerReport
 import { QUEUE_SLOT } from "./queue-core";
 import { LONG_HINDI, longTitleHindiFirst } from "./hindi";
 import { hindiThumbnail } from "./hindi-thumb";
-import { claimClip, recordClip, type RunnerClipJob } from "./clips";
+import { claimApprovedClip, claimClip, recordClip, type RunnerClipJob } from "./clips";
+import { clipTitle, clipDescription, CLIP_TAGS } from "./clips-core";
 import { LONG_VIDEOS, SERIES_SHORT_SLOT, dueLongVideo, seriesDay, longVideoDescription, longVideoFile, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
 
 // Three Shorts a day (vercel.json: /api/cron/youtube?slot=1, 2, 3, and slot=all late at night to
@@ -421,3 +422,17 @@ export async function claimRunnerClip(biz: PostBiz, deps: Pick<ShortDeps, "acces
 }
 
 export const recordRunnerClip = (id: string, result: UploadResult, uploadedFinal: boolean) => recordClip(id, result, uploadedFinal);
+
+
+export async function claimRunnerApprovedClip(biz:PostBiz){
+ if(!youtubeShortsOn()||process.env.APPROVED_CLIP_PUBLISH_ENABLED!=="true")return null;
+ const refresh=await token(REFRESH_KEY);
+ if(!refresh)return null;
+ const at=await accessToken(refresh);
+ if(!at.ok)return null;
+ const job=await claimApprovedClip();
+ if(!job)return null;
+ // First rollout stages the approved video privately on YouTube, not publicly.
+ const meta:VideoMeta={title:clipTitle(job.input.hook),description:clipDescription(job.input,SITE_URL,biz.phone,job.id),tags:CLIP_TAGS,privacy:"private"};
+ return {...job,token:at.token,meta};
+}
