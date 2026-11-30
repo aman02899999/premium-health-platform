@@ -4,12 +4,11 @@ node_modules
 public/youtube
 holding-page
 android
-# Include the marketing data imported by server code and TypeScript tests.
+# Exclude documentation except the campaign bank imported by server code.
 docs/**
 !docs/marketing/
 docs/marketing/**
 !docs/marketing/evergreen-captions.json
-!docs/marketing/global-episode-briefs.json
 content/import
 *.log
 .env*

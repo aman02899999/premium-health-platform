@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isManager } from "@/lib/auth";
 import { isDbConfigured, pool } from "@/health/db";
 import { saveLead } from "@/lib/content/store";
+import { attributeFromRequest } from "@/lib/attribution-store";
 import { parseHealthLead } from "@/health/lib/monetization/lead-intake";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +55,9 @@ export async function POST(req: NextRequest) {
         `insert into public.leads (name, phone, email, goal, interest, message, source, follow_ups) values ($1, $2, $3, $4, $5, $6, $7, false) returning id`,
         [lead.name, lead.phone, lead.email, lead.goal, lead.interest, lead.message, lead.source],
       );
-      return NextResponse.json({ ok: true, id: rows[0].id }, { status: 201 });
+      const id = rows[0].id;
+      await attributeFromRequest(req, "lead", id);
+      return NextResponse.json({ ok: true, id }, { status: 201 });
     }
     await saveLead({ name: lead.name, phone: lead.phone, goal: lead.goal, message: [lead.email ? `Email: ${lead.email}` : "", lead.message].filter(Boolean).join(" · ").slice(0, 600), source: lead.source });
     return NextResponse.json({ ok: true }, { status: 201 });
