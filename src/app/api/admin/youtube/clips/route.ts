@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminIdentity, isAdmin, isManager } from "@/lib/auth";
 import { isDbConfigured } from "@/health/db";
+import { approveDistribution, cancelDistribution, isClipPlatform, listDistribution } from "@/lib/youtube/clip-distribution";
 import { isSameOrigin } from "@/lib/same-origin";
 import { cancelClip, clipsConfigured, finishClip, listClips, startClip, clipDraftReview, saveClipDraftReview } from "@/lib/youtube/clips";
 
@@ -41,6 +42,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, ...(await startClip(ext, await adminIdentity(), b.consent)) }, { headers: { "cache-control": "private, no-store" } });
     }
     if (typeof b.id !== "string" || !UUID.test(b.id)) return NextResponse.json({ error: "Bad id" }, { status: 400 });
+    if (b.action === "distribution-preview") {
+      const review=await clipDraftReview(b.id,true);
+      if(!review)return NextResponse.json({error:"Private staged video unavailable"},{status:409});
+      return NextResponse.json({ok:true,review,distribution:await listDistribution(b.id)},{headers:{"cache-control":"private, no-store"}});
+    }
+    if (b.action === "distribution-approve" || b.action === "distribution-cancel") {
+      if(!isClipPlatform(b.platform))return NextResponse.json({error:"Invalid platform"},{status:400});
+      if(b.action==="distribution-approve"&&(b.confirmed!==true||typeof b.version!=="string"||!/^[a-f0-9]{64}$/.test(b.version)))return NextResponse.json({error:"Explicit destination approval required"},{status:422});
+      const saved=b.action==="distribution-cancel"?await cancelDistribution(b.id,b.platform):await approveDistribution(b.id,b.platform,String(b.version),await adminIdentity());
+      return NextResponse.json(saved?{ok:true}:{error:"Destination state or reviewed content changed"},{status:saved?200:409,headers:{"cache-control":"no-store"}});
+    }
     if (b.action === "preview") {
       const review=await clipDraftReview(b.id);
       return NextResponse.json(review?{ok:true,review}:{error:"Draft not ready"},{status:review?200:409,headers:{"cache-control":"private, no-store"}});
