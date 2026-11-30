@@ -232,10 +232,10 @@ export async function recordClipRender(id:string,ok:boolean):Promise<boolean> {
 
 
 // Review is bound to the private object bytes and the exact saved copy. No publishing here.
-export async function clipDraftReview(id:string) {
+export async function clipDraftReview(id:string,staged=false) {
   if(!clipsConfigured()) return null;
   const {rows}=await pool.query<{hook:string;captions:string[];medical:boolean;final_path:string}>(
-    "select hook,captions,medical,final_path from public.phone_clips where id=$1 and status='pending' and consent=true and error='Private draft awaiting final approval' and final_path=$2",[id,draftPath(id)]);
+    "select hook,captions,medical,final_path from public.phone_clips where id=$1 and status=$3 and consent=true and error=$4 and final_path=$2",[id,draftPath(id),staged?"published":"pending",staged?"Staged privately on YouTube":"Private draft awaiting final approval"]);
   const row=rows[0];
   if(!row) return null;
   const preview=await privateDownload(row.final_path);
