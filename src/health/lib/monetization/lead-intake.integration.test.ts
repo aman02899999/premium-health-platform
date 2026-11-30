@@ -38,10 +38,25 @@ describe.skipIf(!url)("health consultation forms on a real database", () => {
     expect(list.leads.map((l: { name: string }) => l.name)).toEqual(["Priya Sharma"]);
   });
 
+  it("keeps an international number intact when saving a consultation", async () => {
+    const res = await post({
+      name: "Jordan Example",
+      phone: "+1 (202) 555-0123",
+      service: "fitness-consultation",
+      consent: true,
+      page: "/health/consultation",
+    }, "203.0.113.9");
+    expect(res.status).toBe(201);
+    const { rows } = await pool.query("select phone, source, follow_ups from public.leads");
+    expect(rows).toEqual([
+      { phone: "+12025550123", source: "health-fitness-consultation", follow_ups: false },
+    ]);
+  });
+
   it("refuses a form without a mobile number and saves nothing", async () => {
     const res = await post({ name: "No Phone", email: "a@b.co", phone: "", service: "diet-consultation", message: "hi", consent: true }, "203.0.113.8");
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toMatch(/10-digit mobile/);
+    expect(await res.json()).toMatchObject({ ok: false, error: expect.stringMatching(/valid mobile number/) });
     expect((await pool.query(`select count(*)::int as n from public.leads`)).rows[0].n).toBe(0);
   });
 });
