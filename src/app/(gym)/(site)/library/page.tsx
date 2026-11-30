@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { TransformationOffer } from "@/components/library/TransformationOffer";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Download, ShieldCheck, Sparkles } from "lucide-react";
 import { getContent } from "@/lib/content/store";
 import { pageMeta } from "@/lib/seo";
 import { BOOKS, CATEGORIES, coverSrc } from "@/lib/library/catalog";
-import { BUNDLES, ULTIMATE_TRANSFORMATION_ID } from "@/lib/library/bundles";
+import { BUNDLES } from "@/lib/library/bundles";
 import { MULTI_BUY } from "@/lib/library/cart";
 import { COMPLETE_LIBRARY_ID, COMPLETE_LIBRARY_PRICE, libraryListPrice } from "@/lib/library/pricing";
 import { ratingSummaries, type RatingSummary } from "@/lib/library/reviews";
@@ -42,7 +41,7 @@ export default async function LibraryPage() {
   const saving = Math.round((1 - COMPLETE_LIBRARY_PRICE / list) * 100);
   const totalPages = BOOKS.reduce((s, b) => s + b.pages, 0);
   const featured = [1, 13, 19, 31, 34, 53];
-  const combos = BUNDLES.filter((b) => b.kind === "combo" && b.id !== ULTIMATE_TRANSFORMATION_ID);
+  const combos = BUNDLES.filter((b) => b.kind === "combo");
   const sections = BUNDLES.filter((b) => b.kind === "section");
   return (
     <>
@@ -53,8 +52,7 @@ export default async function LibraryPage() {
         intro={`${BOOKS.length} premium guides on strength, nutrition, yoga, meditation, psychology and health — written for Indian lives. Buy one book, a combo for your goal, or own the whole library.`}
       />
 
-      <TransformationOffer source="library" />
-        <ProductFinder />
+      <ProductFinder />
       {uploaded !== null && !completeReady && <p className="mx-auto max-w-6xl px-4 text-sm text-white/70 sm:px-6">{BOOKS.filter(b => uploaded.has(b.slug)).length} of {BOOKS.length} catalogue titles are currently confirmed in storage.</p>}
       <section id="complete" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="glass brand-border grid gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]">
