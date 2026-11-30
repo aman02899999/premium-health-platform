@@ -5,6 +5,8 @@ export type RunnerRequest =
   | { action: "result"; id: string; result: UploadResult }
   | { action: "claim-long" }
   | { action: "result-long"; id: string; result: UploadResult }
+  | { action: "claim-approved-clip" }
+  | { action: "result-approved-clip"; id: string; result: UploadResult }
   | { action: "claim-clip-render" }
   | { action: "result-clip-render"; id: string; ok: boolean }
   | { action: "claim-clip" }
@@ -21,6 +23,14 @@ export function parseRunnerRequest(body: unknown, slots: readonly number[]): { o
     return typeof b.slot === "number" && slots.includes(b.slot) ? { ok: true, value: { action: "claim", slot: b.slot } } : { ok: false, error: "Unknown slot" };
   }
   if (b.action === "claim-long") return { ok: true, value: { action: "claim-long" } };
+  if (b.action === "claim-approved-clip") return {ok:true,value:{action:"claim-approved-clip"}};
+  if (b.action === "result-approved-clip") {
+    const inner=parseRunnerRequest({...b,action:"result"},slots);
+    if(!inner.ok||inner.value.action!=="result")return {ok:false,error:"Bad approved clip result"};
+    const result=inner.value.result;
+    if(result.ok&&(!/^[A-Za-z0-9_-]{11}$/.test(result.id)||result.url!==`https://youtube.com/shorts/${result.id}`||result.privacy!=="private"))return {ok:false,error:"Bad approved clip result"};
+    return {ok:true,value:{action:"result-approved-clip",id:inner.value.id,result}};
+  }
   if (b.action === "claim-clip-render") return { ok: true, value: { action: "claim-clip-render" } };
   if (b.action === "result-clip-render") {
     if(typeof b.id!=="string"||!UUID.test(b.id)||typeof b.ok!=="boolean") return {ok:false,error:"Bad render result"};
