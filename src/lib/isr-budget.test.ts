@@ -2,10 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Vercel Hobby includes 200,000 ISR write units a month. With about 150 ISR pages, each hourly
-// rebuild cost over 20,000 units a day once crawlers visited every page every hour (Nov 2026: 285K,
-// over the limit). Admin saves already refresh pages at once with revalidatePath, so the timed
-// rebuild is only a safety net: keep it at 6 hours or longer. 0 (always dynamic) is fine.
+// Keep timed rebuilds at six hours or longer to limit repeat work. Admin saves
+// refresh pages with revalidatePath. A value of 0 keeps the route dynamic.
 const MIN_SECONDS = 6 * 60 * 60;
 const APP = path.resolve(__dirname, "../app");
 
@@ -17,7 +15,7 @@ function walk(dir: string): string[] {
   });
 }
 
-describe("ISR write budget (Vercel Hobby)", () => {
+describe("ISR write budget", () => {
   it("never rebuilds an ISR page or route more often than every 6 hours", () => {
     const tooOften: string[] = [];
     for (const file of walk(APP)) {

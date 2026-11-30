@@ -13,13 +13,13 @@ function walk(dir: string): string[] {
   });
 }
 
-describe("Vercel Hobby function limit guard", () => {
-  it("keeps every big public file in a folder that is excluded from server functions", () => {
+describe("standalone server file tracing", () => {
+  it("keeps every big public file in a folder that is excluded from the standalone server trace", () => {
     const offenders = walk(path.join(ROOT, "public"))
       .filter((f) => statSync(f).size >= BIG_FILE_BYTES)
       .map((f) => path.relative(ROOT, f).split(path.sep).join("/"))
       .filter((rel) => !MEDIA_ONLY_BY_URL.some((dir) => rel.startsWith(`${dir}/`)));
-    // A big file outside these folders can be copied into many functions and fail the deploy.
+    // A big file outside these folders can be copied into the server image unnecessarily.
     // Move it into one of MEDIA_ONLY_BY_URL (src/lib/media-by-url.ts) if it is only fetched by URL.
     expect(offenders).toEqual([]);
   });

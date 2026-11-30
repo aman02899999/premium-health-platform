@@ -5,7 +5,7 @@ import type { SendResult } from "@/lib/growth/providers";
 
 // Meta APIs: WhatsApp Cloud API (free-form replies inside the 24-hour window) and the Instagram
 // API with Instagram Login (publishing, DMs, private replies to comments). Nothing runs until the
-// keys are set in Vercel:
+// keys are set in Cloud Run:
 //
 //   WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID   already used for the reminder templates
 //   INSTAGRAM_ACCESS_TOKEN                     long-lived Instagram token (the site refreshes it)
@@ -105,7 +105,7 @@ export async function whatsappMedia(mediaId: string): Promise<{ data: ArrayBuffe
 }
 
 // ---------- Instagram token ----------
-// The token pasted in Vercel is the seed. The site refreshes it weekly and keeps the fresh one in
+// The token pasted in the Cloud Run deployment settings is the seed. The site refreshes it weekly and keeps the fresh one in
 // public.integration_tokens, keyed by a hash of the seed: paste a new token and the old row is ignored.
 
 const tokenKey = () => `instagram:${createHash("sha256").update(process.env.INSTAGRAM_ACCESS_TOKEN ?? "").digest("hex").slice(0, 12)}`;

@@ -175,9 +175,9 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
       expect((await rows())[0]).toMatchObject({ status: "failed" });
     });
 
-    it("renders on Vercel only when YOUTUBE_RENDERER=vercel", () => {
-      expect(yt.shortsRenderedOnVercel({})).toBe(false);
-      expect(yt.shortsRenderedOnVercel({ YOUTUBE_RENDERER: "vercel" })).toBe(true);
+    it("renders on the app server only when YOUTUBE_RENDERER=server", () => {
+      expect(yt.shortsRenderedOnServer({})).toBe(false);
+      expect(yt.shortsRenderedOnServer({ YOUTUBE_RENDERER: "server" })).toBe(true);
     });
   });
 

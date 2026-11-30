@@ -22,7 +22,7 @@ import { claimApprovedClip, claimClip, recordClip, type RunnerClipJob } from "./
 import { clipTitle, clipDescription, CLIP_TAGS } from "./clips-core";
 import { LONG_VIDEOS, SERIES_SHORT_SLOT, dueLongVideo, seriesDay, longVideoDescription, longVideoFile, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
 
-// Three Shorts a day (vercel.json: /api/cron/youtube?slot=1, 2, 3, and slot=all late at night to
+// Three Shorts a day (the cron schedule: /api/cron/youtube?slot=1, 2, 3, and slot=all late at night to
 // retry). Each slot is its own social_posts row (channel youtube-1/2/3, one per day), so a slot
 // never uploads twice however often the cron runs. Each upload takes the next script nobody has
 // used yet, so a failed day never skips a script and none is ever posted twice.
@@ -155,13 +155,9 @@ export async function runShort(slot: YtSlot, now: Date, biz: PostBiz, deps: Shor
   return `published ${result.url}${result.privacy !== youtubePrivacy() ? ` (YouTube kept it ${result.privacy})` : ""}`;
 }
 
-// Rendering a Short takes 30–60 s of full CPU, which used most of Vercel Hobby's 4 h a month of
-// Active CPU (Nov 2026). So by default the free GitHub runner (.github/workflows/youtube-shorts.yml)
-// renders and uploads the Shorts: it asks the site for a job (claimRunnerShort), renders on its own
-// machine, uploads straight to YouTube and reports back (recordRunnerShort). The site keeps the
-// bookkeeping (which script, which slot, published or failed). YOUTUBE_RENDERER=vercel in Vercel
-// brings back rendering inside the cron without a code change.
-export const shortsRenderedOnVercel = (env: Record<string, string | undefined> = process.env) => env.YOUTUBE_RENDERER === "vercel";
+// The GitHub runner renders and uploads Shorts by default. The app claims jobs
+// and records results. Set YOUTUBE_RENDERER=server to render on the app server.
+export const shortsRenderedOnServer = (env: Record<string, string | undefined> = process.env) => env.YOUTUBE_RENDERER === "server";
 
 /** `script` is sent for queue items, which the runner's checkout doesn't have in its bank. */
 export type RunnerJob = { id: string; slot: YtSlot; shortId: string; index: number; biz: PostBiz; token: string; meta: VideoMeta; script?: Short };
@@ -244,7 +240,7 @@ export async function runLongVideo(now: Date, deps: LongDeps = LONG_DEPS): Promi
   return out.join("; ") as LongResult;
 }
 
-/** Claims the next due long video's row and gets a 1-hour token. Shared by the Vercel cron and the runner. */
+/** Claims the next due long video's row and gets a 1-hour token. Shared by the scheduled job and the runner. */
 async function claimLong(now: Date, refresh: string, access: LongDeps["access"]): Promise<{ id: string; video: LongVideo; token: string } | Exclude<OneLong, `published${string}`>> {
   const today = todayIST(now);
   const { rows: used } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-long%' and (status in ('published', 'pending') or ($1::boolean and status = 'failed' and coalesce(error,'') not like 'YouTube sign-in:%' and coalesce(error,'') not like 'YouTube sign-in expired%'))`, [process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"]);
@@ -332,7 +328,7 @@ async function uploadOneLong(now: Date, refresh: string, deps: LongDeps): Promis
 }
 
 /**
- * The daily tags job (vercel.json: /api/cron/youtube-tags). Our own videos get the tags from their
+ * The daily tags job (the cron schedule: /api/cron/youtube-tags). Our own videos get the tags from their
  * script, found through social_posts (external_id -> theme); anything else gets tags from its title.
  */
 export async function runTagsBackfill(opts: { dry?: boolean } = {}, f: Fetch = fetch): Promise<string | TagsReport> {
@@ -366,7 +362,7 @@ export async function runTagsBackfill(opts: { dry?: boolean } = {}, f: Fetch = f
 }
 
 /**
- * The daily growth job (vercel.json: /api/cron/youtube-grow): topic playlists, one comment per
+ * The daily growth job (the cron schedule: /api/cron/youtube-grow): topic playlists, one comment per
  * video and "next video" links on long videos (see engagement.ts). What it did is kept in
  * public.youtube_actions so nothing is posted twice.
  */
@@ -395,7 +391,7 @@ export async function runChannelGrowth(opts: { dry?: boolean } = {}, f: Fetch = 
 }
 
 /**
- * The comment-answer job (vercel.json: /api/cron/youtube-answer, daily; it drafts on Sundays):
+ * The comment-answer job (the cron schedule: /api/cron/youtube-answer, daily; it drafts on Sundays):
  * picks the best viewer question and saves a draft Short for Admin to approve, then replies under
  * the viewer's comment once the answer is live. See queue.ts.
  */

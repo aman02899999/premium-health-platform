@@ -199,7 +199,7 @@ export function SettingsTab({ data, done }: { data: ShopData; done: Done }) {
 
   return (
     <div className="space-y-5">
-      {!data.channels.email && <p className="rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100">Email sending isn&apos;t connected yet, so order emails won&apos;t go out. Orders still appear in the Orders tab. To turn email on, add RESEND_API_KEY and EMAIL_FROM in Vercel.</p>}
+      {!data.channels.email && <p className="rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100">Email sending isn&apos;t connected yet, so order emails won&apos;t go out. Orders still appear in the Orders tab. To turn email on, add RESEND_API_KEY and EMAIL_FROM in the Cloud Run deployment settings.</p>}
       <Card>
         <h2 className="font-display mb-2 text-lg">Show the store to customers</h2>
         <label className="flex cursor-pointer items-start gap-3">

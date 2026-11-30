@@ -19,7 +19,7 @@ import { PlanMatrix, PlanSummaries } from "@/components/membership/PlanCompare";
 import { planFaqs } from "@/lib/content/plans";
 
 
-export const revalidate = 21600; // 6h: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
+export const revalidate = 21600; // 6h: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();

@@ -35,8 +35,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const dir = process.argv[2];
   if (!dir) throw new Error("usage: node scripts/cloud-run-env.mjs <out-dir>");
   const env = parseEnv(process.env.APP_ENV ?? "");
-  // Always production on Cloud Run: keeps demo payment routes switched off.
-  env.VERCEL_ENV = "production";
   for (const need of ["DATABASE_URL", "CRON_SECRET"]) if (!env[need]) throw new Error(`APP_ENV is missing ${need}`);
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, "appenv.sh"), toShell(env), { mode: 0o600 });

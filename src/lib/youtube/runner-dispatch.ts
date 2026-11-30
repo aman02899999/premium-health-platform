@@ -1,9 +1,9 @@
 // GitHub starts scheduled workflows late or skips them when it is busy: the hourly Uptime check
-// ran only 3–5 times a day in early November. Vercel's crons fire every day, so each YouTube cron
+// ran only 3–5 times a day in early November. Cloud Scheduler jobs fire every day, so each YouTube cron
 // also asks GitHub to start the Shorts workflow straight away. The site claims each slot once,
 // so a scheduled run that does turn up later finds the slot taken and does nothing.
 //
-// Needs GITHUB_DISPATCH_TOKEN in Vercel: a fine-grained GitHub token for this repository only,
+// Needs GITHUB_DISPATCH_TOKEN in Cloud Run: a fine-grained GitHub token for this repository only,
 // with "Actions: read and write". Without it nothing changes (GitHub's own schedule is used).
 
 export type DispatchResult = "github-runner" | "github-dispatched" | `dispatch-failed: ${string}`;

@@ -9,12 +9,12 @@ import { parseRunnerRequest } from "@/lib/youtube/runner-protocol";
 
 export const dynamic = "force-dynamic";
 
-// The GitHub runner (.github/workflows/youtube-shorts.yml) renders the Shorts so Vercel doesn't
-// spend its CPU on them. It calls this with the same CRON_SECRET as the Vercel crons:
+// The GitHub runner (.github/workflows/youtube-shorts.yml) renders the Shorts so the app server doesn't
+// spend its CPU on them. It calls this with the same CRON_SECRET as the scheduler:
 //   {action:"claim", slot}         -> a job (script, business details, a 1-hour YouTube token) or why not
 //   {action:"result", id, result}  -> records the upload on the claimed row
 //   {action:"claim-long"} / {action:"result-long", id, result} -> the same for the day's long video,
-//   which the runner reads from its own checkout (public/youtube/long/), so Vercel never touches the MP4
+//   which the runner reads from its own checkout (public/youtube/long/), so the app server never reads the MP4
 //   {action:"claim-clip"} / {action:"result-clip", id, result, uploadedFinal} -> the owner's next phone clip
 export async function POST(req: Request) {
   if (!cronAuthorized(req, process.env, { allowUnsetInDev: false })) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

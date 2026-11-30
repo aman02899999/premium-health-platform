@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     // Server-side verification — never trust frontend alone. On the live site the
     // provider isn't the caller's choice: only a real Razorpay signature passes.
     const result =
-      process.env.VERCEL_ENV === "production"
+      process.env.NODE_ENV === "production"
         ? verifyPaymentSignature(String(orderId), String(paymentId), String(signature ?? ""))
           ? { verified: true as const, error: undefined }
           : { verified: false as const, error: "Invalid payment signature" }

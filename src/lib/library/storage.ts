@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 // The "library" bucket is private. Buyers are not admins, so issuing their download
-// links needs the service-role key (set by the Supabase–Vercel integration, server only).
+// links needs the service-role key (set by the Cloud Run deployment, server only).
 
 export const LIBRARY_BUCKET = "library";
 export const bookPath = (slug: string) => `books/${slug}.pdf`;

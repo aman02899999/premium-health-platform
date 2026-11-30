@@ -1,6 +1,6 @@
 import type { DietOrder } from "./diet-orders";
 
-// DIET_AUTO_SEND (Vercel env) decides who gets their plan without a coach looking at it first:
+// DIET_AUTO_SEND (Cloud Run env) decides who gets their plan without a coach looking at it first:
 //   off            (default) every plan waits for the coach's "Approve & send"
 //   no-conditions  plans for clients who reported no health condition and no medicines go out at once
 //   all            every plan goes out at once — not recommended

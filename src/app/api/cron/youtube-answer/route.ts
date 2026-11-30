@@ -9,7 +9,7 @@ import { nurtureBusiness } from "@/lib/growth/daily";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-// Daily at 09:15 IST (vercel.json), before the 1 pm Short slot:
+// Daily at 09:15 IST (the cron schedule), before the 1 pm Short slot:
 //  - trends: a fact-check Short when a fitness or diet trend is being searched in India today
 //  - Sundays: an answer Short for the best viewer question in the comments
 //  - every day: a reply under the viewer's comment once their answer is live

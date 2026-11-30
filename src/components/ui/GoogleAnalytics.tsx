@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { GA_ID, gaEnabled, isPrivatePath, isValidGaId } from "@/lib/ga";
 
 /**
- * GA4 page views for the gym site, without an npm package (same approach as VercelAnalytics).
+ * GA4 page views for the gym site, without an npm package.
  * Client-side navigations are counted by GA4's enhanced measurement (browser history events).
  * Admin and account pages are never counted: the script isn't loaded there, and if it was loaded
  * on an earlier public page, the ga-disable flag stops hits while the visitor is on them (the flag is

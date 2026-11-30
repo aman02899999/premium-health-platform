@@ -98,15 +98,15 @@ export function evaluate(s: Snapshot, now = new Date()): Problem[] {
       },
     ];
   const out: Problem[] = [
-    ...jobProblems("daily-run", "The morning automation (reminders, receipts check, digest)", s.dailyRun, now, "Admin → Growth → Run now. If it fails again, check Vercel → Cron Jobs."),
-    ...jobProblems("reel-run", "The evening Reel and lead check", s.reelRun, now, "Check Vercel → Cron Jobs, then the Instagram and Facebook tokens in Admin → Growth."),
+    ...jobProblems("daily-run", "The morning automation (reminders, receipts check, digest)", s.dailyRun, now, "Admin → Growth → Run now. If it fails again, check Cloud Scheduler and Cloud Run logs."),
+    ...jobProblems("reel-run", "The evening Reel and lead check", s.reelRun, now, "Check Cloud Scheduler and Cloud Run logs, then the Instagram and Facebook tokens in Admin → Growth."),
   ];
   if (!s.healthSyncAt || now.getTime() - Date.parse(s.healthSyncAt) > STALE_AFTER)
     out.push({
       key: "health-sync-stale",
       title: "The /health live data didn't update",
       detail: s.healthSyncAt ? `Last update was ${hoursAgo(s.healthSyncAt, now)} hours ago.` : "It has never finished.",
-      fix: "Check Vercel → Cron Jobs for /health/api/cron/daily.",
+      fix: "Check Cloud Scheduler and Cloud Run logs for /health/api/cron/daily.",
     });
 
   // Payments
@@ -132,7 +132,7 @@ export function evaluate(s: Snapshot, now = new Date()): Problem[] {
       key: "razorpay-webhook-silent",
       title: "Razorpay's webhook isn't reaching the site",
       detail: `${s.razorpay.paidOrders14d} online payment${s.razorpay.paidOrders14d === 1 ? "" : "s"} in 14 days and no webhook at all, so refunds and chargebacks aren't recorded.`,
-      fix: "Razorpay → Live mode (not Test) → Webhooks: add /api/webhooks/razorpay with the same secret as in Vercel.",
+      fix: "Razorpay → Live mode (not Test) → Webhooks: add /api/webhooks/razorpay with the same secret as in the Cloud Run deployment settings.",
     });
   if (s.razorpay.flagged24h > 0)
     out.push({
@@ -163,7 +163,7 @@ export function evaluate(s: Snapshot, now = new Date()): Problem[] {
   // Email: Resend refusing to send, or a bounce spike (26% on 24 Oct hurts the sending domain).
   const em = s.email;
   if (em.failedToSend >= 5 && em.failedToSend >= (em.sent + em.failedToSend) * 0.5)
-    out.push({ key: "email-failures", title: `${em.failedToSend} emails couldn't be sent`, detail: "Resend refused them.", fix: "Check Resend → Logs and that RESEND_API_KEY is still valid in Vercel." });
+    out.push({ key: "email-failures", title: `${em.failedToSend} emails couldn't be sent`, detail: "Resend refused them.", fix: "Check Resend → Logs and that RESEND_API_KEY is still valid in the Cloud Run deployment settings." });
   if (em.bounced >= 5 && em.bounced >= em.sent * 0.1)
     out.push({
       key: "email-bounces",
@@ -180,14 +180,14 @@ export function evaluate(s: Snapshot, now = new Date()): Problem[] {
       key: "social-posts-failed",
       title: `${plural(so.failed.length, "post failed", "posts failed")} on ${so.date}`,
       detail: so.failed.slice(0, 4).map((f) => `${f.channel}: ${f.error.slice(0, 140)}`).join("; "),
-      fix: "Admin → Growth shows each post's error. If it mentions the access token or session, make a new token in Meta and replace INSTAGRAM_ACCESS_TOKEN or FACEBOOK_PAGE_TOKEN in Vercel (never send it in chat).",
+      fix: "Admin → Growth shows each post's error. If it mentions the access token or session, make a new token in Meta and replace INSTAGRAM_ACCESS_TOKEN or FACEBOOK_PAGE_TOKEN in the Cloud Run deployment settings (never send it in chat).",
     });
   if (so.missing.length)
     out.push({
       key: "social-posts-missing",
       title: `${plural(so.missing.length, "post didn't go out", "posts didn't go out")} on ${so.date}`,
       detail: `No record at all for: ${so.missing.join(", ")}. The schedule didn't run, or stopped before it got there.`,
-      fix: "Check Vercel → Cron Jobs for /api/cron/reel, /api/cron/social and /api/cron/daily.",
+      fix: "Check Cloud Scheduler and Cloud Run logs for /api/cron/reel, /api/cron/social and /api/cron/daily.",
     });
   const yt = s.youtube;
   if (yt && !yt.connected)
@@ -209,7 +209,7 @@ export function evaluate(s: Snapshot, now = new Date()): Problem[] {
       key: "youtube-missing",
       title: `${yt.missing.length} YouTube ${yt.missing.length === 1 ? "Short" : "Shorts"} didn't go out on ${yt.date}`,
       detail: `No record for: ${yt.missing.join(", ")}. Either the schedule didn't run, or every script has been used.`,
-      fix: "Check Vercel → Cron Jobs for /api/cron/youtube. If Admin shows 0 scripts left, ask for the next batch of Shorts.",
+      fix: "Check Cloud Scheduler and Cloud Run logs for /api/cron/youtube. If Admin shows 0 scripts left, ask for the next batch of Shorts.",
     });
   if (yt?.connected && yt.keptPrivate > 0)
     out.push({

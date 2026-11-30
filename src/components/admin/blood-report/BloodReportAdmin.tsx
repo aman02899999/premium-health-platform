@@ -100,7 +100,7 @@ export function BloodReportAdmin({ owner }: { owner: boolean }) {
         {data && !data.saving && (
           <p className={`${card} flex gap-2 text-sm text-white/70`}>
             <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-            Members can analyse reports, but saving to their account is off until the encryption key LAB_DATA_KEY is added in Vercel. Until then nothing they type is stored.
+            Members can analyse reports, but saving to their account is off until the encryption key LAB_DATA_KEY is added in the Cloud Run deployment settings. Until then nothing they type is stored.
           </p>
         )}
         {!data && !error && <p className="text-white/50">Loading…</p>}

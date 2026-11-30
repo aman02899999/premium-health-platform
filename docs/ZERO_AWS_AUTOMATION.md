@@ -6,7 +6,7 @@ Preserve the current gym and health applications, Supabase data, domain and Clou
 ## Verified source inventory
 - `package.json`: existing media tools (sharp, ffmpeg-static), Supabase, Drizzle and AI SDK.
 - `.github/workflows/cloud-run.yml`: deployment on main; Cloud Run min 0/max 3; scheduler every five minutes; service-account key authentication. The workflow can enable services and create resources. Do not run it for this audit.
-- `vercel.json`: 16 scheduled entries, including social, Reels, YouTube and health tasks.
+- `src/lib/cron-jobs.json`: 16 scheduled entries, including social, Reels, YouTube and health tasks.
 - `src/app/api/cron/tick/route.ts`: payment recovery on every tick, sequential dispatch of due jobs.
 - `src/lib/cron-schedule.ts`: five-minute UTC buckets; no durable catch-up or claim visible in this helper. Inspect downstream idempotency before changing behavior.
 - `src/app/api/cron/{social,reel,youtube}/route.ts`: existing authorized publishing orchestration, retries/status, and YouTube runner dispatch. Reuse rather than duplicate.

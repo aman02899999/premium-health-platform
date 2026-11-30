@@ -6,7 +6,7 @@ import { activeFor, recordResult } from "./store";
 
 // Sending is free: the browser's own push service (Google, Apple, Mozilla, Microsoft) delivers it.
 // The two VAPID keys prove the messages come from this site. Make them once with
-// `npx web-push generate-vapid-keys` and set both in Vercel; without them nothing is offered or sent.
+// `npx web-push generate-vapid-keys` and set both in the Cloud Run deployment settings; without them nothing is offered or sent.
 
 const publicKey = () => process.env.VAPID_PUBLIC_KEY?.trim() || "";
 const privateKey = () => process.env.VAPID_PRIVATE_KEY?.trim() || "";

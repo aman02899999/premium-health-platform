@@ -11,9 +11,8 @@ export const dynamic = "force-dynamic";
 // The slowest job (a Reel render) takes a few minutes; Cloud Run's request timeout is set to 15 min.
 export const maxDuration = 900;
 
-// Google Cloud Scheduler calls this every 5 minutes with the same "Bearer CRON_SECRET" that Vercel
-// Cron used. It runs the vercel.json jobs due in this window, one after another, on this same server.
-// On Vercel (where Vercel Cron calls the jobs directly) nothing schedules it, so it never runs there.
+// Cloud Scheduler calls this every five minutes with a CRON_SECRET bearer token.
+// It dispatches the jobs due in this window to the local server.
 export async function GET(req: Request) {
   if (!cronAuthorized(req, process.env, { allowUnsetInDev: false })) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const now = new Date();

@@ -22,7 +22,7 @@ import {
   type Usage,
 } from "./agent-core";
 
-/** The Claude API key is set in Vercel (ANTHROPIC_API_KEY); without it the agent stays off. */
+/** The Claude API key is set in the Cloud Run deployment settings (ANTHROPIC_API_KEY); without it the agent stays off. */
 export const aiConfigured = () => paidCustomerAiAllowed(process.env);
 
 export async function getAgentSettings(): Promise<AgentSettings> {
@@ -86,7 +86,7 @@ export async function draftAnswer(q: { question: string; history?: ChatTurn[]; n
     return { ok: true, answer: { ...answer, reply: withLiveLine(answer.reply, c.business.phone, answer.handoff) }, usage: r.usage, model: settings.model };
   } catch (err) {
     const e = err as Error & { status?: number };
-    const error = e instanceof Anthropic.AuthenticationError ? "The Claude API key was rejected. Check ANTHROPIC_API_KEY in Vercel." : e instanceof Anthropic.RateLimitError ? "Claude is rate-limiting this key. Try again in a minute." : `Claude didn't answer${e.status ? ` (${e.status})` : ""}: ${e.message}`;
+    const error = e instanceof Anthropic.AuthenticationError ? "The Claude API key was rejected. Check ANTHROPIC_API_KEY in the Cloud Run deployment settings." : e instanceof Anthropic.RateLimitError ? "Claude is rate-limiting this key. Try again in a minute." : `Claude didn't answer${e.status ? ` (${e.status})` : ""}: ${e.message}`;
     console.error("[ai-agent]", error);
     return { ok: false, error: error.slice(0, 300) };
   }

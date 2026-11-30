@@ -1,8 +1,6 @@
-// Runs Vercel's cron list (vercel.json) from one scheduler job, for hosts without Vercel Cron
-// (Google Cloud Run, Nov 2026: Vercel paused the account and Google gives 3 free scheduler jobs, we
-// have 13 crons). Cloud Scheduler calls /api/cron/tick every 5 minutes; each tick runs the jobs whose
-// daily time falls in that 5-minute window. Every schedule must be a plain daily "M H * * *".
-import vercel from "../../vercel.json";
+// Cloud Scheduler calls /api/cron/tick every five minutes. Each tick runs
+// the jobs whose daily UTC schedule falls in that window.
+import cronJobs from "./cron-jobs.json";
 
 export type CronJob = { path: string; schedule: string };
 export const TICK_MINUTES = 5;
@@ -16,7 +14,7 @@ export function dailyMinute(schedule: string): number | null {
 }
 
 /** The jobs due in the 5-minute window that contains `now` (UTC). */
-export function dueJobs(now: Date, jobs: CronJob[] = vercel.crons): CronJob[] {
+export function dueJobs(now: Date, jobs: CronJob[] = cronJobs): CronJob[] {
   const bucket = Math.floor((now.getUTCHours() * 60 + now.getUTCMinutes()) / TICK_MINUTES);
   return jobs.filter((j) => {
     const at = dailyMinute(j.schedule);
@@ -24,4 +22,4 @@ export function dueJobs(now: Date, jobs: CronJob[] = vercel.crons): CronJob[] {
   });
 }
 
-export const allCronJobs = (): CronJob[] => vercel.crons;
+export const allCronJobs = (): CronJob[] => cronJobs;

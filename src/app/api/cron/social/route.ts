@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // The second Reel renders (~30 s) and waits for Instagram's processing (up to 2 min).
 export const maxDuration = 300;
 
-// The month plan's extra posts (vercel.json): ?slot=am (morning card), ?slot=reel2 (midday Reel),
+// The month plan's extra posts (the cron schedule): ?slot=am (morning card), ?slot=reel2 (midday Reel),
 // ?slot=pm (afternoon card), and ?slot=all late in the evening to retry anything that failed or
 // was missed. Outside the plan's dates every slot answers "not-scheduled" and posts nothing.
 const SLOTS = ["am", "pm", "reel2", "all"] as const;

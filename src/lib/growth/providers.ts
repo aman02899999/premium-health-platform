@@ -1,6 +1,6 @@
 import "server-only";
 
-// Outbound messaging. Nothing is sent unless the keys are set in Vercel; until then every
+// Outbound messaging. Nothing is sent unless the keys are set in the Cloud Run deployment settings; until then every
 // message waits in the outbox and the admin sends it with one tap from their own WhatsApp.
 //
 // WhatsApp Cloud API (Meta):   WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, optional WHATSAPP_TEMPLATE_LANG (default "en")

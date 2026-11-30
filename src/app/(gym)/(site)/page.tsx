@@ -40,7 +40,7 @@ import { SocialVideos } from "@/components/social/SocialVideos";
 import { QuickLinks } from "@/components/home/QuickLinks";
 import { resolveQuickLinks } from "@/lib/quick-links";
 
-export const revalidate = 21600; // 6h: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
+export const revalidate = 21600; // 6h: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
 /** Same canonical as the layout, plus the Hindi version of this page (/hi/gym) for hreflang. */
 export const metadata: Metadata = {

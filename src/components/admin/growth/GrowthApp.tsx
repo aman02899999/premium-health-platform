@@ -206,7 +206,7 @@ function Card({ label, value, sub, tone = "text-white", onClick }: { label: stri
   );
 }
 
-/** Did the daily automation run, and which settings are still missing in Vercel. */
+/** Did the daily automation run, and which settings are still missing in the Cloud Run deployment settings. */
 function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
   const r = system.lastRun;
   const fresh = r && r.ok && system.recent;
@@ -221,7 +221,7 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
       {missing.length > 0 ? (
         <details className="mt-2">
           <summary className="cursor-pointer text-white/70">
-            {missing.length} setting{missing.length === 1 ? "" : "s"} missing in Vercel — {missing.map((m) => m.label).join(", ")}
+            {missing.length} setting{missing.length === 1 ? "" : "s"} missing in the Cloud Run deployment settings — {missing.map((m) => m.label).join(", ")}
           </summary>
           <ul className="mt-2 grid gap-1.5">
             {system.setup.map((x) => (
@@ -249,10 +249,10 @@ function Today({ data, stats, go, act }: { data: Data; stats: Stats; go: (t: Tab
           <p>WhatsApp Business API is connected: reminders and follow-ups are sent automatically every morning at 7:45 am.</p>
         ) : (
           <p>
-            <b>One-tap mode.</b> The WhatsApp Business API isn&apos;t connected yet, so due messages wait in <b>Messages</b>. Tap “Open WhatsApp” on each to send it from the gym phone. Once the API keys are added in Vercel, the same messages go out automatically.
+            <b>One-tap mode.</b> The WhatsApp Business API isn&apos;t connected yet, so due messages wait in <b>Messages</b>. Tap “Open WhatsApp” on each to send it from the gym phone. Once the API keys are added in the Cloud Run deployment settings, the same messages go out automatically.
           </p>
         )}
-        {!data.channels.cronSecret && <p className="mt-1 text-white/60">The daily schedule needs CRON_SECRET set in Vercel; until then, press “Run today&apos;s automation” once a day.</p>}
+        {!data.channels.cronSecret && <p className="mt-1 text-white/60">The daily schedule needs CRON_SECRET set in the Cloud Run deployment settings; until then, press “Run today&apos;s automation” once a day.</p>}
       </div>
 
       {data.system && <SystemCard system={data.system} />}

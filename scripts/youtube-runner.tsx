@@ -1,7 +1,7 @@
-// Renders and uploads one YouTube Short on the GitHub runner, so the Vercel functions don't spend
+// Renders and uploads one YouTube Short on the GitHub runner, so the app server don't spend
 // their CPU allowance on video. Run by .github/workflows/youtube-shorts.yml:
 //   npx tsx --conditions=react-server scripts/youtube-runner.tsx <slot|all>
-// Needs CRON_SECRET (the same value as in Vercel) and optionally SITE_URL. The site picks the script,
+// Needs CRON_SECRET (the same value as in the Cloud Run deployment settings) and optionally SITE_URL. The site picks the script,
 // claims the slot and gives a one-hour YouTube token; this machine renders, uploads and reports back.
 import { SHORTS } from "@/lib/youtube/shorts-bank";
 import { renderShort } from "@/lib/youtube/shorts";
@@ -79,7 +79,7 @@ async function runSlot(slot: number): Promise<boolean> {
   return result.ok;
 }
 
-// The day's long video: a ready-made MP4 in public/youtube/long/, read from this checkout so Vercel
+// The day's long video: a ready-made MP4 in public/youtube/long/, read from this checkout so the app server
 // never downloads or streams it. Up to two per run (a day can have three).
 async function runLong(): Promise<boolean> {
   for (let n = 0; n < 2; n++) {

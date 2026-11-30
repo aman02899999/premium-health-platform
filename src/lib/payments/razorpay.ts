@@ -1,6 +1,6 @@
 import "server-only";
 
-// Razorpay, server side only. Keys come from Vercel environment variables:
+// Razorpay, server side only. Keys come from server environment variables:
 //   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET  (Razorpay → Account & Settings → API Keys)
 //   RAZORPAY_WEBHOOK_SECRET               (Razorpay → Webhooks, the secret you set there)
 // The key id is public (Checkout needs it in the browser); the two secrets never leave the server.

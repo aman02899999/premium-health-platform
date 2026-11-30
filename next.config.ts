@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.resolve(__dirname) },
   poweredByHeader: false,
   // Docker/Cloud Run builds set STANDALONE=1 to get a self-contained server (.next/standalone).
-  // Vercel builds leave it unset and behave exactly as before.
   ...(process.env.STANDALONE === "1" ? { output: "standalone" as const } : {}),
   compress: true,
   reactStrictMode: true,
@@ -33,13 +32,7 @@ const nextConfig: NextConfig = {
     // Long-video thumbnails get a Devanagari headline (src/lib/youtube/hindi-thumb.ts).
     "/api/cron/youtube": ["./src/lib/social/fonts/*.woff"],
   },
-  // The long YouTube videos (public/youtube/, ~13 MB each) are served as static files and fetched by
-  // URL; a dynamic fs path elsewhere makes the tracer copy all of public/ into functions, which pushed
-  // the build past Vercel's function limits. Keep them out of every function.
-  // Vercel Hobby allows at most 12 functions per deployment; oversized functions can't be grouped and
-  // the deploy fails with "No more than 12 Serverless Functions… upgrade to Pro". Every large media
-  // folder below is only ever fetched by URL, so none of it belongs in a function.
-  // src/lib/function-size-guard.test.ts fails if a big file lands outside these folders.
+  // Keep static media out of the server trace. Docker copies public/ separately.
   outputFileTracingExcludes: {
     "/*": MEDIA_ONLY_BY_URL.map((dir) => `./${dir}/**/*`),
   },

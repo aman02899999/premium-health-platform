@@ -34,9 +34,9 @@ describe("GA4 setup", () => {
   });
 
   it("only runs on the production site", () => {
-    expect(gaEnabled({ nodeEnv: "production", vercelEnv: "production" })).toBe(true);
+    expect(gaEnabled({ nodeEnv: "production", appEnv: "production" })).toBe(true);
     expect(gaEnabled({ nodeEnv: "production" })).toBe(true);
-    expect(gaEnabled({ nodeEnv: "production", vercelEnv: "preview" })).toBe(false);
+    expect(gaEnabled({ nodeEnv: "production", appEnv: "preview" })).toBe(false);
     expect(gaEnabled({ nodeEnv: "development" })).toBe(false);
   });
 });

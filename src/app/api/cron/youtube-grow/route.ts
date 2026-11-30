@@ -7,7 +7,7 @@ import { runChannelGrowth } from "@/lib/youtube/automation";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-// Daily at 01:00 IST (vercel.json), after the tags job: topic playlists, one comment per video and
+// Daily at 01:00 IST (the cron schedule), after the tags job: topic playlists, one comment per video and
 // "next video" links on long videos (see src/lib/youtube/engagement.ts). ?dry=1 only reports.
 export async function GET(req: Request) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

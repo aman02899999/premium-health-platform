@@ -35,7 +35,7 @@ export async function lastDailyRun(): Promise<DailyRun | null> {
 
 export type SetupItem = { key: string; label: string; on: boolean; why: string };
 
-/** Which Vercel settings are present (names only; values are never read out). */
+/** Which Cloud Run settings are present (names only; values are never read out). */
 export function setupChecklist(env: Record<string, string | undefined> = process.env): SetupItem[] {
   const has = (...k: string[]) => k.every((x) => !!env[x]);
   return [
