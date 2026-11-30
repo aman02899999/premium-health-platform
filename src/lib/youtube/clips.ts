@@ -1,6 +1,7 @@
 import { socialPublishingPaused, platformPublishingAllowed } from "@/lib/social/publishing-policy";
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import { boundedVideo } from "./bounded-video";
 import { createClient } from "@supabase/supabase-js";
 import { pool } from "@/health/db";
 import { facebookConfigured, instagramConfigured, publishFacebookReel, publishInstagramReel } from "@/lib/social/meta";
@@ -237,12 +238,12 @@ export async function clipDraftReview(id:string) {
     "select hook,captions,medical,final_path from public.phone_clips where id=$1 and status='pending' and consent=true and error='Private draft awaiting final approval' and final_path=$2",[id,draftPath(id)]);
   const row=rows[0];
   if(!row) return null;
-  const bucket=await privateBucket();
-  const {data,error}=await bucket.download(row.final_path);
-  if(error||!data||!data.size||data.size>MAX_SOURCE_BYTES) throw new Error("Private draft unavailable");
-  const hash=createHash("sha256").update(Buffer.from(await data.arrayBuffer())).digest("hex");
+  const preview=await privateDownload(row.final_path);
+  const response=await fetch(preview,{signal:AbortSignal.timeout(60_000),redirect:"error",cache:"no-store"});
+  const bytes=await boundedVideo(response,MAX_SOURCE_BYTES);
+  const hash=createHash("sha256").update(bytes).digest("hex");
   const version=createHash("sha256").update(JSON.stringify({id,hash,hook:row.hook,captions:row.captions,medical:row.medical})).digest("hex");
-  return {version,hash,hook:row.hook,captions:row.captions,medical:row.medical,preview:await privateDownload(row.final_path)};
+  return {version,hash,hook:row.hook,captions:row.captions,medical:row.medical,preview};
 }
 
 export async function saveClipDraftReview(id:string,version:string,by:string,approved:boolean) {
