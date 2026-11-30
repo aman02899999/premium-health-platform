@@ -2,7 +2,7 @@
 import {useState} from "react";
 
 const SERVICES=[["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"],["whatsapp","WhatsApp"],["database","Database"],["email","Email"],["privateVideo","Private video storage"]] as const;
-type Report={checkedAt:string;connections:Record<string,string>;publishing:{paused:boolean;youtube:boolean;instagram:boolean;facebook:boolean}};
+type Report={retention?:{total:number;cancelledCandidates:number;protected:number;abandonedUploads:number;mode:"audit-only"}|null;checkedAt:string;connections:Record<string,string>;publishing:{paused:boolean;youtube:boolean;instagram:boolean;facebook:boolean}};
 export function SocialConnections(){
  const [report,setReport]=useState<Report|null>(null);
  const [busy,setBusy]=useState(false);
@@ -27,6 +27,9 @@ export function SocialConnections(){
    {error&&<p className="mt-3 text-sm text-amber-200">{error}</p>}
    {report&&<><p className="mt-3 text-xs text-white/60">Checked {new Date(report.checkedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST. Connected means identity or database access verified, not publishing permission.</p>
    <dl className="mt-3 grid gap-2 sm:grid-cols-2">{SERVICES.map(([key,label])=><div key={key} className="rounded-lg border border-white/10 p-3"><dt className="text-xs text-white/60">{label}</dt><dd className={report.connections[key]==="connected"?"font-semibold text-emerald-300":"font-semibold text-white/85"}>{report.connections[key]??"unverified"}</dd></div>)}</dl>
+   <h4 className="mt-4 text-xs font-semibold text-white">Private recording retention audit</h4>
+   {report.retention?<dl className="mt-2 grid grid-cols-2 gap-2 text-xs text-white/80"><div><dt>Recorded clips</dt><dd>{report.retention.total}</dd></div><div><dt>Protected from cleanup</dt><dd>{report.retention.protected}</dd></div><div><dt>Cancelled cleanup candidates</dt><dd>{report.retention.cancelledCandidates}</dd></div><div><dt>Abandoned uploads for review</dt><dd>{report.retention.abandonedUploads}</dd></div></dl>:<p className="text-xs text-amber-200">Retention audit unavailable.</p>}
+   <p className="mt-1 text-xs text-white/60">Database records only, not storage byte usage. Audit mode never deletes files.</p>
    <h4 className="mt-4 text-xs font-semibold text-white">Server publication switches</h4>
    <p className="mt-1 text-xs text-white/60">Enabled is not proof of scheduler activation or valid publishing permissions. Individual content approval is still required.</p>
    <ul className="mt-2 space-y-1 text-xs text-white/80">{(["youtube","instagram","facebook"] as const).map(p=><li key={p}>{p}: {report.publishing[p]?"enabled":"disabled"}</li>)}<li>Global pause: {report.publishing.paused?"on":"off"}</li></ul></>}
