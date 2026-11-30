@@ -39,6 +39,10 @@ function make(id: string, kind: Bundle["kind"], name: string, tagline: string, f
 }
 
 const COMBOS: Bundle[] = [
+  make("combo-home-fitness", "combo", "Home Fitness Starter Kit", "Strength, movement and habits at home", "Busy adults seeking minimal-equipment training and sustainable routines.", [5, 8, 9, 34]),
+  make("combo-protein-meal-prep", "combo", "Protein & Meal Prep Toolkit", "Practical meals for busy training days", "Readers who want Indian food, protein guidance and weekly meal preparation.", [13, 14, 18]),
+  make("combo-mobility-core", "combo", "Mobility, Balance & Core Collection", "Move with confidence and build control", "Adults seeking beginner-friendly movement, yoga and everyday function.", [8, 19, 22, 57]),
+  make("combo-busy-professionals", "combo", "Busy Professional Fitness Kit", "Train, plan meals and recover around work", "Time-conscious adults balancing work with fitness.", [5, 18, 11, 34]),
   make("combo-transformation", "combo", "Body Transformation Starter", "Lose fat, build strength, eat the Indian way", "Beginners who want a complete 90-day start: training, fat loss, food and running.", [1, 3, 13, 14, 52]),
   make("combo-muscle", "combo", "Muscle Builder Stack", "Size and strength, done right", "Lifters chasing muscle: hypertrophy, the big three, protein, lean bulking, supplements and recovery.", [2, 4, 14, 17, 15, 11]),
   make("combo-women", "combo", "Women's Strength & Hormones", "Train, eat and feel good in every season", "Women who want strength training, hormone-friendly eating, PCOS support and a healthy body image.", [6, 16, 25, 54, 36]),
