@@ -1,7 +1,7 @@
 import "server-only";
 import {pool} from "@/health/db";
 import {platformPublishingAllowed} from "@/lib/social/publishing-policy";
-import {facebookConfigured,instagramConfigured,publishFacebookReel,publishInstagramReel} from "@/lib/social/meta";
+import {facebookConfigured,facebookReelConfirmed,instagramConfigured,publishFacebookReel,publishInstagramReel} from "@/lib/social/meta";
 import {clipDraftReview} from "./clips";
 import {clipReelCaption} from "./clips-core";
 import {reserveDistribution,settleDistribution} from "./clip-distribution";
@@ -13,6 +13,7 @@ function enabled(platform:Platform){
 /** At most one approved destination per invocation. Signed draft URLs expire; original files never leave storage. */
 export async function runApprovedMetaRelease(platform:Platform,phone:string){
  if(!enabled(platform))return "off";
+ if(platform==="facebook")await reconcileFacebookDistribution();
  await pool.query("update public.clip_distribution set status='needs_reconciliation',updated_at=now() where platform=$1 and status='dispatching' and claimed_at<now()-interval '45 minutes'",[platform]);
  const {rows}=await pool.query<{clip_id:string;version:string;media_hash:string}>(
   `select d.clip_id,d.version,d.media_hash from public.clip_distribution d join public.phone_clips c on c.id=d.clip_id
@@ -40,4 +41,25 @@ export async function runApprovedMetaRelease(platform:Platform,phone:string){
   if(!await settleDistribution(job.clip_id,platform,job.version,providerId,platform==="instagram"&&providerId!==null))throw new Error("Meta distribution settlement failed");
  }
  return providerId&&platform==="instagram"?"published":"needs reconciliation";
+}
+
+
+// Reconcile at most three previously accepted Facebook videos per invocation.
+// Unknown provider states remain visible for manual review; no mutation on Meta.
+export async function reconcileFacebookDistribution(){
+ if(!facebookConfigured())return 0;
+ const {rows}=await pool.query<{clip_id:string;version:string;provider_id:string}>(
+  `select clip_id,version,provider_id from public.clip_distribution
+   where platform='facebook' and status='needs_reconciliation' and provider_id is not null
+   and updated_at<now()-interval '15 minutes' order by updated_at limit 3`);
+ let confirmed=0;
+ for(const row of rows){
+  const live=await facebookReelConfirmed(row.provider_id).catch(()=>false);
+  const {rowCount}=await pool.query(
+   `update public.clip_distribution set status=$4,updated_at=now()
+    where clip_id=$1 and platform='facebook' and version=$2 and provider_id=$3 and status='needs_reconciliation'`,
+   [row.clip_id,row.version,row.provider_id,live?"published":"needs_reconciliation"]);
+  if(live&&rowCount===1)confirmed++;
+ }
+ return confirmed;
 }
