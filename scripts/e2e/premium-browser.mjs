@@ -12,24 +12,32 @@ try {
   const see=async locator=>{await locator.waitFor({state:"visible",timeout:15000});};
   const press=async (scope,name)=>{const button=scope.getByRole("button",{name,exact:true});await button.click();};
   await go("/");
-  if(width<768){
-    const poster=page.locator("img.hero-poster");
-    await see(poster);
-    await page.waitForFunction(()=>{const img=document.querySelector("img.hero-poster");return img?.complete && img.naturalWidth>0;});
-    assert.equal(await page.locator("[data-hero-3d] canvas").count(),0);
-    console.log(width+"px mobile hero poster OK");
-  }else{
-    const canvas=page.locator("[data-hero-3d] canvas");
-    await see(canvas);
-    assert.equal(await canvas.getAttribute("aria-hidden"),"true");
-    await page.waitForFunction(()=>{const c=document.querySelector("[data-hero-3d] canvas");return c && c.width>1 && c.height>1;});
-    // Synthetic events exercise application recovery handlers, not a physical GPU reset.
-    await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
-    await canvas.waitFor({state:"hidden"});
-    await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextrestored")));
-    await see(canvas);
-    console.log(width+"px hero graphics context events OK");
-  }
+  // The current homepage mounts the WebGL scene only after an explicit opt-in.
+  const showcase=page.locator('section[aria-labelledby="rfc-immersive-heading"]');
+  const open3D=showcase.getByRole("button",{name:"Explore interactive 3D",exact:true});
+  const canvas=showcase.locator("[data-hero-3d] canvas");
+  await see(open3D);
+  assert.equal(await open3D.getAttribute("aria-pressed"),"false");
+  assert.equal(await canvas.count(),0);
+  await see(showcase.getByText("PERFORMANCE STUDIO",{exact:true}));
+  await open3D.click();
+  const close3D=showcase.getByRole("button",{name:"Close 3D",exact:true});
+  await see(close3D);
+  assert.equal(await close3D.getAttribute("aria-pressed"),"true");
+  await canvas.waitFor({state:"visible",timeout:45000});
+  assert.equal(await canvas.getAttribute("aria-hidden"),"true");
+  await page.waitForFunction(()=>{const c=document.querySelector("[data-hero-3d] canvas");return c && c.width>1 && c.height>1;});
+  // Synthetic events test application recovery handlers, not a physical GPU reset.
+  await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
+  await canvas.waitFor({state:"hidden"});
+  await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextrestored")));
+  await see(canvas);
+  await close3D.click();
+  await canvas.waitFor({state:"detached"});
+  await see(open3D);
+  assert.equal(await open3D.getAttribute("aria-pressed"),"false");
+  await see(showcase.getByText("PERFORMANCE STUDIO",{exact:true}));
+  console.log(width+"px on-demand 3D activation, graphics recovery and cleanup OK");
   const global=page.getByRole("link",{name:"Online coaching from home",exact:true});
   await see(global);
   assert.equal(new URL(await global.getAttribute("href"),base).pathname,"/health/premium");
