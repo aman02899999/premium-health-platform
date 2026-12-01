@@ -13,6 +13,20 @@ import { hiGymLanguages } from "@/lib/content/hindi-gym";
 
 export const revalidate = 86400; // 1 day: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
+// Next writes sitemap values directly into XML. Keep URL query separators intact
+// for crawlers by escaping them at the sitemap boundary.
+const xmlEntities: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&apos;",
+};
+
+function xmlUrl(url: string): string {
+  return url.replace(/[&<>"']/g, (character) => xmlEntities[character]);
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const c = await getContent();
   const posts = publishedPosts(c);
@@ -80,5 +94,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     // The health site (/health/**, Hindi /hi/health/**): also served alone at /health/sitemap.xml.
     ...(await healthSitemap()).filter((e) => e.url !== absoluteUrl("/")),
-  ];
+  ].map((entry: MetadataRoute.Sitemap[number]) => ({
+    ...entry,
+    url: xmlUrl(entry.url),
+    ...(entry.images ? { images: entry.images.map(xmlUrl) } : {}),
+    ...(entry.alternates?.languages ? {
+      alternates: {
+        languages: Object.fromEntries(
+          Object.entries(entry.alternates.languages).map(([language, url]) => [
+            language,
+            xmlUrl(String(url)),
+          ]),
+        ),
+      },
+    } : {}),
+  }));
 }
