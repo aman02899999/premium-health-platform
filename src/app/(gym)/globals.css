@@ -1128,3 +1128,44 @@ html[data-look="mono"] .announce-bar {
     transform: translateY(24px) scale(0.97);
   }
 }
+
+
+/* Cinematic performance surfaces: progressive enhancement; no hidden content or JS. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .rfc-cinematic-card {
+    transition: transform .35s cubic-bezier(.2,.75,.25,1), border-color .25s ease;
+  }
+  .rfc-cinematic-card:hover {
+    transform: perspective(1200px) translateY(-5px) rotateX(1.5deg);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .rfc-cinematic-photo {
+      animation: rfc-photo-depth linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+      transform-origin: center center;
+    }
+    .rfc-cinematic-card {
+      animation: rfc-surface-light linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes rfc-photo-depth {
+  from { transform: scale(1); }
+  to { transform: translateY(3%) scale(1.07); }
+}
+@keyframes rfc-surface-light {
+  from { border-color: rgba(229,199,139,.12); }
+  to { border-color: rgba(229,199,139,.36); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rfc-cinematic-photo, .rfc-cinematic-card {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
