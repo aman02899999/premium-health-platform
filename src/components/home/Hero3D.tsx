@@ -155,6 +155,8 @@ export default function Hero3D() {
     rimLight.position.set(-3, -1, -2);
     scene.add(rimLight);
 
+    let contextLost = false;
+    let redrawStill: (() => void) | undefined;
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = mount;
       if (!w || !h) return;
@@ -168,6 +170,7 @@ export default function Hero3D() {
       camera.position.z = Math.max(7.8, 7.8 / camera.aspect);
       // Center the object inside its dedicated showcase, not the entire hero.
       camera.updateProjectionMatrix();
+      redrawStill?.();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -204,7 +207,7 @@ export default function Hero3D() {
         o.mesh.rotation.x = t * 2;
       });
       dust.rotation.y = t * 0.02;
-      renderer.render(scene, camera);
+      if (!contextLost) renderer.render(scene, camera);
     };
     // If the device can't keep up (average frame over ~45 ms after warm-up), stop animating and
     // keep the last frame: a still hero beats a janky page that blocks taps and scrolling.
@@ -215,7 +218,7 @@ export default function Hero3D() {
     let frozen = false;
     const loop = (now = performance.now()) => {
       cancelAnimationFrame(raf);
-      if (reduced || frozen || !visible || document.hidden) return;
+      if (reduced || frozen || contextLost || !visible || document.hidden) return;
       if (now - last >= minGap) {
         const start = performance.now();
         render();
@@ -227,6 +230,21 @@ export default function Hero3D() {
       }
       raf = requestAnimationFrame(loop);
     };
+    redrawStill = () => { if ((reduced || frozen) && !contextLost) renderer.render(scene, camera); };
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(raf);
+      renderer.domElement.style.visibility = "hidden";
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      renderer.domElement.style.visibility = "";
+      renderer.render(scene, camera);
+      if (!reduced && !frozen) loop();
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
     const onVisibility = () => { if (!document.hidden && !reduced) loop(); };
     document.addEventListener("visibilitychange", onVisibility);
 
@@ -235,6 +253,8 @@ export default function Hero3D() {
 
     return () => {
       cancelAnimationFrame(raf);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
