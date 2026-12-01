@@ -225,6 +225,25 @@ describe.skipIf(!url)("growth automation on a real database", () => {
     ]);
   });
 
+  it("attributes each paid membership to only the latest eligible enquiry", async () => {
+    await pool.query(`insert into public.leads (name, phone, source, created_at) values
+      ('Test A', '9811100001', 'home', now() - interval '5 days'),
+      ('Test A', '+91 98111 00001', 'contact', now() - interval '3 days'),
+      ('Test A', '9811100001', 'late', now() - interval '1 hour'),
+      ('Test B', '9811100002', 'home', now() - interval '4 days')`);
+    await order("order_F_old", { phone: "9811100001" });
+    await order("order_F_new", { phone: "9811100001" });
+    await order("order_F_other", { phone: "9811100002" });
+    await order("order_F_unpaid", { phone: "9811100001", status: "created" });
+    await pool.query(`update public.membership_orders set paid_at = case
+      when razorpay_order_id = 'order_F_old' then now() - interval '4 days'
+      else now() - interval '2 days' end`);
+    const rows = await leads.funnelBySource(30);
+    const amounts = Object.fromEntries(rows.map(r => [r.source, r.onlineRupees]));
+    expect(amounts).toEqual({ home: 4000, contact: 2000, late: 0 });
+    expect(rows.reduce((sum, row) => sum + row.onlineRupees, 0)).toBe(6000);
+  });
+
   it("diet orders flip to paid once, even with concurrent confirmations", async () => {
     const intake = { age: 30, sex: "male", heightCm: 175, weightKg: 80, goal: "fat-loss", diet: "veg", cuisine: "north", activity: "moderate", mealsPerDay: 5, wakeTime: "06:30", conditions: [], allergies: [], notes: "" } as const;
     await diet.insertDietOrder("order_DIET", 99900, { name: "Aman", phone: "9876543210", email: null }, { ...intake, conditions: [], allergies: [] });
