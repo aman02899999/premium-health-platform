@@ -814,7 +814,7 @@ function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
     <section aria-label="Membership conversion scoreboard" className="rounded-3xl border border-[#e5c78b]/25 bg-gradient-to-br from-[#1d2c3d] to-[#101925] p-4 sm:p-6">
       <p className="text-xs font-semibold uppercase tracking-widest text-[#e5c78b]">Sales performance · last 30 days</p>
       <h2 className="mt-1 font-display text-2xl text-white">Membership conversion scoreboard</h2>
-      <p className="mt-2 text-xs text-white/70">Recorded lead outcomes, not website clicks. Customers may join without attending a trial.</p>
+      <p className="mt-2 text-xs text-white/70">Recorded enquiry outcomes, not unique customers or website clicks. Repeat enquiries may appear more than once; customers can join without attending a trial.</p>
       {!t.leads && <p className="mt-3 text-sm text-white/70">No recorded leads in this period. Conversion rates are unavailable.</p>}
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stages.map(stage => (
@@ -830,8 +830,20 @@ function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
       </div>
       <p className="mt-2 text-xs text-white/55">Bars show counts relative to all enquiries, capped at 100% for display.</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5c78b]/20 bg-black/20 p-4">
-        <div><p className="text-sm font-semibold">Attributed online payments</p><p className="text-xs text-white/60">Excludes unrecorded desk payment amounts.</p></div>
+        <div><p className="text-sm font-semibold">Attributed online payments</p><p className="text-xs text-white/60">Paid membership orders linked to enquiries in this period, counted once per order. Excludes desk payment amounts.</p></div>
         <p className="font-display text-2xl text-[#f5dfb6]">{rupees(t.onlineRupees * 100)}</p>
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+          <p className="text-xs font-semibold text-white/75">Online revenue per recorded enquiry</p>
+          <p className="mt-1 font-display text-xl tabular-nums text-[#f5dfb6]">{t.leads ? rupees(Math.round(t.onlineRupees * 100 / t.leads)) : "—"}</p>
+          <p className="mt-1 text-xs text-white/60">Attributed payments divided by enquiry count; not profit or return on ad spend.</p>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+          <p className="text-xs font-semibold text-white/75">Recorded enquiry-to-join rate</p>
+          <p className="mt-1 font-display text-xl tabular-nums text-[#f5dfb6]">{pct(t.joined, t.leads)}</p>
+          <p className="mt-1 text-xs text-white/60">Includes recorded desk joins; not a unique-customer conversion rate.</p>
+        </div>
       </div>
       <h3 className="mt-6 text-sm font-bold text-white">Breakdown by lead source</h3>
       {/* Phones: one line per source, so Came and Joined don't hide off-screen. */}
@@ -877,7 +889,7 @@ function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
         </table>
       </div>
       {leak && <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-400/10 p-3 text-sm text-amber-100">Suggested follow-up: {leak}</p>}
-      <p className="mt-1 text-[11px] text-white/40">“Came” counts only trials the desk marked. “Joined” includes desk joins with the same mobile number; desk payments have no amount here.</p>
+      <p className="mt-1 text-[11px] text-white/40">“Came” includes recorded attendance, trial status and inferred attendance for joined enquiries with a booking and no no-show mark. “Joined” includes desk joins matched by mobile number. Payments are credited to the latest eligible enquiry; this is not an accounting or ad-spend report.</p>
     </section>
   );
 }
