@@ -222,7 +222,7 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
       {missing.length > 0 ? (
         <details className="mt-2">
           <summary className="cursor-pointer text-white/70">
-            {missing.length} setting{missing.length === 1 ? "" : "s"} missing in the Cloud Run deployment settings — {missing.map((m) => m.label).join(", ")}
+            {missing.length} check{missing.length === 1 ? "" : "s"} not ready (missing configuration or paused) — {missing.map((m) => m.label).join(", ")}
           </summary>
           <ul className="mt-2 grid gap-1.5">
             {system.setup.map((x) => (
@@ -236,7 +236,7 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
           </ul>
         </details>
       ) : (
-        <p className="mt-1 text-xs text-emerald-200/80">Every setting is in place.</p>
+        <p className="mt-1 text-xs text-emerald-200/80">Configuration checks passed. Live delivery and scheduled jobs still require verification.</p>
       )}
     </div>
   );
@@ -247,7 +247,7 @@ function Today({ data, stats, go, act }: { data: Data; stats: Stats; go: (t: Tab
     <div className="grid gap-5">
       <div className={`rounded-2xl p-4 text-sm ring-1 ${data.channels.whatsappApi ? "bg-emerald-500/10 ring-emerald-400/30" : "bg-amber-500/10 ring-amber-400/30"}`}>
         {data.channels.whatsappApi ? (
-          <p>WhatsApp Business API is connected: reminders and follow-ups are sent automatically every morning at 7:45 am.</p>
+          <p>WhatsApp Business API credentials are configured. Automatic reminders require a working schedule and successful provider delivery.</p>
         ) : (
           <p>
             <b>One-tap mode.</b> The WhatsApp Business API isn&apos;t connected yet, so due messages wait in <b>Messages</b>. Tap “Open WhatsApp” on each to send it from the gym phone. Once the API keys are added in the Cloud Run deployment settings, the same messages go out automatically.
