@@ -1169,3 +1169,36 @@ html[data-look="mono"] .announce-bar {
     transform: none;
   }
 }
+
+/* Cinematic chapter lighting: decorative only, with a static baseline.
+   Never animate text visibility or the layout of interactive controls. */
+.rfc-chapter-light {
+  position: relative;
+  isolation: isolate;
+}
+.rfc-chapter-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 78% 12%, rgba(216, 173, 104, .14), transparent 65%);
+  opacity: .65;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .rfc-chapter-light::before {
+      animation: rfc-chapter-glow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+@keyframes rfc-chapter-glow {
+  from { opacity: .2; }
+  to { opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rfc-chapter-light::before { animation: none; opacity: .65; }
+}
