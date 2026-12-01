@@ -16,7 +16,12 @@ try {
   const press=async (scope,name)=>{const button=scope.getByRole("button",{name,exact:true});await button.click();};
   await go("/");
   if(screenshotDir){
-   await page.evaluate(()=>document.fonts.ready);
+   await page.evaluate(async()=>{
+    await document.fonts.ready;
+    // Wait for the local hero image rather than capturing an intermittent blank image.
+    const img=document.querySelector("img.rfc-cinematic-photo");
+    if(img instanceof HTMLImageElement) await img.decode().catch(()=>{});
+   });
    await page.screenshot({path:screenshotDir+"/home-"+width+".png",animations:"disabled"});
   }
   // Decorative chapter lighting must not intercept input or obscure content.
@@ -119,7 +124,16 @@ try {
   await budget.fill("1");
   await page.getByRole("button",{name:"Commit to 6 months",exact:true}).click();
   await see(page.getByText("No eligible recommendation matches your selections. Adjust your budget or speak with our team.",{exact:true}));
-  console.log(width+"px membership budget guard OK");
+  const fallbackTrial=page.getByRole("link",{name:"Explore a free trial",exact:true});
+  await see(fallbackTrial);
+  const trialUrl=new URL(await fallbackTrial.getAttribute("href"),base);
+  assert.equal(trialUrl.hash,"#trial");
+  assert.equal(trialUrl.searchParams.get("utm_source"),"plan_finder");
+  assert.equal(trialUrl.searchParams.get("utm_medium"),"budget_fallback");
+  await budget.fill("-1");
+  await see(page.getByText("Enter a positive budget or leave it blank.",{exact:true}));
+  assert.equal(await fallbackTrial.count(),0);
+  console.log(width+"px membership budget guard and tracked fallback OK");
   await go("/progress");
   const planner=page.locator("#transformation-planner");
   const habit=planner.getByRole("checkbox",{name:"Planned balanced meals"});
