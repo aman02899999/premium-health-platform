@@ -271,5 +271,5 @@ export default function Hero3D() {
     };
   }, []);
 
-  return <div ref={mountRef} className="absolute inset-0" />;
+  return <div ref={mountRef} data-hero-3d className="absolute inset-0" />;
 }
