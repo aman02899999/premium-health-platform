@@ -27,7 +27,7 @@ export function PlanFinder({ plans, payOnline = false }: { plans: OfferPlan[]; p
   const maxBudget=budget.trim()===""?undefined:Number(budget);
   const invalidBudget=maxBudget!==undefined&&(!Number.isFinite(maxBudget)||maxBudget<=0);
   const couple = who === "couple" && hasCouple;
-  const pick = goal ? recommendPlan(plans, couple ? "couple" : "single", goal, maxBudget) : undefined;
+  const pick = goal && !invalidBudget ? recommendPlan(plans, couple ? "couple" : "single", goal, maxBudget) : undefined;
   const affordable=maxBudget===undefined?[]:budgetPlans(plans,couple?"couple":"single",maxBudget);
   const special = couple ? [] : restrictedPlans(plans);
 
@@ -70,7 +70,7 @@ export function PlanFinder({ plans, payOnline = false }: { plans: OfferPlan[]; p
       {invalidBudget && <p role="alert" className="mt-2 text-sm text-rose-300">Enter a positive budget or leave it blank.</p>}
       <div aria-live="polite">
         {maxBudget!==undefined&&!invalidBudget&&<p className="mt-3 text-sm text-white/70">{affordable.length} eligible {affordable.length===1?"plan":"plans"} within your total budget.</p>}
-        {goal && !pick && <p className="mt-5 text-sm text-white/70">No eligible recommendation matches your selections. Adjust your budget or speak with our team.</p>}
+        {goal && !pick && !invalidBudget && <div className="mt-5 space-y-3"><p className="text-sm text-white/70">No eligible recommendation matches your selections. Adjust your budget or speak with our team.</p><Link href="/?utm_source=plan_finder&utm_medium=budget_fallback&utm_campaign=free_trial#trial" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand/50 px-5 py-2.5 text-sm font-bold text-brand">Explore a free trial <ArrowRight aria-hidden className="h-4 w-4" /></Link></div>}
         {pick && (
           <div className="mt-5 grid gap-4 rounded-xl bg-black/30 p-4 ring-1 ring-brand/40 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="min-w-0">
@@ -92,7 +92,7 @@ export function PlanFinder({ plans, payOnline = false }: { plans: OfferPlan[]; p
               )}
             </div>
             <div className="flex flex-wrap gap-2 sm:flex-col">
-              <Link href="/#trial" className="btn-brand inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold">
+              <Link href="/?utm_source=plan_finder&utm_medium=cta&utm_campaign=free_trial#trial" className="btn-brand" inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold">
                 Free trial first <ArrowRight className="h-4 w-4" />
               </Link>
               {payOnline && (
