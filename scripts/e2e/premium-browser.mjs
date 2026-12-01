@@ -171,7 +171,12 @@ try {
   await budget.fill("-1");
   await see(page.getByText("Enter a positive budget or leave it blank.",{exact:true}));
   assert.equal(await fallbackTrial.count(),0);
-  console.log(width+"px membership budget guard and tracked fallback OK");
+  await budget.fill("1");
+  await see(fallbackTrial);
+  await fallbackTrial.click();
+  await page.waitForURL(trialUrl.href);
+  await see(page.locator("#trial"));
+  console.log(width+"px membership budget guard and free trial destination OK");
   await go("/progress");
   const planner=page.locator("#transformation-planner");
   const habit=planner.getByRole("checkbox",{name:"Planned balanced meals"});
@@ -201,7 +206,10 @@ try {
   await see(inquiry);
   assert.equal(new URL(await inquiry.getAttribute("href"),base).pathname,"/health/consultation");
   await see(page.getByText("International payment availability is not guaranteed.",{exact:false}));
-  console.log(width+"px global coaching conversion paths OK");
+  await inquiry.click();
+  await page.waitForURL(url=>url.pathname==="/health/consultation");
+  await see(page.getByRole("main").getByRole("heading", { level: 1 }));
+  console.log(width+"px global coaching enquiry destination OK");
   await context.close();
  }
  // Explicitly simulate a device without WebGL, retaining 2D canvas support.
