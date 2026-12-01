@@ -16,6 +16,8 @@ try {
   const showcase=page.locator('section[aria-labelledby="rfc-immersive-heading"]');
   const open3D=showcase.getByRole("button",{name:"Explore interactive 3D",exact:true});
   const canvas=showcase.locator("[data-hero-3d] canvas");
+  const fallback=showcase.locator("[data-showcase-fallback]");
+  await see(fallback);
   await see(open3D);
   assert.equal(await open3D.getAttribute("aria-pressed"),"false");
   assert.equal(await canvas.count(),0);
@@ -27,12 +29,18 @@ try {
   await canvas.waitFor({state:"visible",timeout:45000});
   assert.equal(await canvas.getAttribute("aria-hidden"),"true");
   await page.waitForFunction(()=>{const c=document.querySelector("[data-hero-3d] canvas");return c && c.width>1 && c.height>1;});
+  await see(showcase.getByText("INTERACTIVE 3D",{exact:true}));
+  await fallback.waitFor({state:"detached"});
   // Synthetic events test application recovery handlers, not a physical GPU reset.
   await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
   await canvas.waitFor({state:"hidden"});
+  await see(fallback);
+  await see(showcase.getByText("STUDIO PREVIEW",{exact:true}));
   await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextrestored")));
   await see(canvas);
+  await fallback.waitFor({state:"detached"});
   await close3D.click();
+  await see(fallback);
   await canvas.waitFor({state:"detached"});
   await see(open3D);
   assert.equal(await open3D.getAttribute("aria-pressed"),"false");
@@ -111,4 +119,30 @@ try {
   console.log(width+"px global coaching conversion paths OK");
   await context.close();
  }
+ // Explicitly simulate a device without WebGL, retaining 2D canvas support.
+ const unsupported=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
+ try {
+  await unsupported.route("**/*",route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  await unsupported.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    if(["webgl","webgl2","experimental-webgl"].includes(type)){
+     document.documentElement.dataset.webglAttempted="true";
+     return null;
+    }
+    return original.call(this,type,...args);
+   };
+  });
+  const page=await unsupported.newPage();
+  assert.equal((await page.goto(base+"/",{waitUntil:"domcontentloaded"}))?.status(),200);
+  const showcase=page.locator('section[aria-labelledby="rfc-immersive-heading"]');
+  await showcase.getByRole("button",{name:"Explore interactive 3D",exact:true}).click();
+  await page.waitForFunction(()=>document.documentElement.dataset.webglAttempted==="true");
+  await showcase.locator("[data-showcase-fallback]").waitFor({state:"visible"});
+  await showcase.getByText("STUDIO PREVIEW",{exact:true}).waitFor({state:"visible"});
+  assert.equal(await showcase.locator("[data-hero-3d] canvas").count(),0);
+  await showcase.getByRole("button",{name:"Close 3D",exact:true}).click();
+  await showcase.getByText("PERFORMANCE STUDIO",{exact:true}).waitFor({state:"visible"});
+  console.log("WebGL unavailable: static showcase retained and close works");
+ }finally{await unsupported.close();}
 }finally{await browser.close();}
