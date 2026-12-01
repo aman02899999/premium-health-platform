@@ -20,7 +20,7 @@ export function ffmpegPath(): string | null {
 }
 
 /** The ffmpeg filter graph for scenes of these lengths (exported for tests). */
-export function filterGraph(seconds: number[], hasMusic: boolean): string {
+export function filterGraph(seconds: number[], hasMusic: boolean, hasNarration = false): string {
   const total = seconds.reduce((t, s) => t + s, 0) - FADE * (seconds.length - 1);
   const parts = seconds.map((s, i) => {
     const frames = Math.round(s * FPS);
@@ -39,6 +39,10 @@ export function filterGraph(seconds: number[], hasMusic: boolean): string {
   parts.push(`[${last}]drawbox=x=0:y=0:w='iw*t/${total.toFixed(2)}':h=12:color=0xffcf5a@1:t=fill,format=yuv420p[vout]`);
   const a = seconds.length;
   parts.push(hasMusic ? `[${a}:a]afade=t=in:d=0.5,afade=t=out:st=${Math.max(0, total - 1.2).toFixed(2)}:d=1.2,volume=0.8[aout]` : `[${a}:a]anull[aout]`);
+  if (hasNarration) {
+    // Keep the spoken track intelligible; the original music remains underneath.
+    parts.push("[aout]volume=0.18[bed]", `[${a + 1}:a]aresample=48000,apad[voice]`, "[bed][voice]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[mixed]");
+  }
   return parts.join(";");
 }
 
@@ -61,7 +65,7 @@ function run(bin: string, args: string[], timeoutMs: number): Promise<void> {
 }
 
 /** Encodes PNG frames (one per scene, with its length in seconds) into an MP4. */
-export async function encodeReel(frames: Buffer[], seconds: number[], seed = 0): Promise<Buffer> {
+export async function encodeReel(frames: Buffer[], seconds: number[], seed = 0, narration?: Buffer): Promise<Buffer> {
   const bin = ffmpegPath();
   if (!bin) throw new Error("ffmpeg is not available");
   if (frames.length !== seconds.length || frames.length < 2) throw new Error("A Reel needs at least two scenes");
@@ -70,6 +74,8 @@ export async function encodeReel(frames: Buffer[], seconds: number[], seed = 0):
     await Promise.all(frames.map((f, i) => writeFile(join(dir, `s${i}.png`), f)));
     const total = seconds.reduce((t, s) => t + s, 0) - FADE * (seconds.length - 1);
     const track = await music(seed, total, dir);
+    const voice = narration?.length ? join(dir, "narration.wav") : null;
+    if (voice && narration) await writeFile(voice, narration);
     const out = join(dir, "reel.mp4");
     const args = [
       "-y",
@@ -77,12 +83,13 @@ export async function encodeReel(frames: Buffer[], seconds: number[], seed = 0):
       "error",
       ...frames.flatMap((_, i) => ["-i", join(dir, `s${i}.png`)]),
       ...(track ? ["-stream_loop", "-1", "-i", track] : ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]),
+      ...(voice ? ["-i", voice] : []),
       "-filter_complex",
-      filterGraph(seconds, !!track),
+      filterGraph(seconds, !!track, !!voice),
       "-map",
       "[vout]",
       "-map",
-      "[aout]",
+      voice ? "[mixed]" : "[aout]",
       "-t",
       total.toFixed(2),
       "-c:v",
