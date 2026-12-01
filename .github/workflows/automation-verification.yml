@@ -47,6 +47,19 @@ jobs:
           npm run check:ads
           node scripts/marketing-calendar.mjs
           node scripts/check-global-episodes.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { validateProductionPayments as validate } from './scripts/cloud-run-env.mjs';
+          assert.doesNotThrow(() => validate({}));
+          assert.doesNotThrow(() => validate({RAZORPAY_KEY_ID:'rzp_live_example123',RAZORPAY_KEY_SECRET:'fake'}));
+          for (const env of [
+            {RAZORPAY_KEY_ID:'rzp_test_example123',RAZORPAY_KEY_SECRET:'fake'},
+            {RAZORPAY_KEY_ID:'rzp_live_example123'},
+            {RAZORPAY_KEY_SECRET:'fake'},
+            {RAZORPAY_KEY_ID:'invalid',RAZORPAY_KEY_SECRET:'fake'}
+          ]) assert.throws(() => validate(env));
+          console.log('Production payment configuration: six checks passed');
+          JS
       - name: Migrate disposable test database
         env:
           PGPASSWORD: rfc_ci_only
