@@ -23,7 +23,7 @@ type DietOrder = { id: string; createdAt: string; name: string; phone: string; e
 type Reward = { id: string; createdAt: string; referrer: string; referrerCode: string; referred: string; days: number };
 type Unapplied = { razorpayOrderId: string; name: string; phone: string; planName: string; duration: string; paidAt: string };
 type UniqueProspects = { prospects: number; repeatEnquiries: number; joined: number; excludedEnquiries: number };
-type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; uniqueProspects?: UniqueProspects | null; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
+type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; uniqueProspects?: UniqueProspects | null; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; paused?: boolean; why: string }[] } };
 type Tab = "today" | "marketing" | "social" | "messages" | "members" | "leads" | "diet" | "referrals";
 
 const KIND: Record<string, string> = {
@@ -211,7 +211,8 @@ function Card({ label, value, sub, tone = "text-white", onClick }: { label: stri
 function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
   const r = system.lastRun;
   const fresh = r && r.ok && system.recent;
-  const missing = system.setup.filter((x) => !x.on);
+  const missing = system.setup.filter((x) => !x.on && !x.paused);
+  const paused = system.setup.filter((x) => x.paused);
   return (
     <div id="system" className="scroll-mt-20 rounded-2xl bg-white/[.04] p-4 text-sm ring-1 ring-white/10">
       <p className={`flex items-center gap-2 font-semibold ${fresh ? "text-emerald-200" : "text-amber-200"}`}>
@@ -219,15 +220,15 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
         {r ? `Daily automation last ran ${when(r.at)} (${r.source === "cron" ? "by the schedule" : "by you"})${r.ok ? "" : " and FAILED"}` : "The daily automation hasn't run yet"}
         {!fresh && r?.ok ? " — more than a day ago" : ""}
       </p>
-      {missing.length > 0 ? (
+      {system.setup.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-white/70">
-            {missing.length} check{missing.length === 1 ? "" : "s"} not ready (missing configuration or paused) — {missing.map((m) => m.label).join(", ")}
+            {missing.length} need setup · {paused.length} paused
           </summary>
           <ul className="mt-2 grid gap-1.5">
             {system.setup.map((x) => (
               <li key={x.key} className="flex gap-2 text-xs">
-                <span className={x.on ? "text-emerald-300" : "text-red-300"}>{x.on ? "✓" : "✗"}</span>
+                <span className={x.on ? "text-emerald-300" : "text-amber-200"}>{x.paused ? "Paused" : x.on ? "Configured" : "Needs setup"}</span>
                 <span>
                   <b className="text-white/85">{x.label}</b> <code className="text-white/40">{x.key}</code> — <span className="text-white/60">{x.why}</span>
                 </span>
@@ -235,9 +236,8 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
             ))}
           </ul>
         </details>
-      ) : (
-        <p className="mt-1 text-xs text-emerald-200/80">Configuration checks passed. Live delivery and scheduled jobs still require verification.</p>
       )}
+      <p className="mt-2 text-xs text-white/60">Verify live delivery in provider logs and scheduled runs in Cloud Scheduler.</p>
     </div>
   );
 }
@@ -250,7 +250,7 @@ function Today({ data, stats, go, act }: { data: Data; stats: Stats; go: (t: Tab
           <p>WhatsApp Business API credentials are configured. Automatic reminders require a working schedule and successful provider delivery.</p>
         ) : (
           <p>
-            <b>One-tap mode.</b> The WhatsApp Business API isn&apos;t connected yet, so due messages wait in <b>Messages</b>. Tap “Open WhatsApp” on each to send it from the gym phone. Once the API keys are added in the Cloud Run deployment settings, the same messages go out automatically.
+            <b>One-tap mode.</b> The WhatsApp Business API isn&apos;t connected yet, so due messages wait in <b>Messages</b>. Tap “Open WhatsApp” on each to send it from the gym phone. Automatic delivery requires WhatsApp credentials and a working schedule.
           </p>
         )}
         {!data.channels.cronSecret && <p className="mt-1 text-white/60">The daily schedule needs CRON_SECRET set in the Cloud Run deployment settings; until then, press “Run today&apos;s automation” once a day.</p>}
