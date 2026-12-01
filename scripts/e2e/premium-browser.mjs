@@ -1,7 +1,10 @@
 // Local production container only. No customer accounts, checkout or external services.
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="http://127.0.0.1:8080";
+const screenshotDir=process.env.RFC_SCREENSHOT_DIR;
+if(screenshotDir) await mkdir(screenshotDir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 try {
  for(const width of [390,1280]){
@@ -12,6 +15,10 @@ try {
   const see=async locator=>{await locator.waitFor({state:"visible",timeout:15000});};
   const press=async (scope,name)=>{const button=scope.getByRole("button",{name,exact:true});await button.click();};
   await go("/");
+  if(screenshotDir){
+   await page.evaluate(()=>document.fonts.ready);
+   await page.screenshot({path:screenshotDir+"/home-"+width+".png",animations:"disabled"});
+  }
   // Decorative chapter lighting must not intercept input or obscure content.
   const chapters=page.locator(".rfc-chapter-light");
   assert.equal(await chapters.count(),3);
@@ -60,6 +67,10 @@ try {
   await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextrestored")));
   await see(canvas);
   await fallback.waitFor({state:"detached"});
+  if(screenshotDir){
+   await showcase.scrollIntoViewIfNeeded();
+   await showcase.screenshot({path:screenshotDir+"/studio-"+width+".png",animations:"disabled"});
+  }
   await close3D.click();
   await see(fallback);
   await canvas.waitFor({state:"detached"});
@@ -103,6 +114,7 @@ try {
   await see(meal.getByText("310 kcal",{exact:true}));
   console.log(width+"px meal calculator OK");
   await go("/membership");
+  if(screenshotDir) await page.screenshot({path:screenshotDir+"/membership-"+width+".png",animations:"disabled"});
   const budget=page.getByPlaceholder("No budget limit");
   await budget.fill("1");
   await page.getByRole("button",{name:"Commit to 6 months",exact:true}).click();
