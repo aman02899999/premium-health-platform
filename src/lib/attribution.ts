@@ -82,6 +82,10 @@ export function touchFrom(url: URL, referrer: string, ownHost: string, now = new
     landing: path(url.pathname),
     at: now.toISOString(),
   } as const;
+  // Internal conversion CTAs are not new acquisition campaigns. Preserve external
+  // first/last touch even when a client-side navigation retains the original referrer.
+  if (!t.clickId && ["homepage", "membership", "plan_finder"].includes(t.source ?? "") &&
+      ["hero", "journey", "showcase", "cta", "budget_fallback"].includes(t.medium ?? "")) return null;
   if (!t.source && !t.medium && !t.campaign && !t.referrer && !t.clickId) return null;
   return { ...t, channel: channelOf(t) };
 }
