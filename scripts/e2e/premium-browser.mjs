@@ -53,6 +53,13 @@ try {
   const see=async locator=>{await locator.waitFor({state:"visible",timeout:15000});};
   const press=async (scope,name)=>{const button=scope.getByRole("button",{name,exact:true});await button.click();};
   await go("/");
+  const heroPhoto=page.locator("img.rfc-cinematic-photo");
+  await see(heroPhoto);
+  assert.equal(await heroPhoto.getAttribute("alt"), "");
+  assert.equal(await heroPhoto.evaluate(async image=>{
+   await image.decode();
+   return image.naturalWidth > 0 && image.src.includes("royal-fitness-hero-web.webp");
+  }),true,"Homepage hero image did not load");
   if(screenshotDir){
    await page.evaluate(async()=>{
     await document.fonts.ready;

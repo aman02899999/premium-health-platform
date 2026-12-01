@@ -49,7 +49,8 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE_URL, languages: hiGymLanguages() },
 };
 
-const DEFAULT_HERO_IMAGE = "/gallery/aman-sharma-royal-fitness-gym.webp";
+const DEFAULT_HERO_IMAGE = "/gallery/royal-fitness-hero-web.webp";
+const FOUNDER_HERO_IMAGE = "/gallery/aman-sharma-royal-fitness-gym.webp";
 
 const FACILITIES = [
   { icon: Snowflake, title: "Fully Air-Conditioned", text: "Train hard even in peak Noida summer." },
@@ -71,8 +72,9 @@ export default async function HomePage() {
   const faqs = faqsWithOffer(c.faqs, plans);
   const offer = heroOffer(plans);
   const quickTiles = resolveQuickLinks(c.quickLinks, plans);
-  // The admin's hero photo if one is set (Admin → Home → Hero), else the founder at the rack.
   const heroImage = c.hero.image || DEFAULT_HERO_IMAGE;
+  const conceptHero = heroImage === DEFAULT_HERO_IMAGE;
+  const founderHero = heroImage === FOUNDER_HERO_IMAGE;
   const founder = c.trainers.find((t) => /founder/i.test(t.role))?.name ?? "Aman Sharma";
 
   return (
@@ -83,11 +85,10 @@ export default async function HomePage() {
       <JsonLd data={faqJsonLd(faqs)} />
 
       {/* ---------- HERO ---------- */}
-      {/* Spotlight hero: the founder on the real gym floor, plus one CSS-3D offer card. No WebGL here,
-          so phones paint the photo straight away (the old three.js dumbbell is no longer loaded on home). */}
+      {/* The lightweight hero image loads independently of the interactive studio. */}
       <section aria-label="Royal Fitness Club" className="relative isolate min-h-[100svh] overflow-hidden bg-[#080f1a]">
-        <div className="absolute inset-x-0 top-0 -z-20 h-[48svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[66%]">
-          <SmartImage src={heroImage} alt={`${founder}, founder and head coach, training at ${b.name}`} priority sizes="(min-width: 1024px) 58vw, 100vw" className="rfc-cinematic-photo object-[center_25%] saturate-[.85] contrast-[1.08]" />
+        <div className={`absolute inset-x-0 top-0 -z-20 h-[48svh] lg:inset-y-0 lg:left-auto lg:h-auto ${conceptHero ? "lg:w-full" : "lg:w-[66%]"}`}>
+          <SmartImage src={heroImage} alt={founderHero ? `${founder}, founder and head coach, training at ${b.name}` : ""} priority sizes={conceptHero ? "100vw" : "(min-width: 1024px) 66vw, 100vw"} className={`rfc-cinematic-photo ${conceptHero ? "object-[80%_25%] lg:object-right" : "object-[center_25%] saturate-[.85] contrast-[1.08]"}`} />
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_38%,rgba(6,17,28,.55)_62%,rgba(6,17,28,.15)_100%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_0%,var(--color-ink)_40%,rgba(6,17,28,.7)_56%,rgba(6,17,28,.1)_80%,rgba(6,17,28,.35)_100%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-56 bg-gradient-to-t from-ink to-transparent lg:block" />
@@ -128,7 +129,7 @@ export default async function HomePage() {
             </Reveal>
           </div>
           {offer && <HeroOfferCard offer={offer} />}
-          <p className="pointer-events-none absolute right-6 top-36 hidden text-sm text-white/80 lg:block">{founder}, founder &amp; head coach</p>
+          {founderHero && <p className="pointer-events-none absolute right-6 top-36 hidden text-sm text-white/80 lg:block">{founder}, founder &amp; head coach</p>}
         </div>
       </section>
 
