@@ -7,6 +7,42 @@ const screenshotDir=process.env.RFC_SCREENSHOT_DIR;
 if(screenshotDir) await mkdir(screenshotDir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 try {
+ // Verify the actual generated XML, not just the sitemap source configuration.
+ const seo=await browser.newContext({serviceWorkers:"block"});
+ try {
+  const response=await seo.request.get(base+"/sitemap.xml",{maxRedirects:0});
+  assert.equal(response.status(),200);
+  const xml=await response.text();
+  const page=await seo.newPage();
+  const entries=await page.evaluate(xml=>{
+   const doc=new DOMParser().parseFromString(xml,"application/xml");
+   if(doc.querySelector("parsererror")) throw new Error("Invalid sitemap XML");
+   return Array.from(doc.getElementsByTagNameNS("*","url")).map(entry=>({
+    loc:entry.getElementsByTagNameNS("*","loc")[0]?.textContent,
+    links:Array.from(entry.getElementsByTagNameNS("*","link")).map(link=>[link.getAttribute("hreflang"),link.getAttribute("href")])
+   }));
+  },xml);
+  const locs=entries.map(e=>e.loc);
+  assert.equal(new Set(locs).size,locs.length,"Duplicate sitemap URLs");
+  const hindi=entries.find(e=>new URL(e.loc).pathname==="/hi/gym");
+  assert.ok(hindi,"Hindi landing page absent");
+  const home=entries.find(e=>new URL(e.loc).pathname==="/");
+  assert.ok(home,"English homepage absent");
+  for(const entry of [home,hindi]){
+   const links=Object.fromEntries(entry.links);
+   assert.equal(links["en-IN"],home.loc);
+   assert.equal(links["hi-IN"],hindi.loc);
+   assert.equal(links["x-default"],home.loc);
+  }
+  assert.ok(entries.some(e=>new URL(e.loc).pathname==="/health/premium"),"Online coaching absent");
+  const robots=await seo.request.get(base+"/robots.txt",{maxRedirects:0});
+  assert.equal(robots.status(),200);
+  const rules=await robots.text();
+  assert.match(rules,/Disallow:\s*\/admin/);
+  assert.match(rules,/Disallow:\s*\/api\//);
+  assert.ok(rules.includes("Sitemap: "+new URL("/sitemap.xml",home.loc).href));
+  console.log("XML sitemap, reciprocal language alternates and crawler rules OK");
+ }finally{await seo.close();}
  for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:"block"});
   await context.route("**/*",route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
