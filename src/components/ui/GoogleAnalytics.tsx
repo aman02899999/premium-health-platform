@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { websiteIntent } from "@/lib/website-intent";
 import { GA_ID, gaEnabled, isPrivatePath, isValidGaId } from "@/lib/ga";
 
 /**
@@ -19,6 +20,23 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     (window as unknown as Record<string, unknown>)[`ga-disable-${GA_ID}`] = priv;
+  }, [priv]);
+
+  useEffect(() => {
+    if (!gaEnabled() || !isValidGaId(GA_ID) || priv) return;
+    const onClick = (e: MouseEvent) => {
+      try {
+        if (!(e.target instanceof Element)) return;
+        const link = e.target.closest("a[href]");
+        if (!link || isPrivatePath(location.pathname)) return;
+        const event = websiteIntent(link.getAttribute("href") ?? "", location.href);
+        if (!event) return;
+        const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
+        gtag?.("event", "website_intent_click", { intent: event.intent, surface: event.surface });
+      } catch { /* analytics must never interrupt navigation */ }
+    };
+    document.addEventListener("click", onClick, { capture: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
   }, [priv]);
 
   if (!gaEnabled() || !isValidGaId(GA_ID) || priv) return null;
