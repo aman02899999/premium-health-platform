@@ -24,6 +24,17 @@ export function parseEnv(text) {
   return out;
 }
 
+// This generator is used by the production Cloud Run deployment, not local staging.
+export function validateProductionPayments(env) {
+  const id = env.RAZORPAY_KEY_ID;
+  const secret = env.RAZORPAY_KEY_SECRET;
+  if (!id && !secret) return; // Preserve deployments with checkout intentionally unconfigured.
+  if (!id || !secret) throw new Error("APP_ENV requires both Razorpay credentials when checkout is configured");
+  if (!/^rzp_live_[A-Za-z0-9]+$/.test(id)) {
+    throw new Error("Production deployment requires a live Razorpay key ID; use test keys in staging");
+  }
+}
+
 // Cloud Run sets these itself or they must not be overridden.
 const RESERVED = new Set(["PORT", "K_SERVICE", "K_REVISION", "K_CONFIGURATION"]);
 
@@ -36,6 +47,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   if (!dir) throw new Error("usage: node scripts/cloud-run-env.mjs <out-dir>");
   const env = parseEnv(process.env.APP_ENV ?? "");
   for (const need of ["DATABASE_URL", "CRON_SECRET"]) if (!env[need]) throw new Error(`APP_ENV is missing ${need}`);
+  validateProductionPayments(env);
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, "appenv.sh"), toShell(env), { mode: 0o600 });
   writeFileSync(path.join(dir, "env.yaml"), toYaml(env), { mode: 0o600 });
