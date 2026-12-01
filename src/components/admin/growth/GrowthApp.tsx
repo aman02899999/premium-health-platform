@@ -22,7 +22,8 @@ type Msg = { id: string; createdAt: string; channel: string; to: string; toName:
 type DietOrder = { id: string; createdAt: string; name: string; phone: string; email: string | null; amountPaise: number; intake: DietIntake; paidAt: string | null; stage: "new" | "draft_ready" | "in_progress" | "sent" | "refunded"; sentAt: string | null; plan: string; planPath: string | null; planGeneratedAt: string | null ; userId?: string | null; extraGenerations?: number; accessUntil?: string | null; revokedAt?: string | null; versions?: { id: string; version: number; createdAt: string; source: string; status: "draft" | "sent" | "rejected" }[]; entitlement?: { allowed: number; used: number; remaining: number; accessUntil: string; nextAt: string | null; reason: string } };
 type Reward = { id: string; createdAt: string; referrer: string; referrerCode: string; referred: string; days: number };
 type Unapplied = { razorpayOrderId: string; name: string; phone: string; planName: string; duration: string; paidAt: string };
-type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
+type UniqueProspects = { prospects: number; repeatEnquiries: number; joined: number; excludedEnquiries: number };
+type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; uniqueProspects?: UniqueProspects | null; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
 type Tab = "today" | "marketing" | "social" | "messages" | "members" | "leads" | "diet" | "referrals";
 
 const KIND: Record<string, string> = {
@@ -754,7 +755,7 @@ function Leads({ data, act }: { data: Data; act: Act }) {
           </button>
         ))}
       </div>
-      <FunnelBoard rows={data.funnel ?? []} />
+      <FunnelBoard rows={data.funnel ?? []} uniqueProspects={data.uniqueProspects} />
       <p className="text-xs text-white/45">
         Leads who picked a trial time get a confirmation and a reminder on the morning of the trial. After the trial, mark <b>Came</b> (they get the plans the next day and a last nudge on day 4) or <b>No-show</b> (they get a link to pick a new time). Leads without a time get follow-ups on day 2 and day 5. Mark them joined or lost to stop the follow-ups.
       </p>
@@ -801,7 +802,7 @@ function Leads({ data, act }: { data: Data; act: Act }) {
 }
 
 /** Last 30 days, enquiry to member, by source. */
-function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
+function FunnelBoard({ rows, uniqueProspects }: { rows: FunnelRow[]; uniqueProspects?: UniqueProspects | null }) {
   const t = funnelTotals(rows);
   const leak = biggestLeak(t);
   const stages = [
@@ -845,6 +846,28 @@ function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
           <p className="mt-1 text-xs text-white/60">Includes recorded desk joins; not a unique-customer conversion rate.</p>
         </div>
       </div>
+      <section aria-label="Unique prospect analytics" className="mt-5 rounded-2xl border border-[#e5c78b]/20 bg-black/20 p-4">
+        <h3 className="text-sm font-bold text-white">Unique prospect analytics</h3>
+        <p className="mt-1 text-xs text-white/65">Last 30 days of enquiries, grouped by the last ten digits of the recorded phone number. This estimates distinct prospects, not verified identities.</p>
+        {uniqueProspects ? (
+          <>
+            <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                { label: "Unique prospects", value: uniqueProspects.prospects },
+                { label: "Repeat enquiries", value: uniqueProspects.repeatEnquiries },
+                { label: "Unique prospects joined", value: uniqueProspects.joined },
+                { label: "Prospect conversion rate", value: pct(uniqueProspects.joined, uniqueProspects.prospects) },
+              ].map(metric => (
+                <div key={metric.label} className="rounded-xl border border-white/10 p-3">
+                  <dt className="text-xs text-white/70">{metric.label}</dt>
+                  <dd className="mt-1 font-display text-2xl tabular-nums text-[#f5dfb6]">{typeof metric.value === "number" ? metric.value.toLocaleString("en-IN") : metric.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-white/65">Excluded enquiries with fewer than ten phone digits or no number: {uniqueProspects.excludedEnquiries.toLocaleString("en-IN")}. Shared phone numbers can represent multiple people.</p>
+          </>
+        ) : <p className="mt-3 text-sm text-white/65">Unique prospect analytics are currently unavailable.</p>}
+      </section>
       <h3 className="mt-6 text-sm font-bold text-white">Breakdown by lead source</h3>
       {/* Phones: one line per source, so Came and Joined don't hide off-screen. */}
       <ul className="mt-2 space-y-1 text-xs text-white/75 sm:hidden">
