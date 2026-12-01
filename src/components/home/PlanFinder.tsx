@@ -92,7 +92,7 @@ export function PlanFinder({ plans, payOnline = false }: { plans: OfferPlan[]; p
               )}
             </div>
             <div className="flex flex-wrap gap-2 sm:flex-col">
-              <Link href="/?utm_source=plan_finder&utm_medium=cta&utm_campaign=free_trial#trial" className="btn-brand" inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold">
+              <Link href="/?utm_source=plan_finder&utm_medium=cta&utm_campaign=free_trial#trial" className="btn-brand inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold">
                 Free trial first <ArrowRight className="h-4 w-4" />
               </Link>
               {payOnline && (
