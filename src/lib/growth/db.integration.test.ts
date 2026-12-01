@@ -225,6 +225,21 @@ describe.skipIf(!url)("growth automation on a real database", () => {
     ]);
   });
 
+  it("counts unique phone-based prospects and joins without counting repeat enquiries twice", async () => {
+    await pool.query(`insert into public.leads (name, phone, source, status, created_at) values
+      ('Test A', '9811100001', 'home', 'new', now() - interval '5 days'),
+      ('Test A', '+91 98111 00001', 'contact', 'joined', now() - interval '3 days'),
+      ('Test B', '9811100002', 'home', 'new', now() - interval '4 days'),
+      ('Test C', '12345', 'home', 'new', now() - interval '1 day'),
+      ('Old lead', '9811100003', 'home', 'joined', now() - interval '40 days')`);
+    expect(await leads.uniqueProspectSummary(30)).toEqual({
+      prospects: 2, repeatEnquiries: 1, joined: 1, excludedEnquiries: 1,
+    });
+    expect(await leads.uniqueProspectSummary(0)).toEqual({
+      prospects: 0, repeatEnquiries: 0, joined: 0, excludedEnquiries: 0,
+    });
+  });
+
   it("attributes each paid membership to only the latest eligible enquiry", async () => {
     await pool.query(`insert into public.leads (name, phone, source, created_at) values
       ('Test A', '9811100001', 'home', now() - interval '5 days'),
