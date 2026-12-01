@@ -138,7 +138,7 @@ jobs:
         run: |
           set -euo pipefail
           WORK="$RUNNER_TEMP/rfc-browser"
-          mkdir -p "$WORK"
+          mkdir -p "$WORK" "$RUNNER_TEMP/rfc-visual-qa"
           npm install --prefix "$WORK" --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
           cp scripts/e2e/premium-browser.mjs "$WORK/"
           docker pull mcr.microsoft.com/playwright:v1.56.1-noble
@@ -149,4 +149,15 @@ jobs:
             sleep 2
           done
           docker run --rm --network container:rfc-browser-app --shm-size=512m \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e RFC_SCREENSHOT_DIR=/screenshots \
+            -v "$RUNNER_TEMP/rfc-visual-qa:/screenshots" \
             -v "$WORK:/work:ro" -w /work mcr.microsoft.com/playwright:v1.56.1-noble node premium-browser.mjs
+
+      - name: Upload visual QA screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rfc-visual-qa
+          path: ${{ runner.temp }}/rfc-visual-qa/*.png
+          if-no-files-found: warn
+          retention-days: 7
