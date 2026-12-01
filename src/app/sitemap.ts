@@ -9,6 +9,7 @@ import { BOOKS } from "@/lib/library/catalog";
 import { getCatalog, shopOpen } from "@/lib/shop/server";
 import { listPosts as listShopPosts } from "@/lib/shop/store";
 import healthSitemap from "./(health)/health/sitemap";
+import { hiGymLanguages } from "@/lib/content/hindi-gym";
 
 export const revalidate = 86400; // 1 day: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
@@ -58,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/delivery-policy", 0.2, "yearly"],
   ];
   return [
-    ...pages.map(([path, priority, changeFrequency]) => ({ url: absoluteUrl(path), ...(latest && datedByPosts.has(path) ? { lastModified: latest } : {}), priority, changeFrequency })),
+    ...pages.map(([path, priority, changeFrequency]) => ({ url: absoluteUrl(path), ...(latest && datedByPosts.has(path) ? { lastModified: latest } : {}), ...(["/", "/hi/gym"].includes(path) ? { alternates: { languages: hiGymLanguages() } } : {}), priority, changeFrequency })),
     ...EXERCISES.map((e) => ({ url: absoluteUrl(`/exercises/${e.slug}`), priority: 0.6, changeFrequency: "yearly" as const })),
     ...BOOKS.map((b) => ({ url: absoluteUrl(`/library/${b.slug}`), priority: 0.6, changeFrequency: "monthly" as const })),
     ...DIET_PLANS.map((p) => ({ url: absoluteUrl(`/diet-plans/${p.slug}`), priority: 0.7, changeFrequency: "monthly" as const })),
