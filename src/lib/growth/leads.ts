@@ -153,6 +153,33 @@ export async function funnelBySource(days = 30): Promise<FunnelRow[]> {
   return rows.map((r) => ({ source: r.source, leads: r.leads, booked: r.booked, came: r.came, joined: r.joined, onlineRupees: Number(r.paise) / 100 }));
 }
 
+/** Unique prospects in the enquiry cohort, grouped by normalized ten-digit phone.
+ * Invalid or incomplete numbers are excluded rather than merged into a single prospect.
+ * This measures phone-based identity, not verified individual identity.
+ */
+export async function uniqueProspectSummary(days = 30): Promise<{ prospects: number; repeatEnquiries: number; joined: number; excludedEnquiries: number }> {
+  const { rows } = await pool.query<{ prospects: number; repeat_enquiries: number; joined: number; excluded: number }>(
+    `with cohort as (
+       select l.*, right(regexp_replace(l.phone, '\\D', '', 'g'), 10) as p10
+         from public.leads l where l.created_at >= now() - make_interval(days => $1)
+     ), valid as (
+       select p10, count(*)::int as enquiries,
+              bool_or(status = 'joined' or exists (
+                select 1 from public.members m where m.phone = cohort.p10
+                  and m.start_on >= (cohort.created_at at time zone 'Asia/Kolkata')::date
+              )) as joined
+         from cohort where length(p10) = 10 group by p10
+     )
+     select count(*)::int as prospects,
+            coalesce(sum(enquiries - 1), 0)::int as repeat_enquiries,
+            count(*) filter (where joined)::int as joined,
+            (select count(*)::int from cohort where length(p10) <> 10 or p10 is null) as excluded
+       from valid`, [days],
+  );
+  const r = rows[0];
+  return { prospects: r.prospects, repeatEnquiries: r.repeat_enquiries, joined: r.joined, excludedEnquiries: r.excluded };
+}
+
 export async function getLead(id: string): Promise<(PipelineLead & { email: string | null; interest: string; marketing: boolean }) | null> {
   const { rows } = await pool.query<Row & { marketing_consent_at: Date | null }>(`select ${COLUMNS}, marketing_consent_at from public.leads where id = $1`, [id]);
   const r = rows[0];
