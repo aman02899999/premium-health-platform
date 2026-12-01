@@ -137,7 +137,9 @@ export async function funnelBySource(days = 30): Promise<FunnelRow[]> {
        select l.source, l.trial_at, l.showed_up, l.status,
               l.status = 'joined' or exists (select 1 from public.members m where m.phone = l.p10 and m.start_on >= (l.created_at at time zone 'Asia/Kolkata')::date) as joined,
               coalesce((select sum(o.amount_paise) from public.membership_orders o
-                         where o.status = 'paid' and right(regexp_replace(o.phone, '\\D', '', 'g'), 10) = l.p10 and o.paid_at >= l.created_at), 0) as paise
+                         where o.status = 'paid' and right(regexp_replace(o.phone, '\\D', '', 'g'), 10) = l.p10 and o.paid_at >= l.created_at
+                           and not exists (select 1 from l newer where newer.p10 = l.p10
+                             and newer.created_at <= o.paid_at and (newer.created_at, newer.id) > (l.created_at, l.id))), 0) as paise
          from l
      )
      select coalesce(nullif(source, ''), 'website') as source, count(*)::int as leads,
