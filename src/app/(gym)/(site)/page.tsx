@@ -87,7 +87,7 @@ export default async function HomePage() {
           so phones paint the photo straight away (the old three.js dumbbell is no longer loaded on home). */}
       <section aria-label="Royal Fitness Club" className="relative isolate min-h-[100svh] overflow-hidden bg-[#080f1a]">
         <div className="absolute inset-x-0 top-0 -z-20 h-[64svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[66%]">
-          <SmartImage src={heroImage} alt={`${founder}, founder and head coach, training at ${b.name}`} priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-[center_25%] saturate-[.85] contrast-[1.08]" />
+          <SmartImage src={heroImage} alt={`${founder}, founder and head coach, training at ${b.name}`} priority sizes="(min-width: 1024px) 58vw, 100vw" className="rfc-cinematic-photo object-[center_25%] saturate-[.85] contrast-[1.08]" />
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_38%,rgba(6,17,28,.55)_62%,rgba(6,17,28,.15)_100%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_0%,var(--color-ink)_40%,rgba(6,17,28,.7)_56%,rgba(6,17,28,.1)_80%,rgba(6,17,28,.35)_100%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-56 bg-gradient-to-t from-ink to-transparent lg:block" />
@@ -168,7 +168,7 @@ export default async function HomePage() {
               { href: "/membership?utm_source=homepage&utm_medium=journey&utm_campaign=membership", title: "Become a member", text: "Compare current membership plans and choose a training schedule that suits you.", label: "View memberships", icon: Dumbbell, tag: "02 / Train at Royal" },
               { href: "/health/premium?utm_source=homepage&utm_medium=journey&utm_campaign=global_coaching", title: "Coaching from home", text: "Explore personal training and nutrition programmes. Ask about international availability.", label: "Explore online coaching", icon: Globe2, tag: "03 / Train anywhere" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} className="group relative isolate flex min-h-[250px] min-w-0 flex-col overflow-hidden rounded-2xl border border-[#c8a56b]/25 bg-gradient-to-br from-[#233549] via-[#111b2a] to-[#090f19] p-6 shadow-[0_14px_0_-9px_#09101b,0_24px_40px_-24px_#000] transition-colors hover:border-[#e5c78b]/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e5c78b]">
+              <Link key={item.href} href={item.href} className="rfc-cinematic-card group relative isolate flex min-h-[250px] min-w-0 flex-col overflow-hidden rounded-2xl border border-[#c8a56b]/25 bg-gradient-to-br from-[#233549] via-[#111b2a] to-[#090f19] p-6 shadow-[0_14px_0_-9px_#09101b,0_24px_40px_-24px_#000] transition-colors hover:border-[#e5c78b]/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e5c78b]">
                 <span aria-hidden className="absolute -right-5 -top-5 text-[#e5c78b]/[.045]"><item.icon className="h-40 w-40"/></span>
                 <span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#e5c78b]">{item.tag}</span>
                 <span className="mt-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[#e5c78b]/35 bg-[#e5c78b]/10 shadow-[inset_0_1px_0_#ffffff22,0_6px_12px_#0005]"><item.icon aria-hidden className="h-6 w-6 text-[#e5c78b]" /></span>
