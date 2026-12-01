@@ -12,6 +12,27 @@ try {
   const see=async locator=>{await locator.waitFor({state:"visible",timeout:15000});};
   const press=async (scope,name)=>{const button=scope.getByRole("button",{name,exact:true});await button.click();};
   await go("/");
+  // Decorative chapter lighting must not intercept input or obscure content.
+  const chapters=page.locator(".rfc-chapter-light");
+  assert.equal(await chapters.count(),3);
+  for(const chapter of await chapters.all()){
+   const style=await chapter.evaluate(el=>{
+    const s=getComputedStyle(el,"::before");
+    return {pointerEvents:s.pointerEvents,animation:s.animationName,opacity:Number(s.opacity)};
+   });
+   assert.equal(style.pointerEvents,"none");
+   assert.ok(style.opacity>=0 && style.opacity<=1);
+   if(width<1024) assert.equal(style.animation,"none");
+   else if(await page.evaluate(()=>CSS.supports("animation-timeline: view()"))) assert.equal(style.animation,"rfc-chapter-glow");
+  }
+  await page.emulateMedia({reducedMotion:"reduce"});
+  for(const chapter of await chapters.all()){
+   const style=await chapter.evaluate(el=>{const s=getComputedStyle(el,"::before");return {animation:s.animationName,opacity:Number(s.opacity)};});
+   assert.equal(style.animation,"none");
+   assert.ok(Math.abs(style.opacity-.65)<.01);
+  }
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  console.log(width+"px cinematic chapter lighting OK");
   // The current homepage mounts the WebGL scene only after an explicit opt-in.
   const showcase=page.locator('section[aria-labelledby="rfc-immersive-heading"]');
   const open3D=showcase.getByRole("button",{name:"Explore interactive 3D",exact:true});
