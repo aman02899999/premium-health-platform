@@ -12,11 +12,13 @@ try {
  try {
   const response=await seo.request.get(base+"/sitemap.xml",{maxRedirects:0});
   assert.equal(response.status(),200);
+  assert.match(response.headers()["content-type"] ?? "", /^(?:application|text)\/xml\b/i);
   const xml=await response.text();
   const page=await seo.newPage();
   const entries=await page.evaluate(xml=>{
    const doc=new DOMParser().parseFromString(xml,"application/xml");
-   if(doc.querySelector("parsererror")) throw new Error("Invalid sitemap XML");
+   const parseError=doc.querySelector("parsererror div");
+   if(doc.querySelector("parsererror")) throw new Error(`Invalid sitemap XML: ${parseError?.textContent?.trim() || "no parser details"}`);
    return Array.from(doc.getElementsByTagNameNS("*","url")).map(entry=>({
     loc:entry.getElementsByTagNameNS("*","loc")[0]?.textContent,
     links:Array.from(entry.getElementsByTagNameNS("*","link")).map(link=>[link.getAttribute("hreflang"),link.getAttribute("href")])
