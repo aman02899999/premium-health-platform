@@ -86,7 +86,7 @@ export default async function HomePage() {
       {/* Spotlight hero: the founder on the real gym floor, plus one CSS-3D offer card. No WebGL here,
           so phones paint the photo straight away (the old three.js dumbbell is no longer loaded on home). */}
       <section aria-label="Royal Fitness Club" className="relative isolate min-h-[100svh] overflow-hidden bg-[#080f1a]">
-        <div className="absolute inset-x-0 top-0 -z-20 h-[64svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[66%]">
+        <div className="absolute inset-x-0 top-0 -z-20 h-[48svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[66%]">
           <SmartImage src={heroImage} alt={`${founder}, founder and head coach, training at ${b.name}`} priority sizes="(min-width: 1024px) 58vw, 100vw" className="rfc-cinematic-photo object-[center_25%] saturate-[.85] contrast-[1.08]" />
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_38%,rgba(6,17,28,.55)_62%,rgba(6,17,28,.15)_100%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_0%,var(--color-ink)_40%,rgba(6,17,28,.7)_56%,rgba(6,17,28,.1)_80%,rgba(6,17,28,.35)_100%)]" />
@@ -96,7 +96,7 @@ export default async function HomePage() {
         <div aria-hidden className="pointer-events-none absolute right-[6%] top-[20%] hidden h-[60%] w-[35%] rounded-[50%] border border-[#d6ab6620] lg:block" />
         <span aria-hidden className="hero-93 pointer-events-none absolute -z-10 hidden select-none lg:block">93</span>
 
-        <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-4 pb-16 pt-[44svh] sm:px-6 lg:justify-center lg:pb-24 lg:pt-40">
+        <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-4 pb-28 pt-[27svh] sm:px-6 lg:justify-center lg:pb-24 lg:pt-40">
           <div className="max-w-2xl">
             <div className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.3em] text-[#e5c78b]"><span aria-hidden className="h-px w-8 bg-[#e5c78b]"/>Royal Fitness / Performance Club</div>
             <Reveal>
@@ -114,7 +114,7 @@ export default async function HomePage() {
             <Reveal delay={200}>
               <p className="mt-6 max-w-xl text-lg text-white/75 sm:text-xl">{c.hero.subtitle}</p>
             </Reveal>
-            <Reveal delay={300} className="mt-9 flex flex-wrap gap-3">
+            <Reveal delay={300} className="mt-6 flex flex-wrap gap-3 lg:mt-9">
               <Link href="#trial" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#f4dfb7] via-[#e5c78b] to-[#c49a60] px-7 py-4 text-base font-bold text-[#101827] shadow-[0_12px_40px_-15px_#e5c78b] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 {c.hero.primaryCta} <ArrowRight className="h-5 w-5" />
               </Link>
@@ -123,7 +123,7 @@ export default async function HomePage() {
               </Link>
             </Reveal>
             <Link href="/health/premium?utm_source=homepage&utm_medium=hero&utm_campaign=global_coaching" className="mt-4 inline-flex items-center gap-2 rounded-full border border-sky/40 bg-ink/60 px-5 py-3 text-sm font-bold text-sky hover:border-sky focus-visible:outline-2 focus-visible:outline-sky"><Globe2 aria-hidden className="h-4 w-4" /> Online coaching from home <ArrowRight aria-hidden className="h-4 w-4" /></Link>
-            <Reveal delay={400} className="mt-10">
+            <Reveal delay={400} className="mt-6 lg:mt-10">
               <RatingBadge value={b.rating.value} count={b.rating.count} source={b.rating.source} href={/google/i.test(b.rating.source) ? b.googleMapsUrl : undefined} />
             </Reveal>
           </div>
