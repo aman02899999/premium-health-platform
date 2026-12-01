@@ -230,7 +230,7 @@ describe.skipIf(!url)("growth automation on a real database", () => {
       ('Test A', '9811100001', 'home', 'new', now() - interval '5 days'),
       ('Test A', '+91 98111 00001', 'contact', 'joined', now() - interval '3 days'),
       ('Test B', '9811100002', 'home', 'new', now() - interval '4 days'),
-      ('Test C', '12345', 'home', 'new', now() - interval '1 day'),
+      ('Test C', '12345 6789', 'home', 'new', now() - interval '1 day'),
       ('Old lead', '9811100003', 'home', 'joined', now() - interval '40 days')`);
     expect(await leads.uniqueProspectSummary(30)).toEqual({
       prospects: 2, repeatEnquiries: 1, joined: 1, excludedEnquiries: 1,
