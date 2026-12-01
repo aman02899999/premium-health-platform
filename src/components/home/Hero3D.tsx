@@ -72,7 +72,7 @@ export default function Hero3D({ onReadyChange }: { onReadyChange?: (ready: bool
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.24;
     mount.appendChild(renderer.domElement);
     renderer.domElement.setAttribute("aria-hidden", "true");
 
@@ -83,6 +83,7 @@ export default function Hero3D({ onReadyChange }: { onReadyChange?: (ready: bool
     room.dispose();
     const envTex = envTarget.texture;
     scene.environment = envTex;
+    scene.environmentIntensity = 1.15;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.set(0, 0.4, small ? 8.2 : 7.2);
@@ -91,8 +92,8 @@ export default function Hero3D({ onReadyChange }: { onReadyChange?: (ready: bool
       ? new THREE.MeshStandardMaterial({ color: 0xc39b52, metalness: 0.85, roughness: 0.28 })
       : new THREE.MeshPhysicalMaterial({ color: 0xc39b52, metalness: 0.85, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.15 });
     const navy = lite
-      ? new THREE.MeshStandardMaterial({ color: 0x101d31, metalness: 0.45, roughness: 0.3 })
-      : new THREE.MeshPhysicalMaterial({ color: 0x101d31, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
+      ? new THREE.MeshStandardMaterial({ color: 0x263c54, metalness: 0.4, roughness: 0.34 })
+      : new THREE.MeshPhysicalMaterial({ color: 0x263c54, metalness: 0.4, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.12 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xe6e6ee, metalness: 1, roughness: 0.12 });
 
     const rig = new THREE.Group();
@@ -151,6 +152,10 @@ export default function Hero3D({ onReadyChange }: { onReadyChange?: (ready: bool
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(3, 4, 5);
     scene.add(key);
+    // Broad cool fill brings out the dark plate faces without additional geometry or shadows.
+    const fill = new THREE.DirectionalLight(0xc3dcff, 1.45);
+    fill.position.set(-4, 2, 4);
+    scene.add(fill);
     const rimLight = new THREE.PointLight(0xffc378, 30, 12);
     rimLight.position.set(-3, -1, -2);
     scene.add(rimLight);
