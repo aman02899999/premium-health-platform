@@ -48,7 +48,7 @@ export default async function MembershipPage() {
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">Compare current single and couple memberships, explore what each plan includes, and choose the duration that suits your routine. Your first session is free.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="#membership-options" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#f4dfb7] to-[#c49a60] px-6 py-3 text-sm font-bold text-[#101827] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Compare plans <ArrowRight aria-hidden className="h-4 w-4"/></a>
-            <Link href="/contact#trial" className="inline-flex min-h-12 items-center rounded-full border border-[#e5c78b]/45 px-6 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Book a free trial</Link>
+            <Link href="/?utm_source=membership&utm_medium=cta&utm_campaign=free_trial#trial" className="inline-flex min-h-12 items-center rounded-full border border-[#e5c78b]/45 px-6 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Book a free trial</Link>
           </div>
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
             {[
@@ -59,7 +59,7 @@ export default async function MembershipPage() {
           </div>
         </div>
       </section>
-      <section id="membership-options" aria-labelledby="membership-options-heading" className="mx-auto max-w-7xl scroll-mt-32 px-4 py-12 sm:px-6">
+      <section id="membership-options" aria-labelledby="membership-options-heading" className="rfc-chapter-light mx-auto max-w-7xl scroll-mt-32 px-4 py-12 sm:px-6">
         <h2 id="membership-options-heading" className="font-display mb-6 text-center text-3xl text-white sm:text-4xl">Find your membership</h2>
         <PlanFinder plans={plans} payOnline={razorpayConfigured()} />
         <PlanGrid plans={plans} note={c.planNote} payOnline={razorpayConfigured()} />
