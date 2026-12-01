@@ -151,7 +151,7 @@ export default async function HomePage() {
       <QuickLinks tiles={quickTiles} />
 
       {/* ---------- CUSTOMER JOURNEYS ---------- */}
-      <section aria-labelledby="journey-heading" className="mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6">
+      <section aria-labelledby="journey-heading" className="rfc-chapter-light mx-auto max-w-7xl px-4 pb-8 pt-16 sm:px-6">
         <div className="relative isolate overflow-hidden rounded-[2rem] border border-[#c8a56b]/25 bg-[#0a111c] p-5 sm:p-10">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_0%,#263a50,transparent_58%)]"/>
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -207,7 +207,7 @@ export default async function HomePage() {
 
       {/* ---------- VIDEOS ---------- */}
       {/* YouTube + Instagram, playable on the page. Pictures until tapped, so the page stays fast. */}
-      <section id="videos" className="cv-auto mx-auto max-w-7xl scroll-mt-28 px-4 py-16 sm:px-6">
+      <section id="videos" className="rfc-chapter-light cv-auto mx-auto max-w-7xl scroll-mt-28 px-4 py-16 sm:px-6">
         <SectionHeading eyebrow="Watch & learn" title="Free videos from" highlight="our coaches" intro="Myth busters, diet tips and workouts in easy Hinglish. Tap any video to watch it right here." />
         <SocialVideos tone="dark" instagramHandle={b.instagram} />
       </section>
@@ -378,7 +378,7 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- TRIAL CTA ---------- */}
-      <section id="trial" className="cv-auto mx-auto max-w-7xl scroll-mt-28 px-4 py-16 sm:px-6">
+      <section id="trial" className="rfc-chapter-light cv-auto mx-auto max-w-7xl scroll-mt-28 px-4 py-16 sm:px-6">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <SectionHeading center={false} eyebrow="Free trial" title="Your first workout is" highlight="on the house" intro="Leave your number and we'll call to fix a time that suits you. Or skip the form and WhatsApp us directly." />
