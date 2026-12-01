@@ -803,11 +803,37 @@ function Leads({ data, act }: { data: Data; act: Act }) {
 /** Last 30 days, enquiry to member, by source. */
 function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
   const t = funnelTotals(rows);
-  if (!t.leads) return null;
   const leak = biggestLeak(t);
+  const stages = [
+    { label: "Enquiries", count: t.leads, detail: "Recorded leads" },
+    { label: "Trial bookings", count: t.booked, detail: pct(t.booked, t.leads) + " of leads" },
+    { label: "Trial attendance", count: t.came, detail: pct(t.came, t.booked) + " of bookings" },
+    { label: "Membership joins", count: t.joined, detail: pct(t.joined, t.leads) + " of leads" },
+  ];
   return (
-    <div className="rounded-2xl bg-white/[.04] p-4 ring-1 ring-white/10">
-      <p className="text-sm font-bold">Funnel, last 30 days</p>
+    <section aria-label="Membership conversion scoreboard" className="rounded-3xl border border-[#e5c78b]/25 bg-gradient-to-br from-[#1d2c3d] to-[#101925] p-4 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-widest text-[#e5c78b]">Sales performance · last 30 days</p>
+      <h2 className="mt-1 font-display text-2xl text-white">Membership conversion scoreboard</h2>
+      <p className="mt-2 text-xs text-white/70">Recorded lead outcomes, not website clicks. Customers may join without attending a trial.</p>
+      {!t.leads && <p className="mt-3 text-sm text-white/70">No recorded leads in this period. Conversion rates are unavailable.</p>}
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stages.map(stage => (
+          <div key={stage.label} className="rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4">
+            <p className="text-xs font-semibold text-white/75">{stage.label}</p>
+            <p className="mt-2 font-display text-3xl tabular-nums text-[#f5dfb6]">{stage.count.toLocaleString("en-IN")}</p>
+            <p className="mt-1 text-xs text-white/65">{stage.detail}</p>
+            <div aria-hidden className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-[#e5c78b]" style={{width: `${t.leads ? Math.max(0, Math.min(100, stage.count / t.leads * 100)) : 0}%`}} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-white/55">Bars show counts relative to all enquiries, capped at 100% for display.</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5c78b]/20 bg-black/20 p-4">
+        <div><p className="text-sm font-semibold">Attributed online payments</p><p className="text-xs text-white/60">Excludes unrecorded desk payment amounts.</p></div>
+        <p className="font-display text-2xl text-[#f5dfb6]">{rupees(t.onlineRupees * 100)}</p>
+      </div>
+      <h3 className="mt-6 text-sm font-bold text-white">Breakdown by lead source</h3>
       {/* Phones: one line per source, so Came and Joined don't hide off-screen. */}
       <ul className="mt-2 space-y-1 text-xs text-white/75 sm:hidden">
         {funnelLines(rows)
@@ -850,9 +876,9 @@ function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
           </tbody>
         </table>
       </div>
-      {leak && <p className="mt-2 text-xs text-amber-200">Biggest leak: {leak}</p>}
+      {leak && <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-400/10 p-3 text-sm text-amber-100">Suggested follow-up: {leak}</p>}
       <p className="mt-1 text-[11px] text-white/40">“Came” counts only trials the desk marked. “Joined” includes desk joins with the same mobile number; desk payments have no amount here.</p>
-    </div>
+    </section>
   );
 }
 
