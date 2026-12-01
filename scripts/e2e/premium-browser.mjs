@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const base="http://127.0.0.1:8080";
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 try {
  for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:"block"});
@@ -12,6 +12,16 @@ try {
   const see=async locator=>{await locator.waitFor({state:"visible",timeout:15000});};
   const press=async (scope,name)=>{const button=scope.getByRole("button",{name,exact:true});await button.click();};
   await go("/");
+  const canvas=page.locator("[data-hero-3d] canvas");
+  await see(canvas);
+  assert.equal(await canvas.getAttribute("aria-hidden"),"true");
+  await page.waitForFunction(()=>{const c=document.querySelector("[data-hero-3d] canvas");return c && c.width>1 && c.height>1;});
+  // Synthetic events exercise application recovery handlers, not a physical GPU reset.
+  await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
+  await canvas.waitFor({state:"hidden"});
+  await canvas.evaluate(c=>c.dispatchEvent(new Event("webglcontextrestored")));
+  await see(canvas);
+  console.log(width+"px hero graphics context events OK");
   const global=page.getByRole("link",{name:"Online coaching from home",exact:true});
   await see(global);
   assert.equal(new URL(await global.getAttribute("href"),base).pathname,"/health/premium");
