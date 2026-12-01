@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Crown, Dumbbell, Globe2, MapPin, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { GlobalGlobe } from "@/components/home/GlobalGlobe";
+import { SITE } from "@/health/lib/site";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { Breadcrumbs } from "@/health/components/ui";
 import { DIET_PLANS } from "@/lib/growth/config";
 import { nurtureBusiness } from "@/lib/growth/daily";
 
 export const revalidate = 86400; // 1 day: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
+const title = "Online Fitness & Nutrition Coaching | Royal Fitness Club";
+const description = "Explore personalised Indian nutrition and workout coaching from Royal Fitness Club. Compare programmes or enquire about remote coaching, payment options and check-in timings from your country.";
+const canonical = SITE.url + "/health/premium";
 export const metadata: Metadata = {
-  title: "Online Fitness & Nutrition Coaching | Royal Fitness Club",
-  description: "Explore personal diet and workout coaching from Royal Fitness Club. Enquire about remote coaching from your country, or compare our Indian programmes.",
-  alternates: { canonical: "/health/premium" },
+  title: { absolute: title },
+  description,
+  alternates: { canonical },
+  openGraph: { type: "website", url: canonical, title, description, siteName: "Royal Fitness Club", locale: "en_IN", images: [{url: "/opengraph-image", width: 1200, height: 630, alt: "Royal Fitness Club"}] },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
 };
 
 // Where the visit came from, so Growth → Leads and Razorpay notes show the health site sent it.
@@ -28,6 +35,18 @@ export default async function PremiumPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      <JsonLd data={[
+        { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE.url + "/health" },
+          { "@type": "ListItem", position: 2, name: "Online coaching", item: canonical }
+        ] },
+        { "@context": "https://schema.org", "@type": "Service", "@id": canonical + "#service",
+          name: "Online fitness and nutrition coaching", description, url: canonical,
+          serviceType: "Personal fitness and nutrition coaching",
+          provider: { "@type": "Organization", name: gym, url: SITE.url },
+          availableChannel: { "@type": "ServiceChannel", serviceUrl: canonical }
+        }
+      ]} />
       <Breadcrumbs items={[{ label: "Home", href: "/health" }, { label: "Premium" }]} />
 
       <div className="relative isolate mt-3 overflow-hidden rounded-[2rem] border border-[#e5c78b]/30 bg-[#080f1b] p-6 text-white shadow-2xl sm:p-10 lg:p-16">
