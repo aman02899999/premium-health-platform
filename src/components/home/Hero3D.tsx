@@ -49,7 +49,7 @@ function buildDumbbell(red: THREE.Material, navy: THREE.Material, chrome: THREE.
   return group;
 }
 
-export default function Hero3D() {
+export default function Hero3D({ onReadyChange }: { onReadyChange?: (ready: boolean) => void }) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -156,6 +156,12 @@ export default function Hero3D() {
     scene.add(rimLight);
 
     let contextLost = false;
+    let ready = false;
+    const markReady = (next: boolean) => {
+      if (ready === next) return;
+      ready = next;
+      onReadyChange?.(next);
+    };
     let redrawStill: (() => void) | undefined;
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = mount;
@@ -207,7 +213,10 @@ export default function Hero3D() {
         o.mesh.rotation.x = t * 2;
       });
       dust.rotation.y = t * 0.02;
-      if (!contextLost) renderer.render(scene, camera);
+      if (!contextLost) {
+        renderer.render(scene, camera);
+        markReady(true);
+      }
     };
     // If the device can't keep up (average frame over ~45 ms after warm-up), stop animating and
     // keep the last frame: a still hero beats a janky page that blocks taps and scrolling.
@@ -236,11 +245,13 @@ export default function Hero3D() {
       contextLost = true;
       cancelAnimationFrame(raf);
       renderer.domElement.style.visibility = "hidden";
+      markReady(false);
     };
     const onContextRestored = () => {
       contextLost = false;
       renderer.domElement.style.visibility = "";
       renderer.render(scene, camera);
+      markReady(true);
       if (!reduced && !frozen) loop();
     };
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
@@ -269,7 +280,7 @@ export default function Hero3D() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [onReadyChange]);
 
   return <div ref={mountRef} data-hero-3d className="absolute inset-0" />;
 }
