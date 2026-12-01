@@ -12,6 +12,12 @@ describe("setup checklist", () => {
     expect(flags({ FACEBOOK_PUBLISHING_PAUSED: "true" })).toMatchObject({ INSTAGRAM_ACCESS_TOKEN: true, FACEBOOK_PAGE_TOKEN: false, YOUTUBE_CLIENT_ID: true });
     expect(flags({ INSTAGRAM_PUBLISHING_PAUSED: "true", YOUTUBE_SHORTS: "off" })).toMatchObject({ INSTAGRAM_ACCESS_TOKEN: false, FACEBOOK_PAGE_TOKEN: true, YOUTUBE_CLIENT_ID: false });
     expect(flags({ YOUTUBE_CLIENT_SECRET: "" }).YOUTUBE_CLIENT_ID).toBe(false);
+    const checklist = setupChecklist({ ...env, FACEBOOK_PUBLISHING_PAUSED: "true", YOUTUBE_CLIENT_SECRET: "" });
+    expect(checklist).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: "INSTAGRAM_ACCESS_TOKEN", on: true, paused: false }),
+      expect.objectContaining({ key: "FACEBOOK_PAGE_TOKEN", on: false, paused: true }),
+      expect.objectContaining({ key: "YOUTUBE_CLIENT_ID", on: false, paused: false }),
+    ]));
     expect(JSON.stringify(setupChecklist(env))).not.toContain("test-secret");
   });
 
