@@ -21,7 +21,7 @@ function run(bin: string, args: string[], timeoutMs: number): Promise<void> {
   });
 }
 
-export async function encodeShort(frames: { scene: number; png: Buffer; seconds: number }[], music: Buffer | null): Promise<Buffer> {
+export async function encodeShort(frames: { scene: number; png: Buffer; seconds: number }[], music: Buffer | null, narration?: Buffer): Promise<Buffer> {
   const bin = ffmpegPath();
   if (!bin) throw new Error("ffmpeg is not available");
   const dir = await mkdtemp(join(tmpdir(), "short-"));
@@ -29,7 +29,9 @@ export async function encodeShort(frames: { scene: number; png: Buffer; seconds:
     await Promise.all(frames.map((f, i) => writeFile(join(dir, `f${i}.png`), f.png)));
     const track = music ? join(dir, "music.wav") : null;
     if (music && track) await writeFile(track, music);
-    const { graph, total } = shortFilterGraph(frames, !!track);
+    const voice = narration?.length ? join(dir, "narration.wav") : null;
+    if (voice && narration) await writeFile(voice, narration);
+    const { graph, total } = shortFilterGraph(frames, !!track, !!voice);
     const out = join(dir, "short.mp4");
     const args = [
       "-y",
@@ -37,12 +39,13 @@ export async function encodeShort(frames: { scene: number; png: Buffer; seconds:
       "error",
       ...frames.flatMap((_, i) => ["-i", join(dir, `f${i}.png`)]),
       ...(track ? ["-i", track] : ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]),
+      ...(voice ? ["-i", voice] : []),
       "-filter_complex",
       graph,
       "-map",
       "[vout]",
       "-map",
-      "[aout]",
+      voice ? "[mixed]" : "[aout]",
       "-t",
       total.toFixed(2),
       "-c:v",
