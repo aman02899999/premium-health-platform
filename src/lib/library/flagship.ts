@@ -45,10 +45,50 @@ export const DESI_RESET: Book = {
   sensitive: true,
 };
 
-export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET];
+export const DESI_MUSCLE_16: Book = {
+  volume: 101,
+  slug: "101-desi-muscle-16",
+  title: "Desi Muscle 16",
+  subtitle: "Gain clean muscle on Indian food: a 16-week plan for thin and skinny-fat beginners",
+  category: "Strength & Physique",
+  label: "Flagship Programme",
+  benefits: [
+    "A clean-surplus plan with vegetarian protein and 7 days of muscle meals",
+    "A 16-week gym and home plan with 24 illustrated moves",
+    "8 Ayurvedic kitchen recipes, a results roadmap and 35 cited sources",
+  ],
+  tier: "programme",
+  price: 999,
+  pages: 93,
+  chapters: [
+    "Why Thin Indians Struggle to Gain Muscle",
+    "How Muscle Actually Grows",
+    "Your Starting Numbers",
+    "The Clean Surplus",
+    "Vegetarian Protein That Works",
+    "The Gainer Plate and Liquid Calories",
+    "Seven Days of Muscle Meals",
+    "Supplements, Honestly",
+    "Ayurvedic Kitchen Support",
+    "The 16-Week Plan",
+    "The Exercise Library: 24 Moves, Muscle by Muscle",
+    "The Home and Hostel Version",
+    "Recovery: Sleep, Steps and Rest Days",
+    "Your 16-Week Results Roadmap",
+    "The 16-Week Tracker",
+    "Safety First: When to See a Doctor",
+    "Myths That Keep Indians Thin",
+    "After Week 16: Keep Growing",
+  ],
+  blurb:
+    "About 19% of Indian women and 16% of Indian men aged 15–49 are underweight (NFHS-5), and many more have thin arms and very little strength. This 93-page workbook is the system Royal Fitness Club uses to help them grow: a small, clean calorie surplus, protein from dal, paneer, soya, curd and eggs, homemade shakes instead of gainer tubs, a 16-week gym plan with a home and hostel version, an illustrated page for each of its 24 exercises with real-anatomy muscle maps, eight Ayurvedic kitchen recipes that support the plan, an honest supplements chapter, and a results roadmap with four checkpoints.",
+  sensitive: true,
+};
+
+export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET, DESI_MUSCLE_16];
 
 /** Each programme's own sales page. */
-export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset" };
+export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset", [DESI_MUSCLE_16.slug]: "/muscle" };
 
 /** The coached version of the Desi Reset, sold after a call (payment link from admin, not the cart). */
 export const DESI_RESET_COACHING = {

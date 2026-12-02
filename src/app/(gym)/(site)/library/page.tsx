@@ -78,7 +78,7 @@ export default async function LibraryPage() {
       <section id="premium" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <span className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest ${LEVELS.premium.badge}`}>Premium</span>
-          <h2 className="font-display text-3xl text-white">12-week programmes</h2>
+          <h2 className="font-display text-3xl text-white">Complete programmes</h2>
         </div>
         <ul className="grid gap-5 md:grid-cols-2">
           {FLAGSHIP_BOOKS.map((b) => (
@@ -106,7 +106,7 @@ export default async function LibraryPage() {
           ))}
           <li className="flex flex-col justify-center rounded-3xl border border-dashed border-white/15 p-6 text-white/60">
             <p className="font-display text-xl text-white">More programmes are on the way</p>
-            <p className="mt-2 text-sm">New 12-week programmes are added here as they are finished.</p>
+            <p className="mt-2 text-sm">New programmes are added here as they are finished.</p>
           </li>
         </ul>
       </section>
