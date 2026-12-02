@@ -61,7 +61,7 @@ export default function YogaPage() {
               </article>
             ))}
           </div>
-          <p className="mt-6 text-sm">Go deeper: <Link href="/health/diseases/type-2-diabetes" className="font-bold text-emerald-700 underline">diabetes + exercise</Link> · <Link href="/health/diseases/back-pain" className="font-bold text-emerald-700 underline">back pain</Link> · <Link href="/health/blog/yoga-blood-sugar-beginners" className="font-bold text-emerald-700 underline">yoga for sugar guide</Link> · <Link href="/health/yoga-timer" className="font-bold text-emerald-700 underline">yoga timer →</Link> · <Link href="/health/workout-builder" className="font-bold text-emerald-700 underline">workout builder →</Link></p>
+          <p className="mt-6 text-sm">Go deeper: <Link href="/health/diseases/type-2-diabetes" className="font-bold text-emerald-700 underline">diabetes + exercise</Link> · <Link href="/health/diseases/back-pain" className="font-bold text-emerald-700 underline">back pain</Link> · <Link href="/health/blog/yoga-blood-sugar-beginners" className="font-bold text-emerald-700 underline">yoga for sugar guide</Link> · <Link href="/health/yoga-timer" className="font-bold text-emerald-700 underline">yoga timer →</Link> · <Link href="/health/meditation" className="font-bold text-emerald-700 underline">meditation library →</Link> · <Link href="/health/workout-builder" className="font-bold text-emerald-700 underline">workout builder →</Link></p>
           <div className="mt-6 space-y-4">
             <AffiliateProducts limit={4} title="Yoga Mat + Blocks — Affiliate" />
             <LatestArticles limit={4} />

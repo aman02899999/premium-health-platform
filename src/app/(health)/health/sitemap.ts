@@ -21,7 +21,7 @@ const STATIC_ROUTES = [
   "/health/mens-health", "/health/child-health", "/health/mental-wellness", "/health/about", "/health/contact",
   "/health/privacy", "/health/terms", "/health/disclaimer", "/health/affiliate-disclosure",
   // Unique India pages — SEO important
-  "/health/thali-builder", "/health/millet-swap", "/health/india-risk", "/health/yoga-timer", "/health/ritucharya",
+  "/health/thali-builder", "/health/millet-swap", "/health/india-risk", "/health/yoga-timer", "/health/meditation", "/health/ritucharya",
   "/health/herb-interaction", "/health/barcode-scanner", "/health/child-growth", "/health/health-qa",
   "/health/live-advisory", "/health/dosha-meals", "/health/fasting-planner", "/health/hinglish-search",
   "/health/nutrition-tracker", "/health/workout-builder", "/health/food-database", "/health/health-search",

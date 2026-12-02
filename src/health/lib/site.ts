@@ -127,6 +127,7 @@ export const PRIMARY_NAV: NavItem[] = [
       { label: "Dosha Meals", href: "/health/dosha-meals", description: "Vata, pitta, kapha meal ideas" },
       { label: "Fasting Planner", href: "/health/fasting-planner", description: "Ekadashi, Navratri, intermittent" },
       { label: "Yoga Timer", href: "/health/yoga-timer", description: "Pranayama + Surya Namaskar" },
+      { label: "Meditation Library", href: "/health/meditation", description: "7 practices + 6 breathing techniques" },
       { label: "Ritucharya", href: "/health/ritucharya", description: "Seasonal routine with live weather" },
       { label: "Child Growth", href: "/health/child-growth", description: "Height and weight vs WHO median" },
       { label: "Live Advisory", href: "/health/live-advisory", description: "Weather, UV and seasonal alerts" },
