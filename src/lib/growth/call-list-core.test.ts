@@ -26,6 +26,25 @@ describe("call list", () => {
     expect(list[2].why).toBe("Replied to “Diwali offer”: “kitna hai”");
   });
 
+  it("scores actual engagement, recency and retry count without treating it as probability", () => {
+    const list = buildCallList([
+      sig({ contact: "recent-reply", at: h(2) }),
+      sig({ contact: "older-reply", at: h(24) }),
+      sig({ contact: "recent-click", type: "clicked", at: h(2) }),
+      sig({ contact: "older-click", type: "clicked", at: h(48) }),
+    ], new Map(), now);
+    expect(list.map(p => [p.contact, p.priorityScore, p.priority])).toEqual([
+      ["recent-reply", 94, "high"], ["older-reply", 85, "high"],
+      ["recent-click", 59, "medium"], ["older-click", 40, "low"],
+    ]);
+    const retried = buildCallList([sig({ at: h(48) })], new Map([["9811100001", facts({ calls: [{ at: h(24), outcome: "no-answer" }] })]]), now);
+    expect(retried[0]).toMatchObject({ tries: 1, priorityScore: 65, priority: "medium" });
+  });
+
+  it("rejects invalid and future engagement timestamps", () => {
+    expect(buildCallList([sig({ at: "invalid" }), sig({ contact: "future", at: h(-1) })], new Map(), now)).toEqual([]);
+  });
+
   it("drops anything older than 3 days", () => {
     expect(buildCallList([sig({ at: h(73) })], new Map(), now)).toEqual([]);
   });
