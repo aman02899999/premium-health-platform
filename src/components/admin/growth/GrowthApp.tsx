@@ -13,6 +13,8 @@ import type { SocialStatus } from "@/lib/social/automation";
 import type { KitText } from "@/lib/social/app-kit";
 import { Social } from "./Social";
 import { CallList } from "./CallList";
+import type { CustomerValue } from "@/lib/growth/customer-value";
+import { retentionSummary } from "@/lib/growth/retention";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 
 type Member = { id: string; name: string; phone: string; email: string | null; planName: string; startOn: string; expiresOn: string; source: "online" | "desk"; referralCode: string; renewToken: string; reminders: boolean; offersOk: boolean; notes: string };
@@ -22,7 +24,8 @@ type Msg = { id: string; createdAt: string; channel: string; to: string; toName:
 type DietOrder = { id: string; createdAt: string; name: string; phone: string; email: string | null; amountPaise: number; intake: DietIntake; paidAt: string | null; stage: "new" | "draft_ready" | "in_progress" | "sent" | "refunded"; sentAt: string | null; plan: string; planPath: string | null; planGeneratedAt: string | null ; userId?: string | null; extraGenerations?: number; accessUntil?: string | null; revokedAt?: string | null; versions?: { id: string; version: number; createdAt: string; source: string; status: "draft" | "sent" | "rejected" }[]; entitlement?: { allowed: number; used: number; remaining: number; accessUntil: string; nextAt: string | null; reason: string } };
 type Reward = { id: string; createdAt: string; referrer: string; referrerCode: string; referred: string; days: number };
 type Unapplied = { razorpayOrderId: string; name: string; phone: string; planName: string; duration: string; paidAt: string };
-type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
+type UniqueProspects = { prospects: number; repeatEnquiries: number; joined: number; excludedEnquiries: number };
+type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; uniqueProspects?: UniqueProspects | null; customerValue?: CustomerValue | null; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; paused?: boolean; why: string }[] } };
 type Tab = "today" | "marketing" | "social" | "messages" | "members" | "leads" | "diet" | "referrals";
 
 const KIND: Record<string, string> = {
@@ -206,11 +209,12 @@ function Card({ label, value, sub, tone = "text-white", onClick }: { label: stri
   );
 }
 
-/** Did the daily automation run, and which settings are still missing in Vercel. */
+/** Did the daily automation run, and which settings are still missing in the Cloud Run deployment settings. */
 function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
   const r = system.lastRun;
   const fresh = r && r.ok && system.recent;
-  const missing = system.setup.filter((x) => !x.on);
+  const missing = system.setup.filter((x) => !x.on && !x.paused);
+  const paused = system.setup.filter((x) => x.paused);
   return (
     <div id="system" className="scroll-mt-20 rounded-2xl bg-white/[.04] p-4 text-sm ring-1 ring-white/10">
       <p className={`flex items-center gap-2 font-semibold ${fresh ? "text-emerald-200" : "text-amber-200"}`}>
@@ -218,15 +222,15 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
         {r ? `Daily automation last ran ${when(r.at)} (${r.source === "cron" ? "by the schedule" : "by you"})${r.ok ? "" : " and FAILED"}` : "The daily automation hasn't run yet"}
         {!fresh && r?.ok ? " — more than a day ago" : ""}
       </p>
-      {missing.length > 0 ? (
+      {system.setup.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-white/70">
-            {missing.length} setting{missing.length === 1 ? "" : "s"} missing in Vercel — {missing.map((m) => m.label).join(", ")}
+            {missing.length} need setup · {paused.length} paused
           </summary>
           <ul className="mt-2 grid gap-1.5">
             {system.setup.map((x) => (
               <li key={x.key} className="flex gap-2 text-xs">
-                <span className={x.on ? "text-emerald-300" : "text-red-300"}>{x.on ? "✓" : "✗"}</span>
+                <span className={x.on ? "text-emerald-300" : "text-amber-200"}>{x.paused ? "Paused" : x.on ? "Configured" : "Needs setup"}</span>
                 <span>
                   <b className="text-white/85">{x.label}</b> <code className="text-white/40">{x.key}</code> — <span className="text-white/60">{x.why}</span>
                 </span>
@@ -234,10 +238,68 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
             ))}
           </ul>
         </details>
-      ) : (
-        <p className="mt-1 text-xs text-emerald-200/80">Every setting is in place.</p>
       )}
+      <p className="mt-2 text-xs text-white/60">Verify live delivery in provider logs and scheduled runs in Cloud Scheduler.</p>
     </div>
+  );
+}
+
+function CustomerValueBoard({ value }: { value?: CustomerValue | null }) {
+  const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+  const share = (n: number, d: number) => d > 0 ? `${Math.round(100 * n / d)}%` : "—";
+  const metrics = value ? [
+    { label: "Matched net online revenue", value: money(value.netPaise) },
+    { label: "Paying customers (mobile)", value: value.buyers.toLocaleString("en-IN") },
+    { label: "Net-positive orders", value: value.orders.toLocaleString("en-IN") },
+    { label: "Average recorded customer value", value: value.buyers ? money(value.averageBuyerPaise) : "—" },
+    { label: "Repeat buyers", value: value.repeatBuyers.toLocaleString("en-IN") },
+    { label: "Repeat buyer share", value: share(value.repeatBuyers, value.buyers) },
+    { label: "Repeat buyer revenue", value: money(value.repeatNetPaise) },
+    { label: "Repeat buyer revenue share", value: share(value.repeatNetPaise, value.netPaise) },
+  ] : [];
+  return (
+    <section aria-labelledby="customer-value-title" className="rounded-2xl bg-white/[.03] p-4 ring-1 ring-white/10">
+      <h2 id="customer-value-title" className="font-display text-lg">Recorded customer value</h2>
+      <p className="mt-1 text-xs text-white/65">All recorded online membership collections, grouped by normalized Indian mobile and net of recorded refunds.</p>
+      {value ? <>
+        <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {metrics.map(m => <div key={m.label} className="min-w-0 rounded-xl bg-white/[.05] p-3 ring-1 ring-white/10">
+            <dt className="text-xs text-white/65">{m.label}</dt>
+            <dd className="mt-1 break-words text-xl font-semibold tabular-nums text-white">{m.value}</dd>
+          </div>)}
+        </dl>
+        <p className="mt-3 text-xs text-white/65">Excluded unmatched net-positive orders: {value.excludedOrders.toLocaleString("en-IN")} ({money(value.excludedNetPaise)}). Repeat buyers have more than one net-positive order; this is not necessarily a renewal.</p>
+      </> : <p className="mt-3 text-sm text-white/65">Customer value data is unavailable. Try refreshing later.</p>}
+      <p className="mt-2 text-xs text-white/60">Historical collections only, not predicted lifetime value, profit or total gym revenue. Desk payments and other products are excluded; shared phone numbers can represent multiple people.</p>
+    </section>
+  );
+}
+
+function RetentionBoard({ members, today }: { members: Member[]; today: string }) {
+  const summary = retentionSummary(members, today);
+  const metrics = [
+    { label: "Active memberships", value: summary.active },
+    { label: "Expires today–7 days", value: summary.due7 },
+    { label: "Expires in 8–30 days", value: summary.due8to30 },
+    { label: "Expired 1–30 days ago", value: summary.lapsed30 },
+    { label: "Expired 31–90 days ago", value: summary.lapsed31to90 },
+    { label: "Expired over 90 days ago", value: summary.lapsedOlder },
+    { label: "Upcoming memberships", value: summary.upcoming },
+  ];
+  return (
+    <section aria-labelledby="retention-title" className="rounded-2xl bg-white/[.03] p-4 ring-1 ring-white/10">
+      <h2 id="retention-title" className="font-display text-lg">Membership retention</h2>
+      <p className="mt-1 text-xs text-white/65">Recorded membership dates as of {formatDate(today)}. Expiring groups are subsets of active memberships, not extra members.</p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {metrics.map(m => <div key={m.label} className="rounded-xl bg-white/[.05] p-3 ring-1 ring-white/10">
+          <dt className="text-xs text-white/65">{m.label}</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-white">{m.value.toLocaleString("en-IN")}</dd>
+        </div>)}
+      </dl>
+      <p className="mt-3 text-sm text-white/80">{summary.reminderEligible7} expiring members have reminders enabled; {summary.winbackEligible90} recently expired members have reminders and offers enabled.</p>
+      <p className="mt-1 text-xs text-white/60">Preference counts are not delivery eligibility or forecasts. Channel consent, opt-outs, provider limits and scheduling still apply. Snapshot covers the loaded register ({members.length.toLocaleString("en-IN")} records, up to 5,000), not historical churn or renewal rates.</p>
+      {members.length >= 5000 && <p className="mt-2 text-xs text-amber-200">Register load limit reached; totals may be incomplete.</p>}
+    </section>
   );
 }
 
@@ -246,18 +308,21 @@ function Today({ data, stats, go, act }: { data: Data; stats: Stats; go: (t: Tab
     <div className="grid gap-5">
       <div className={`rounded-2xl p-4 text-sm ring-1 ${data.channels.whatsappApi ? "bg-emerald-500/10 ring-emerald-400/30" : "bg-amber-500/10 ring-amber-400/30"}`}>
         {data.channels.whatsappApi ? (
-          <p>WhatsApp Business API is connected: reminders and follow-ups are sent automatically every morning at 7:45 am.</p>
+          <p>WhatsApp Business API credentials are configured. Automatic reminders require a working schedule and successful provider delivery.</p>
         ) : (
           <p>
-            <b>One-tap mode.</b> The WhatsApp Business API isn&apos;t connected yet, so due messages wait in <b>Messages</b>. Tap “Open WhatsApp” on each to send it from the gym phone. Once the API keys are added in Vercel, the same messages go out automatically.
+            <b>One-tap mode.</b> The WhatsApp Business API isn&apos;t connected yet, so due messages wait in <b>Messages</b>. Tap “Open WhatsApp” on each to send it from the gym phone. Automatic delivery requires WhatsApp credentials and a working schedule.
           </p>
         )}
-        {!data.channels.cronSecret && <p className="mt-1 text-white/60">The daily schedule needs CRON_SECRET set in Vercel; until then, press “Run today&apos;s automation” once a day.</p>}
+        {!data.channels.cronSecret && <p className="mt-1 text-white/60">The daily schedule needs CRON_SECRET set in the Cloud Run deployment settings; until then, press “Run today&apos;s automation” once a day.</p>}
       </div>
 
       {data.system && <SystemCard system={data.system} />}
 
       <CallList />
+
+      <RetentionBoard members={data.members} today={data.today} />
+      <CustomerValueBoard value={data.customerValue} />
 
       {data.unapplied.length > 0 && (
         <div className="rounded-2xl bg-red-500/10 p-4 text-sm ring-1 ring-red-400/30">
@@ -754,7 +819,7 @@ function Leads({ data, act }: { data: Data; act: Act }) {
           </button>
         ))}
       </div>
-      <FunnelBoard rows={data.funnel ?? []} />
+      <FunnelBoard rows={data.funnel ?? []} uniqueProspects={data.uniqueProspects} />
       <p className="text-xs text-white/45">
         Leads who picked a trial time get a confirmation and a reminder on the morning of the trial. After the trial, mark <b>Came</b> (they get the plans the next day and a last nudge on day 4) or <b>No-show</b> (they get a link to pick a new time). Leads without a time get follow-ups on day 2 and day 5. Mark them joined or lost to stop the follow-ups.
       </p>
@@ -801,13 +866,73 @@ function Leads({ data, act }: { data: Data; act: Act }) {
 }
 
 /** Last 30 days, enquiry to member, by source. */
-function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
+function FunnelBoard({ rows, uniqueProspects }: { rows: FunnelRow[]; uniqueProspects?: UniqueProspects | null }) {
   const t = funnelTotals(rows);
-  if (!t.leads) return null;
   const leak = biggestLeak(t);
+  const stages = [
+    { label: "Enquiries", count: t.leads, detail: "Recorded leads" },
+    { label: "Trial bookings", count: t.booked, detail: pct(t.booked, t.leads) + " of leads" },
+    { label: "Trial attendance", count: t.came, detail: pct(t.came, t.booked) + " of bookings" },
+    { label: "Membership joins", count: t.joined, detail: pct(t.joined, t.leads) + " of leads" },
+  ];
   return (
-    <div className="rounded-2xl bg-white/[.04] p-4 ring-1 ring-white/10">
-      <p className="text-sm font-bold">Funnel, last 30 days</p>
+    <section aria-label="Membership conversion scoreboard" className="rounded-3xl border border-[#e5c78b]/25 bg-gradient-to-br from-[#1d2c3d] to-[#101925] p-4 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-widest text-[#e5c78b]">Sales performance · last 30 days</p>
+      <h2 className="mt-1 font-display text-2xl text-white">Membership conversion scoreboard</h2>
+      <p className="mt-2 text-xs text-white/70">Recorded enquiry outcomes, not unique customers or website clicks. Repeat enquiries may appear more than once; customers can join without attending a trial.</p>
+      {!t.leads && <p className="mt-3 text-sm text-white/70">No recorded leads in this period. Conversion rates are unavailable.</p>}
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stages.map(stage => (
+          <div key={stage.label} className="rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4">
+            <p className="text-xs font-semibold text-white/75">{stage.label}</p>
+            <p className="mt-2 font-display text-3xl tabular-nums text-[#f5dfb6]">{stage.count.toLocaleString("en-IN")}</p>
+            <p className="mt-1 text-xs text-white/65">{stage.detail}</p>
+            <div aria-hidden className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-[#e5c78b]" style={{width: `${t.leads ? Math.max(0, Math.min(100, stage.count / t.leads * 100)) : 0}%`}} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-white/55">Bars show counts relative to all enquiries, capped at 100% for display.</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e5c78b]/20 bg-black/20 p-4">
+        <div><p className="text-sm font-semibold">Attributed online payments</p><p className="text-xs text-white/60">Paid membership orders linked to enquiries in this period, counted once per order. Excludes desk payment amounts.</p></div>
+        <p className="font-display text-2xl text-[#f5dfb6]">{rupees(t.onlineRupees * 100)}</p>
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+          <p className="text-xs font-semibold text-white/75">Online revenue per recorded enquiry</p>
+          <p className="mt-1 font-display text-xl tabular-nums text-[#f5dfb6]">{t.leads ? rupees(Math.round(t.onlineRupees * 100 / t.leads)) : "—"}</p>
+          <p className="mt-1 text-xs text-white/60">Attributed payments divided by enquiry count; not profit or return on ad spend.</p>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+          <p className="text-xs font-semibold text-white/75">Recorded enquiry-to-join rate</p>
+          <p className="mt-1 font-display text-xl tabular-nums text-[#f5dfb6]">{pct(t.joined, t.leads)}</p>
+          <p className="mt-1 text-xs text-white/60">Includes recorded desk joins; not a unique-customer conversion rate.</p>
+        </div>
+      </div>
+      <section aria-label="Unique prospect analytics" className="mt-5 rounded-2xl border border-[#e5c78b]/20 bg-black/20 p-4">
+        <h3 className="text-sm font-bold text-white">Unique prospect analytics</h3>
+        <p className="mt-1 text-xs text-white/65">Last 30 days of enquiries, grouped by the last ten digits of the recorded phone number. This estimates distinct prospects, not verified identities.</p>
+        {uniqueProspects ? (
+          <>
+            <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                { label: "Unique prospects", value: uniqueProspects.prospects },
+                { label: "Repeat enquiries", value: uniqueProspects.repeatEnquiries },
+                { label: "Unique prospects joined", value: uniqueProspects.joined },
+                { label: "Prospect conversion rate", value: pct(uniqueProspects.joined, uniqueProspects.prospects) },
+              ].map(metric => (
+                <div key={metric.label} className="rounded-xl border border-white/10 p-3">
+                  <dt className="text-xs text-white/70">{metric.label}</dt>
+                  <dd className="mt-1 font-display text-2xl tabular-nums text-[#f5dfb6]">{typeof metric.value === "number" ? metric.value.toLocaleString("en-IN") : metric.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-white/65">Excluded enquiries with fewer than ten phone digits or no number: {uniqueProspects.excludedEnquiries.toLocaleString("en-IN")}. Shared phone numbers can represent multiple people.</p>
+          </>
+        ) : <p className="mt-3 text-sm text-white/65">Unique prospect analytics are currently unavailable.</p>}
+      </section>
+      <h3 className="mt-6 text-sm font-bold text-white">Breakdown by lead source</h3>
       {/* Phones: one line per source, so Came and Joined don't hide off-screen. */}
       <ul className="mt-2 space-y-1 text-xs text-white/75 sm:hidden">
         {funnelLines(rows)
@@ -850,9 +975,9 @@ function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
           </tbody>
         </table>
       </div>
-      {leak && <p className="mt-2 text-xs text-amber-200">Biggest leak: {leak}</p>}
-      <p className="mt-1 text-[11px] text-white/40">“Came” counts only trials the desk marked. “Joined” includes desk joins with the same mobile number; desk payments have no amount here.</p>
-    </div>
+      {leak && <p className="mt-4 rounded-xl border border-amber-300/25 bg-amber-400/10 p-3 text-sm text-amber-100">Suggested follow-up: {leak}</p>}
+      <p className="mt-1 text-[11px] text-white/40">“Came” includes recorded attendance, trial status and inferred attendance for joined enquiries with a booking and no no-show mark. “Joined” includes desk joins matched by mobile number. Payments are credited to the latest eligible enquiry; this is not an accounting or ad-spend report.</p>
+    </section>
   );
 }
 

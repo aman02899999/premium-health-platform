@@ -199,12 +199,12 @@ export function CommandCenter({ name, counters, role = "owner", denied = false }
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-emerald-200">All clear: no chats waiting, no uncalled leads, nothing to ship.</p>
+                <p className="mt-2 text-sm text-emerald-200">No alerts in the available counters. Check the relevant tools for current status.</p>
               )}
             </section>
           </>
         )}
-        {!query && !counters && <p className="rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-100">Live numbers need the database. The tools below still open.</p>}
+        {!query && !counters && <p className="rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-100">{role === "owner" || role === "manager" ? "Live numbers are unavailable. The tools below still open." : "Financial overview is restricted to owners and managers. Your available tools are below."}</p>}
 
         {sections.map((s) => (
           <section key={s.id} aria-labelledby={`hub-${s.id}`}>

@@ -1,4 +1,5 @@
 import "server-only";
+import { paidCustomerAiAllowed } from "./customer-ai-policy";
 import Anthropic from "@anthropic-ai/sdk";
 import { pool } from "@/health/db";
 import { getContent } from "@/lib/content/store";
@@ -21,8 +22,8 @@ import {
   type Usage,
 } from "./agent-core";
 
-/** The Claude API key is set in Vercel (ANTHROPIC_API_KEY); without it the agent stays off. */
-export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
+/** The Claude API key is set in the Cloud Run deployment settings (ANTHROPIC_API_KEY); without it the agent stays off. */
+export const aiConfigured = () => paidCustomerAiAllowed(process.env);
 
 export async function getAgentSettings(): Promise<AgentSettings> {
   const { rows } = await pool.query<{ settings: unknown }>(`select settings from public.ai_agent_settings where id = 1`).catch(() => ({ rows: [] as { settings: unknown }[] }));
@@ -74,7 +75,7 @@ export type AgentResult = { ok: true; answer: AgentAnswer; usage: Usage; model: 
  * sends anything; the caller decides. A refusal or an unusable answer becomes a hand-off.
  */
 export async function draftAnswer(q: { question: string; history?: ChatTurn[]; name?: string; settings?: AgentSettings }, call: ModelCall = callClaude): Promise<AgentResult> {
-  if (!aiConfigured() && call === callClaude) return { ok: false, error: "The AI agent needs ANTHROPIC_API_KEY in Vercel." };
+  if (!aiConfigured() && call === callClaude) return { ok: false, error: "Paid customer AI is disabled or its API key is missing. Use the existing rule-based replies or enable paid inference only after owner approval." };
   const settings = q.settings ?? (await getAgentSettings());
   const c = await getContent();
   const knowledge = buildKnowledge(c, applyOffer(c.plans, todayIST(), c.offers), SITE_URL, settings.knowledge);
@@ -85,7 +86,7 @@ export async function draftAnswer(q: { question: string; history?: ChatTurn[]; n
     return { ok: true, answer: { ...answer, reply: withLiveLine(answer.reply, c.business.phone, answer.handoff) }, usage: r.usage, model: settings.model };
   } catch (err) {
     const e = err as Error & { status?: number };
-    const error = e instanceof Anthropic.AuthenticationError ? "The Claude API key was rejected. Check ANTHROPIC_API_KEY in Vercel." : e instanceof Anthropic.RateLimitError ? "Claude is rate-limiting this key. Try again in a minute." : `Claude didn't answer${e.status ? ` (${e.status})` : ""}: ${e.message}`;
+    const error = e instanceof Anthropic.AuthenticationError ? "The Claude API key was rejected. Check ANTHROPIC_API_KEY in the Cloud Run deployment settings." : e instanceof Anthropic.RateLimitError ? "Claude is rate-limiting this key. Try again in a minute." : `Claude didn't answer${e.status ? ` (${e.status})` : ""}: ${e.message}`;
     console.error("[ai-agent]", error);
     return { ok: false, error: error.slice(0, 300) };
   }

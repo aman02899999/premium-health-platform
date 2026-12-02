@@ -1,5 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { unifiedHealthSearch } from "./index";
+
+// Keep local retrieval real, but isolate external provider availability from CI.
+vi.mock("../registry", async () => {
+  const { ayurvedaProvider } = await import("../providers/ayurveda/provider");
+  return { enabledProviders: () => [ayurvedaProvider], listProviders: () => [ayurvedaProvider] };
+});
 
 describe("unified health search", () => {
   it("returns categorized results for diabetes", async () => {

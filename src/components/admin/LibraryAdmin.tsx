@@ -60,7 +60,7 @@ export function LibraryAdmin() {
         <p className="mt-1 text-sm text-white/50">
           Select all the PDFs at once (e.g. 01-foundations-of-strength.pdf … 60-strong-at-sixty.pdf). They go to a private bucket — buyers only ever get 60-second download links.
         </p>
-        {!data.razorpay && <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">Online payment is off until the Razorpay keys are added in Vercel. The library shows a WhatsApp button meanwhile.</p>}
+        {!data.razorpay && <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">Online payment is off until the Razorpay keys are added in the Cloud Run deployment settings. The library shows a WhatsApp button meanwhile.</p>}
         {!data.signing && <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">Downloads need SUPABASE_SERVICE_ROLE_KEY on this deployment (the Supabase integration sets it for Production).</p>}
         {data.storageError && <p className="mt-4 rounded-xl bg-red-500/15 p-3 text-sm text-red-200">Storage: {data.storageError}</p>}
         <label className="btn-brand mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 font-bold">

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { allCronJobs, dailyMinute, dueJobs, TICK_MINUTES } from "./cron-schedule";
 
 describe("cron tick schedule (Cloud Run)", () => {
-  it("can run every vercel.json cron: each is a daily time on a 5-minute boundary", () => {
+  it("can run every scheduled job: each is a daily time on a 5-minute boundary", () => {
     for (const j of allCronJobs()) {
       const at = dailyMinute(j.schedule);
       expect(at, `${j.path} ${j.schedule}`).not.toBeNull();

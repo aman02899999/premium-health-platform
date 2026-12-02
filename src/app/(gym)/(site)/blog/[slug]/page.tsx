@@ -22,7 +22,7 @@ import { gymChoiceReadNext, livePriceRows } from "@/lib/blog/gym-choice";
 import { activeOffer } from "@/lib/offers";
 import { todayIST } from "@/lib/growth/dates";
 
-export const revalidate = 86400; // 1 day: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
+export const revalidate = 86400; // 1 day: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
 type Props = { params: Promise<{ slug: string }> };
 

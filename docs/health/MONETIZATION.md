@@ -1,6 +1,6 @@
 # Premium Health Platform — Production-Ready Modular Monetization Platform
 
-**Live Site:** https://premium-health-platform.vercel.app/  
+**Live Site:** https://www.royalfitnesclub.in/health
 **Branch:** arena/01a08498-premium-health-platform  
 **Build:** 359+ pages, TypeScript clean, Next.js 16.2.6
 

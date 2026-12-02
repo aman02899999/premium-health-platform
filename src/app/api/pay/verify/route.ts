@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
+import { checkoutCapture } from "@/lib/payments/checkout-capture";
 import { verifyPaymentSignature } from "@/lib/payments/razorpay";
-import { findOrder } from "@/lib/payments/ledger";
 import { markRequestPaid } from "@/lib/payments/requests";
 
 // Step 2: the browser returns Razorpay's signed result; only a valid signature marks it paid.
@@ -16,12 +16,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "We couldn't verify this payment. If money was deducted, WhatsApp us with your payment ID." }, { status: 400 });
   }
   try {
-    const order = await findOrder(orderId);
-    if (!order || order.kind !== "request") return NextResponse.json({ error: "Payment not found." }, { status: 404 });
+    const capture = await checkoutCapture("request", orderId, paymentId);
+    if (!capture.ok) return NextResponse.json({error:capture.error},{status:capture.status});
     await markRequestPaid(orderId, paymentId);
     return NextResponse.json({ ok: true, paymentId });
   } catch (err) {
-    console.error("[pay] verify:", (err as Error).message);
-    return NextResponse.json({ error: `Payment received (ID ${paymentId}); we'll confirm it shortly.` }, { status: 500 });
+    console.error("[pay] verify:", err instanceof Error ? err.name : "unknown");
+    return NextResponse.json({ error: "Payment confirmation is temporarily unavailable. Keep your payment ID." }, { status: 500 });
   }
 }

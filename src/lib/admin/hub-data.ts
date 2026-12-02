@@ -5,7 +5,7 @@ import { fillDays, type Counters, type DayRow } from "./hub";
 import { callListCount } from "@/lib/growth/call-list";
 
 // Live numbers for the Command Center and the Analytics page. Every query stands alone and a
-// missing table reads as zero, so one unapplied migration never blanks the whole dashboard.
+// failed query makes the overview unavailable rather than presenting false zeroes.
 
 const one = async (sql: string, params: unknown[] = []): Promise<number> => {
   try {
@@ -13,7 +13,7 @@ const one = async (sql: string, params: unknown[] = []): Promise<number> => {
     return Number(rows[0]?.n ?? 0) || 0;
   } catch (err) {
     console.error("[hub] counter:", (err as Error).message);
-    return 0;
+    throw err;
   }
 };
 
@@ -22,7 +22,7 @@ const many = async <T,>(sql: string, params: unknown[] = []): Promise<T[]> => {
     return (await pool.query(sql, params)).rows as T[];
   } catch (err) {
     console.error("[hub] query:", (err as Error).message);
-    return [];
+    throw err;
   }
 };
 

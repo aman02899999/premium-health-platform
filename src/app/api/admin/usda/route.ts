@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   } catch {
     return NextResponse.json({ error: "USDA FoodData Central did not respond. Try again." }, { status: 502 });
   }
-  if (res.status === 429) return NextResponse.json({ error: "USDA hourly limit reached. Add a free USDA_API_KEY (api.data.gov) in Vercel to raise it." }, { status: 429 });
+  if (res.status === 429) return NextResponse.json({ error: "USDA hourly limit reached. Add a free USDA_API_KEY (api.data.gov) in the Cloud Run deployment settings to raise it." }, { status: 429 });
   if (!res.ok) return NextResponse.json({ error: `USDA FoodData Central returned ${res.status}.` }, { status: 502 });
   const json = (await res.json()) as { foods?: FdcFood[] };
   const foods = (json.foods ?? []).map((f) => {

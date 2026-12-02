@@ -128,7 +128,7 @@ export function uvAdvice(uv: number | null): string {
 /**
  * Open-Meteo is called with timezone=Asia/Kolkata, so it returns IST wall-clock time
  * without an offset ("2026-10-02T06:14"). Parsing that with new Date() treats it as the
- * server's zone (UTC on Vercel) and shifts it by 5h30m — so read the clock digits directly.
+ * server's zone (UTC on Cloud Run) and shifts it by 5h30m — so read the clock digits directly.
  */
 export function formatTimeIST(local: string | null): string | null {
   const m = /T(\d{2}):(\d{2})/.exec(local ?? "");

@@ -1,17 +1,19 @@
-// Renders and uploads one YouTube Short on the GitHub runner, so the Vercel functions don't spend
+// Renders and uploads one YouTube Short on the GitHub runner, so the app server don't spend
 // their CPU allowance on video. Run by .github/workflows/youtube-shorts.yml:
 //   npx tsx --conditions=react-server scripts/youtube-runner.tsx <slot|all>
-// Needs CRON_SECRET (the same value as in Vercel) and optionally SITE_URL. The site picks the script,
+// Needs CRON_SECRET (the same value as in the Cloud Run deployment settings) and optionally SITE_URL. The site picks the script,
 // claims the slot and gives a one-hour YouTube token; this machine renders, uploads and reports back.
 import { SHORTS } from "@/lib/youtube/shorts-bank";
 import { renderShort } from "@/lib/youtube/shorts";
 import { uploadVideo, type UploadResult, type VideoMeta } from "@/lib/youtube/client";
+import { createHash } from "node:crypto";
+import { boundedVideo } from "@/lib/youtube/bounded-video";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setThumbnail } from "@/lib/youtube/client";
 import { hindiThumbnail } from "@/lib/youtube/hindi-thumb";
 import type { RunnerJob, RunnerLongJob } from "@/lib/youtube/automation";
-import type { RunnerClipJob } from "@/lib/youtube/clips";
+import type { RunnerClipJob, ClipRenderJob } from "@/lib/youtube/clips";
 import { renderClip } from "@/lib/youtube/clips-render";
 import { RELEASE_INTRO, noteEntry, packFileName, releaseTag } from "@/lib/rumble/pack";
 
@@ -77,7 +79,7 @@ async function runSlot(slot: number): Promise<boolean> {
   return result.ok;
 }
 
-// The day's long video: a ready-made MP4 in public/youtube/long/, read from this checkout so Vercel
+// The day's long video: a ready-made MP4 in public/youtube/long/, read from this checkout so the app server
 // never downloads or streams it. Up to two per run (a day can have three).
 async function runLong(): Promise<boolean> {
   for (let n = 0; n < 2; n++) {
@@ -143,6 +145,53 @@ async function runClip(): Promise<boolean> {
   return result.ok;
 }
 
+async function runPrivateClipRender(): Promise<boolean> {
+  const claim = await call({ action: "claim-clip-render" });
+  const job = claim.job as ClipRenderJob | undefined;
+  if (!job) return claim.ok === true;
+  let ok = false;
+  try {
+    const res = await fetch(job.rawUrl, { signal: AbortSignal.timeout(120_000), redirect: "error" });
+    if (!res.ok) throw new Error("Private source unavailable");
+    const limit = 50 * 1024 * 1024;
+    const { boundedVideo } = await import("../src/lib/youtube/bounded-video");
+    const source = await boundedVideo(res, limit);
+    const video = await renderClip(source, job.input, job.index);
+    if (!video.length || video.length > limit) throw new Error("Draft exceeds limit");
+    const put = await fetch(job.draftUpload, {
+      method: "PUT", headers: { "content-type": "video/mp4", "x-upsert": "false" },
+      body: new Uint8Array(video), signal: AbortSignal.timeout(120_000), redirect: "error",
+    });
+    ok = put.ok;
+  } catch {
+    // Never log private signed URLs or provider response bodies.
+    console.error("Private clip rendering or storage failed");
+  }
+  const recorded = await call({ action: "result-clip-render", id: job.id, ok });
+  console.log(ok && recorded.ok === true ? "Private video draft awaiting approval" : "Private render needs attention");
+  return ok && recorded.ok === true;
+}
+
+async function runApprovedClip():Promise<boolean>{
+ const claim=await call({action:"claim-approved-clip"});
+ const job=claim.job as {id:string;preview:string;hash:string;token:string;meta:VideoMeta}|undefined;
+ if(!job)return claim.ok===true;
+ let result:UploadResult={ok:false,error:"Approved clip dispatch requires review",quota:false};
+ try{
+  if(job.meta.privacy!=="private")throw new Error("Private staging required");
+  const response=await fetch(job.preview,{signal:AbortSignal.timeout(120_000),redirect:"error",cache:"no-store"});
+  const bytes=await boundedVideo(response,50*1024*1024);
+  if(createHash("sha256").update(bytes).digest("hex")!==job.hash)throw new Error("Approved content mismatch");
+  const uploaded=await uploadVideo(job.token,bytes,job.meta);
+  if(uploaded.ok&&uploaded.privacy==="private")result=uploaded;
+ }catch{
+  console.error("Approved clip dispatch requires manual review");
+ }
+ const saved=await call({action:"result-approved-clip",id:job.id,result});
+ // Never archive approved member footage in the public Rumble release.
+ return saved.ok===true&&result.ok;
+}
+
 async function main() {
   if (!SECRET) throw new Error("CRON_SECRET is not set (GitHub → Settings → Secrets and variables → Actions)");
   const arg = process.argv[2] ?? "all";
@@ -152,6 +201,26 @@ async function main() {
   // Long videos go out with the midday slot, and the late run retries any that failed.
   if (arg === "2" || arg === "all") ok = (await runLong()) && ok;
   ok = (await runClip()) && ok;
+  // Older production servers do not support the new protocol. Explicit opt-in after rollout.
+  if (process.env.PRIVATE_CLIP_RENDER_ENABLED === "true") ok = (await runPrivateClipRender()) && ok;
+  if (process.env.APPROVED_CLIP_PUBLISH_ENABLED === "true") ok = (await runApprovedClip()) && ok;
+  if (process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED === "true") {
+    const release=await call({action:"release-approved-youtube"});
+    ok=release.ok===true&&ok;
+    console.log("Approved YouTube release:",String(release.status));
+  }
+  for(const platform of ["instagram","facebook"] as const){
+    const flag=platform==="instagram"?"APPROVED_INSTAGRAM_PUBLIC_ENABLED":"APPROVED_FACEBOOK_PUBLIC_ENABLED";
+    if(process.env[flag]!=="true")continue;
+    try{
+      const release=await call({action:"release-approved-meta",platform});
+      ok=release.ok===true&&ok;
+      console.log("Approved Meta release:",platform,String(release.status));
+    }catch{
+      ok=false;
+      console.error("Approved Meta release needs attention:",platform);
+    }
+  }
   if (!ok) process.exitCode = 1;
 }
 

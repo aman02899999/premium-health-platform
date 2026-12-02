@@ -6,7 +6,6 @@ import { getContent } from "@/lib/content/store";
 import { lookOf } from "@/lib/content/look";
 import { ADSENSE_CLIENT } from "@/lib/adsense";
 import { SITE_URL } from "@/lib/site";
-import { VercelAnalytics } from "@/components/ui/VercelAnalytics";
 import { MetaPixel } from "@/components/ui/MetaPixel";
 import { GoogleAnalytics } from "@/components/ui/GoogleAnalytics";
 import { ContactClickTracker } from "@/components/ui/ContactClickTracker";
@@ -79,7 +78,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       style={{ "--brand": c.theme.primary, "--navy": c.theme.secondary } as React.CSSProperties}>
       <body className="noise min-h-screen">
         {children}
-        <VercelAnalytics />
         <GoogleAnalytics />
         <MetaPixel />
         <ContactClickTracker />

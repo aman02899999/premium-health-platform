@@ -29,7 +29,7 @@ function buildDumbbell(red: THREE.Material, navy: THREE.Material, chrome: THREE.
     collar.position.x = side * 0.72;
     group.add(collar);
 
-    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.62, 6), navy);
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.62, 12), navy);
     head.rotation.z = Math.PI / 2;
     head.position.x = side * 1.1;
     group.add(head);
@@ -49,7 +49,7 @@ function buildDumbbell(red: THREE.Material, navy: THREE.Material, chrome: THREE.
   return group;
 }
 
-export default function Hero3D() {
+export default function Hero3D({ onReadyChange }: { onReadyChange?: (ready: boolean) => void }) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,24 +72,28 @@ export default function Hero3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.24;
     mount.appendChild(renderer.domElement);
     renderer.domElement.setAttribute("aria-hidden", "true");
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const room = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(room, 0.04);
+    room.dispose();
+    const envTex = envTarget.texture;
     scene.environment = envTex;
+    scene.environmentIntensity = 1.15;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.set(0, 0.4, small ? 8.2 : 7.2);
 
     const red = lite
-      ? new THREE.MeshStandardMaterial({ color: 0xc8202f, metalness: 0.85, roughness: 0.28 })
-      : new THREE.MeshPhysicalMaterial({ color: 0xc8202f, metalness: 0.85, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.15 });
+      ? new THREE.MeshStandardMaterial({ color: 0xc39b52, metalness: 0.85, roughness: 0.28 })
+      : new THREE.MeshPhysicalMaterial({ color: 0xc39b52, metalness: 0.85, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.15 });
     const navy = lite
-      ? new THREE.MeshStandardMaterial({ color: 0x04466d, metalness: 0.45, roughness: 0.3 })
-      : new THREE.MeshPhysicalMaterial({ color: 0x04466d, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
+      ? new THREE.MeshStandardMaterial({ color: 0x263c54, metalness: 0.4, roughness: 0.34 })
+      : new THREE.MeshPhysicalMaterial({ color: 0x263c54, metalness: 0.4, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.12 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xe6e6ee, metalness: 1, roughness: 0.12 });
 
     const rig = new THREE.Group();
@@ -97,10 +101,10 @@ export default function Hero3D() {
 
     const dumbbell = buildDumbbell(red, navy, chrome);
     dumbbell.rotation.set(0.35, -0.5, 0.25);
-    dumbbell.scale.setScalar(small ? 0.7 : 0.85);
+    dumbbell.scale.setScalar(small ? 0.85 : 1.15);
     rig.add(dumbbell);
 
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x7cc0ee, transparent: true, opacity: 0.5 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x9abfdf, transparent: true, opacity: 0.5 });
     const rings = [2.2, 2.6, 3.05].map((r, i) => {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008 + i * 0.002, 8, 160), ringMat);
       ring.rotation.set(Math.PI / 2 + (i - 1) * 0.35, (i - 1) * 0.4, 0);
@@ -148,10 +152,22 @@ export default function Hero3D() {
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(3, 4, 5);
     scene.add(key);
-    const rimLight = new THREE.PointLight(0xe8394b, 30, 12);
+    // Broad cool fill brings out the dark plate faces without additional geometry or shadows.
+    const fill = new THREE.DirectionalLight(0xc3dcff, 1.45);
+    fill.position.set(-4, 2, 4);
+    scene.add(fill);
+    const rimLight = new THREE.PointLight(0xffc378, 30, 12);
     rimLight.position.set(-3, -1, -2);
     scene.add(rimLight);
 
+    let contextLost = false;
+    let ready = false;
+    const markReady = (next: boolean) => {
+      if (ready === next) return;
+      ready = next;
+      onReadyChange?.(next);
+    };
+    let redrawStill: (() => void) | undefined;
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = mount;
       if (!w || !h) return;
@@ -161,9 +177,11 @@ export default function Hero3D() {
       camera.aspect = w / h;
       // Wide screens: push the model right, beside the headline.
       // Narrow screens: lift it into the empty top area above the text.
-      const wide = w > 1024;
-      camera.setViewOffset(w, h, wide ? -w * 0.22 : 0, wide ? 0 : h * 0.24, w, h);
+      camera.clearViewOffset();
+      camera.position.z = Math.max(7.8, 7.8 / camera.aspect);
+      // Center the object inside its dedicated showcase, not the entire hero.
       camera.updateProjectionMatrix();
+      redrawStill?.();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -179,15 +197,15 @@ export default function Hero3D() {
     let visible = true;
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) loop();
+      if (visible && !reduced) loop();
     });
     io.observe(mount);
 
-    const clock = new THREE.Clock();
+    const startedAt = performance.now();
     let raf = 0;
     const render = () => {
-      const t = clock.getElapsedTime();
-      const scroll = Math.min(window.scrollY / window.innerHeight, 1.5);
+      const t = (performance.now() - startedAt) / 1000;
+      const scroll = Math.max(0, Math.min((window.innerHeight - mount.getBoundingClientRect().top) / window.innerHeight, 1));
       dumbbell.rotation.y = -0.5 + t * 0.35 + scroll * 2.2;
       dumbbell.rotation.x = 0.35 + Math.sin(t * 0.6) * 0.12;
       dumbbell.position.y = Math.sin(t * 1.1) * 0.12 - scroll * 0.6;
@@ -200,7 +218,10 @@ export default function Hero3D() {
         o.mesh.rotation.x = t * 2;
       });
       dust.rotation.y = t * 0.02;
-      renderer.render(scene, camera);
+      if (!contextLost) {
+        renderer.render(scene, camera);
+        markReady(true);
+      }
     };
     // If the device can't keep up (average frame over ~45 ms after warm-up), stop animating and
     // keep the last frame: a still hero beats a janky page that blocks taps and scrolling.
@@ -211,7 +232,7 @@ export default function Hero3D() {
     let frozen = false;
     const loop = (now = performance.now()) => {
       cancelAnimationFrame(raf);
-      if (frozen || !visible || document.hidden) return;
+      if (reduced || frozen || contextLost || !visible || document.hidden) return;
       if (now - last >= minGap) {
         const start = performance.now();
         render();
@@ -223,7 +244,24 @@ export default function Hero3D() {
       }
       raf = requestAnimationFrame(loop);
     };
-    const onVisibility = () => !document.hidden && loop();
+    redrawStill = () => { if ((reduced || frozen) && !contextLost) renderer.render(scene, camera); };
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(raf);
+      renderer.domElement.style.visibility = "hidden";
+      markReady(false);
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      renderer.domElement.style.visibility = "";
+      renderer.render(scene, camera);
+      markReady(true);
+      if (!reduced && !frozen) loop();
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
+    const onVisibility = () => { if (!document.hidden && !reduced) loop(); };
     document.addEventListener("visibilitychange", onVisibility);
 
     if (reduced) render();
@@ -231,6 +269,8 @@ export default function Hero3D() {
 
     return () => {
       cancelAnimationFrame(raf);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
@@ -239,13 +279,13 @@ export default function Hero3D() {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) obj.geometry.dispose();
       });
       [red, navy, chrome, ringMat, dust.material as THREE.Material].forEach((m) => m.dispose());
-      envTex.dispose();
+      envTarget.dispose();
       dotTex.dispose();
       pmrem.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [onReadyChange]);
 
-  return <div ref={mountRef} className="absolute inset-0" />;
+  return <div ref={mountRef} data-hero-3d className="absolute inset-0" />;
 }

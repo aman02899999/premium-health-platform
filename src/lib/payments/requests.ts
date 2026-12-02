@@ -105,7 +105,7 @@ export async function startRequestOrder(token: string): Promise<{ ok: true; keyI
 export async function markRequestPaid(razorpayOrderId: string, paymentId: string): Promise<PaymentRequest | null> {
   const { rows } = await pool.query<Row>(
     `update public.payment_requests set status = 'paid', razorpay_payment_id = $2, paid_at = now()
-      where razorpay_order_id = $1 and status <> 'paid' returning ${COLS}`,
+      where razorpay_order_id = $1 and status <> 'paid' and (razorpay_payment_id is null or razorpay_payment_id = $2) returning ${COLS}`,
     [razorpayOrderId, paymentId],
   );
   const r = rows[0];

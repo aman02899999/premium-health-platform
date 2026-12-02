@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // Rendering the video (~30 s) plus Instagram's processing (up to 2 min) needs the long limit.
 export const maxDuration = 300;
 
-// Vercel Cron (vercel.json) calls this in the evening, at peak time on Instagram and Facebook in
+// Cloud Scheduler through /api/cron/tick calls this in the evening, at peak time on Instagram and Facebook in
 // India, and once more later as a retry: a channel already posted is skipped, a failed one retried.
 export async function GET(req: Request) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

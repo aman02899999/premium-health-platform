@@ -19,7 +19,7 @@ type Defer = (fn: () => Promise<void>) => void;
  */
 export async function applyCapturedPayment(razorpayOrderId: string, paymentId: string, defer?: Defer): Promise<OrderKind | null> {
   const order = await findOrder(razorpayOrderId);
-  if (!order) return null;
+  if (!order || isDoublePayment(order, paymentId)) return null;
   switch (order.kind) {
     case "membership":
       if (await markPaid(razorpayOrderId, paymentId)) await afterMembershipPaid(razorpayOrderId);
@@ -37,7 +37,8 @@ export async function applyCapturedPayment(razorpayOrderId: string, paymentId: s
       await markRequestPaid(razorpayOrderId, paymentId);
       break;
   }
-  return order.kind;
+  const recorded = await findOrder(razorpayOrderId);
+  return recorded?.status === "paid" && recorded.paymentId === paymentId ? recorded.kind : null;
 }
 
 async function markOrderFailed(razorpayOrderId: string): Promise<void> {
@@ -84,13 +85,17 @@ async function route(e: RazorpayEvent, defer?: Defer): Promise<{ outcome: Outcom
       if (!order) return { outcome: "unknown_order", detail: "No website order has this Razorpay order id", purchase: true };
       const problem = captureProblem(order, e);
       if (problem) return { outcome: "amount_mismatch", detail: `${problem}. Not applied: check it in Razorpay before doing anything.`, purchase: false };
-      const double = isDoublePayment(order, e.paymentId);
-      await applyCapturedPayment(e.orderId, e.paymentId, defer);
-      return {
-        outcome: "applied",
-        detail: double ? `Second payment on an order already paid by ${order.paymentId}: refund one of them in Razorpay.` : "",
-        purchase: !double,
-      };
+      const applied = await applyCapturedPayment(e.orderId, e.paymentId, defer);
+      if (!applied) {
+        const recorded = await findOrder(e.orderId);
+        if (recorded && isDoublePayment(recorded, e.paymentId)) return {
+          outcome: "applied",
+          detail: "Second payment on an already paid order: review both captures in Razorpay before refunding.",
+          purchase: false,
+        };
+        throw new Error("Captured payment not recorded; retry required");
+      }
+      return { outcome: "applied", detail: "", purchase: true };
     }
     case "payment.failed":
       if (!e.orderId) return { outcome: "ignored", detail: "Failed payment without an order id", purchase: false };

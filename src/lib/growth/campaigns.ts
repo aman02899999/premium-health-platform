@@ -9,6 +9,7 @@ import { allContacts, contactFacets } from "@/lib/admin/contacts";
 import { LINKS, NO_CONSENT_ERROR, campaignDraft, canMarketTo, isLink, isSegment, offerText, type CampaignInput, type Contact, type LinkId, type Recipient, type SegmentId, SEGMENTS } from "./audience";
 import { TEMPLATES } from "./messages";
 import { dispatch, enqueue } from "./outbox";
+import { campaignVariant } from "./campaign-experiment";
 
 // Audience and campaigns on the database: imported contacts, who is in each segment, and queuing a
 // campaign through the outbox. Guard rails, all enforced here rather than trusted to the page:
@@ -152,7 +153,7 @@ export async function segmentCounts(today: string): Promise<{ id: string; label:
 }
 
 export type Repeat = "none" | "weekly" | "monthly";
-export type CampaignRequest = { name: string; segment: string; channel: string; offer: string; link: string; subject?: string; repeat?: string };
+export type CampaignRequest = { name: string; segment: string; channel: string; offer: string; link: string; subject?: string; repeat?: string; variantOffer?: string; variantSubject?: string };
 export type CampaignResult = { ok: true; id: string; audience: number; queued: number; skipped: { optedOut: number; recent: number; missing: number } } | { ok: false; error: string };
 
 export const SHOP_CLOSED_ERROR = "The supplement store is switched off (Coming soon), so a campaign can't link to it. Switch it on in Admin → Supplements store → Settings first.";
@@ -168,13 +169,15 @@ export function validateCampaign(b: CampaignRequest): string | null {
   if (offer.length < 5) return "Write the offer (at least a few words).";
   if (b.channel === "whatsapp" && /https?:\/\//i.test(offer)) return "Leave links out of the offer text: the message adds the button link itself.";
   if (b.channel === "email" && !b.subject?.trim()) return "Write an email subject.";
+  if (b.variantOffer !== undefined && (offerText(b.variantOffer).length < 5 || b.variantOffer.trim().length > 160 || (b.channel === "whatsapp" && /https?:\/\//i.test(b.variantOffer)))) return "Write a valid alternative offer (5–160 characters; no links for WhatsApp).";
+  if (b.variantSubject !== undefined && (b.channel !== "email" || !b.variantSubject.trim() || b.variantSubject.trim().length > 120)) return "Alternative subject must be an email subject of 1–120 characters.";
   if (b.repeat && !["none", "weekly", "monthly"].includes(b.repeat)) return "Pick how often it repeats.";
   return null;
 }
 
 export const nextRun = (repeat: Repeat, today: string) => (repeat === "weekly" ? addDays(today, 7) : repeat === "monthly" ? addMonths(today, 1) : null);
 
-type Stored = { id: string; name: string; segment: string; channel: "whatsapp" | "email"; offer: string; link: string; subject: string };
+type Stored = { id: string; name: string; segment: string; channel: "whatsapp" | "email"; offer: string; link: string; subject: string; variant_offer?: string | null; variant_subject?: string | null };
 type RunCounts = { audience: number; queued: number; skipped: { optedOut: number; recent: number; missing: number } };
 
 /**
@@ -219,7 +222,12 @@ async function queueRun(c: Stored, run: string | null, today: string): Promise<R
   const input: CampaignInput = { id: run ? `${c.id}:${run}` : c.id, name: c.name, channel: c.channel, offer: c.offer, link: c.link as LinkId, subject: c.subject };
   const drafts = reachable
     .filter((_, i) => !out.has(addresses[i]) && !rec.has(addresses[i].toLowerCase()))
-    .map((r) => campaignDraft(input, r, biz))
+    .map((r) => {
+      const address = c.channel === "whatsapp" ? `91${r.phone}` : r.email!;
+      const variant = c.variant_offer || c.variant_subject ? campaignVariant(c.id, address) : null;
+      const draft = campaignDraft(variant === "B" ? { ...input, offer: c.variant_offer ?? input.offer, subject: c.variant_subject ?? input.subject } : input, r, biz);
+      return draft ? { ...draft, campaignVariant: variant } : null;
+    })
     .filter((d) => d !== null);
   const queued = await enqueue(drafts);
   const optedOutN = reachable.filter((_, i) => out.has(addresses[i])).length;
@@ -235,11 +243,11 @@ export async function createCampaign(b: CampaignRequest, by: string, today: stri
   const repeat = (b.repeat ?? "none") as Repeat;
   const offer = channel === "whatsapp" ? offerText(b.offer) : b.offer.trim().slice(0, 1000);
   const { rows } = await pool.query<{ id: string }>(
-    `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat, next_run) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
-    [by.slice(0, 200), b.name.trim(), b.segment, channel, offer.slice(0, 160), b.link, (b.subject ?? "").trim().slice(0, 120), repeat, nextRun(repeat, today)],
+    `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat, next_run, variant_offer, variant_subject) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id`,
+    [by.slice(0, 200), b.name.trim(), b.segment, channel, offer.slice(0, 160), b.link, (b.subject ?? "").trim().slice(0, 120), repeat, nextRun(repeat, today), b.variantOffer === undefined ? null : offerText(b.variantOffer), b.variantSubject?.trim() ?? null],
   );
   const id = rows[0].id;
-  const r = await queueRun({ id, name: b.name.trim(), segment: b.segment, channel, offer, link: b.link, subject: b.subject ?? "" }, null, today);
+  const r = await queueRun({ id, name: b.name.trim(), segment: b.segment, channel, offer, link: b.link, subject: b.subject ?? "", variant_offer: b.variantOffer === undefined ? null : offerText(b.variantOffer), variant_subject: b.variantSubject?.trim() ?? null }, null, today);
   await pool.query(`update public.campaigns set audience = $2, queued = $3, skipped = $4 where id = $1`, [id, r.audience, r.queued, r.skipped.optedOut + r.skipped.recent + r.skipped.missing]);
   return { ok: true, id, ...r };
 }
@@ -247,7 +255,7 @@ export async function createCampaign(b: CampaignRequest, by: string, today: stri
 /** The daily job: every recurring campaign that is due runs again for whoever is newly eligible. */
 export async function runRecurringCampaigns(today: string): Promise<{ runs: number; queued: number }> {
   const { rows } = await pool.query<Stored & { repeat: Repeat }>(
-    `select id, name, segment, channel, offer, link, subject, repeat from public.campaigns where active and repeat <> 'none' and next_run <= $1 order by created_at`,
+    `select id, name, segment, channel, offer, link, subject, repeat, variant_offer, variant_subject from public.campaigns where active and repeat <> 'none' and next_run <= $1 order by created_at`,
     [today],
   );
   let queued = 0;
@@ -267,6 +275,7 @@ export async function stopRepeating(id: string): Promise<void> {
   await pool.query(`update public.campaigns set active = false, next_run = null where id = $1`, [id]);
 }
 
+export type ExperimentResult = { variant: "A" | "B"; queued: number; sent: number; delivered: number; clicked: number; failed: number; pending: number; cancelled: number };
 export type CampaignRow = {
   id: string; createdAt: string; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number;
   sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; nextRun: string | null; active: boolean; buyers: number; revenue: number;
@@ -274,6 +283,7 @@ export type CampaignRow = {
   delivered: number; read: number; clicked: number; replied: number; undelivered: number;
   /** Most common reasons messages didn't arrive, with counts. */
   reasons: { reason: string; n: number }[];
+  experiment?: ExperimentResult[];
 };
 
 /**
@@ -283,7 +293,7 @@ export type CampaignRow = {
  * after two campaigns counts for both, so treat it as "influenced", not exact attribution.
  */
 export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
-  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null }>(
+  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null; experiment: ExperimentResult[] | null }>(
     `with paid as (
        select 'm' || id as oid, right(regexp_replace(phone, '\\D', '', 'g'), 10) as p, lower(email) as e, amount_paise - refunded_paise as net, paid_at from public.membership_orders where status = 'paid' and paid_at is not null
        union all
@@ -297,7 +307,7 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
      )
      select c.*, to_char(c.next_run, 'YYYY-MM-DD') as next_run_s, coalesce(o.sent, 0)::int as sent, coalesce(o.failed, 0)::int as failed, coalesce(o.pending, 0)::int as pending, coalesce(o.cancelled, 0)::int as cancelled,
             coalesce(o.delivered, 0)::int as delivered, coalesce(o.read, 0)::int as read, coalesce(o.clicked, 0)::int as clicked, coalesce(o.undelivered, 0)::int as undelivered,
-            coalesce(rp.replied, 0)::int as replied, fr.reasons,
+            coalesce(rp.replied, 0)::int as replied, fr.reasons, ex.experiment,
             coalesce(v.buyers, 0)::int as buyers, coalesce(v.revenue, 0)::text as revenue_paise
        from public.campaigns c
        left join lateral (
@@ -308,6 +318,25 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
                 count(*) filter (where status = 'sent' and clicks > 0) as clicked,
                 count(*) filter (where status = 'sent' and delivery in ('failed', 'bounced')) as undelivered
            from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%') o on true
+       left join lateral (
+         select jsonb_agg(jsonb_build_object('variant', a.variant, 'queued', a.queued,
+           'sent', a.sent, 'delivered', a.delivered, 'clicked', a.clicked, 'failed', a.failed,
+           'pending', a.pending, 'cancelled', a.cancelled) order by a.variant) as experiment
+         from (
+           select variants.variant, count(m.id)::int as queued,
+             count(m.id) filter (where m.status = 'sent')::int as sent,
+             count(m.id) filter (where m.status = 'sent' and m.delivered_at is not null)::int as delivered,
+             count(m.id) filter (where m.status = 'sent' and m.clicks > 0)::int as clicked,
+             count(m.id) filter (where m.status = 'failed' or (m.status = 'sent' and m.delivery in ('failed','bounced')))::int as failed,
+             count(m.id) filter (where m.status = 'pending')::int as pending,
+             count(m.id) filter (where m.status = 'cancelled')::int as cancelled
+           from (values ('A'), ('B')) variants(variant)
+           left join public.message_outbox m on m.campaign_variant = variants.variant
+             and m.dedupe_key like 'campaign:' || c.id || ':%'
+           where c.variant_offer is not null or c.variant_subject is not null
+           group by variants.variant
+         ) a
+       ) ex on true
        left join lateral (
          -- A WhatsApp message from the person within 7 days of the campaign message.
          select count(distinct m.to_address) as replied
@@ -323,13 +352,14 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
        left join lateral (
          select count(distinct m.k) as buyers, sum(m.net) as revenue
            from (select distinct on (paid.oid) paid.oid, paid.net, r.k
-                   from (select case when channel = 'whatsapp' then right(to_address, 10) else lower(to_address) end as k, min(sent_at) as sent_at
-                           from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%' and status = 'sent' group by 1) r
-                   join paid on (paid.p = r.k or paid.e = r.k) and paid.paid_at between r.sent_at and r.sent_at + interval '14 days') m) v on true
+                   from (select case when channel = 'whatsapp' then right(to_address, 10) else lower(to_address) end as k, sent_at
+                           from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%' and status = 'sent' group by 1, sent_at) r
+                   join paid on (paid.p = r.k or paid.e = r.k) and paid.paid_at between r.sent_at and r.sent_at + interval '14 days'
+                   order by paid.oid, r.sent_at desc, r.k) m) v on true
       order by c.created_at desc limit $1`,
     [limit],
   );
-  return rows.map((r) => ({ id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [] }));
+  return rows.map((r) => ({ id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [], ...(r.experiment ? { experiment: r.experiment } : {}) }));
 }
 
 /** Sends the next batch of pending messages (campaigns and everything else waiting in the outbox). */

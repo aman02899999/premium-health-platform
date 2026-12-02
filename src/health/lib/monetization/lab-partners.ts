@@ -1,5 +1,5 @@
 // Home-sample lab booking partners shown on the lab-test pages. Each link is the owner's own
-// affiliate link from Cuelinks (or the lab's network), pasted into Vercel. They are public by
+// affiliate link from Cuelinks (or the lab's network), set in the deployment configuration. They are public by
 // design: they appear in the page like any link. A partner with no link set is not shown, so
 // nothing appears until the owner is approved and adds the link.
 

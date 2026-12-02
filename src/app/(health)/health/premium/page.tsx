@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Crown, Dumbbell, MapPin, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Check, Crown, Dumbbell, Globe2, MapPin, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { GlobalGlobe } from "@/components/home/GlobalGlobe";
+import { SITE } from "@/health/lib/site";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { Breadcrumbs } from "@/health/components/ui";
 import { DIET_PLANS } from "@/lib/growth/config";
 import { nurtureBusiness } from "@/lib/growth/daily";
 
-export const revalidate = 86400; // 1 day: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
+export const revalidate = 86400; // 1 day: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
+const title = "Online Fitness & Nutrition Coaching | Royal Fitness Club";
+const description = "Explore personalised Indian nutrition and workout coaching from Royal Fitness Club. Compare programmes or enquire about remote coaching, payment options and check-in timings from your country.";
+const canonical = SITE.url + "/health/premium";
 export const metadata: Metadata = {
-  title: "Premium Coaching by Royal Fitness Club — Personal Diet & Training Plans",
-  description: "Personal Indian diet and workout plans built on your body numbers by Royal Fitness Club's certified nutritionist. Try 7 days for ₹49, or train at the gym in Sector 93, Noida.",
-  alternates: { canonical: "/health/premium" },
+  title: { absolute: title },
+  description,
+  alternates: { canonical },
+  openGraph: { type: "website", url: canonical, title, description, siteName: "Royal Fitness Club", locale: "en_IN", images: [{url: "/opengraph-image", width: 1200, height: 630, alt: "Royal Fitness Club"}] },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
 };
 
 // Where the visit came from, so Growth → Leads and Razorpay notes show the health site sent it.
@@ -27,29 +35,47 @@ export default async function PremiumPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      <JsonLd data={[
+        { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE.url + "/health" },
+          { "@type": "ListItem", position: 2, name: "Online coaching", item: canonical }
+        ] },
+        { "@context": "https://schema.org", "@type": "Service", "@id": canonical + "#service",
+          name: "Online fitness and nutrition coaching", description, url: canonical,
+          serviceType: "Personal fitness and nutrition coaching",
+          provider: { "@type": "Organization", name: gym, url: SITE.url },
+          availableChannel: { "@type": "ServiceChannel", serviceUrl: canonical }
+        }
+      ]} />
       <Breadcrumbs items={[{ label: "Home", href: "/health" }, { label: "Premium" }]} />
 
-      <div className="mt-3 rounded-3xl bg-gradient-to-br from-stone-900 via-emerald-950 to-amber-900 p-8 text-white md:p-10">
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300"><Crown className="h-4 w-4" /> Premium · by {gym}</p>
-        <h1 className="font-display mt-2 text-4xl font-black md:text-5xl">Stop reading about health. Get a plan made for your body.</h1>
-        <p className="mt-3 max-w-2xl text-sm text-emerald-100/90">
-          The guides on this site are free and stay free. When you want results, {coach} (Certified Nutritionist, 15+ years coaching) builds an Indian diet and workout plan on your own numbers: calories, protein, health conditions, veg or non-veg, and the food your family already cooks.
+      <div className="relative isolate mt-3 overflow-hidden rounded-[2rem] border border-[#e5c78b]/30 bg-[#080f1b] p-6 text-white shadow-2xl sm:p-10 lg:p-16">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_20%,#354961,transparent_60%)]"/>
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 h-[28rem] w-[28rem] rounded-full border border-[#e5c78b]/20"/>
+        <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 -z-10 h-[22rem] w-[22rem] rounded-full border border-[#e5c78b]/10"/>
+        <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]"><div>
+        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#e5c78b]"><Crown className="h-4 w-4" /> Premium · by {gym}</p>
+        <h1 className="font-display mt-6 max-w-4xl text-5xl font-black leading-[.98] tracking-tight sm:text-6xl lg:text-7xl">Your goals.<br/><span className="text-[#e5c78b]">Your personal coaching plan.</span></h1>
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/80">
+          Train from home or at your gym. {coach} builds personal Indian diet and workout plans around your goals, food preferences and routine. Our free guides remain free. Outside India? Ask about availability, payment options and check-in timings before purchasing.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={`/diet-chart?plan=trial&${utm("hero")}#order`} className="flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-bold text-stone-900 hover:bg-amber-400">
+          <Link href={`/diet-chart?plan=trial&${utm("hero")}#order`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#f4dfb7] to-[#c49a60] px-6 py-3 text-sm font-bold text-[#101827] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             <Zap className="h-4 w-4" /> Try 7 days for {inr(trial.priceRupees)}
           </Link>
-          <Link href={`/diet-chart?plan=3m&${utm("hero")}#order`} className="rounded-2xl border border-white/25 px-6 py-3 text-sm font-bold hover:bg-white/10">
+          <Link href={`/diet-chart?plan=3m&${utm("hero")}#order`} className="inline-flex min-h-12 items-center rounded-full border border-[#e5c78b]/40 px-6 py-3 text-sm font-bold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             See the 3-month plan
           </Link>
         </div>
-        <p className="mt-3 text-[11px] text-emerald-100/60">Delivered as a PDF on WhatsApp and email. One trial per person.</p>
+        <p className="mt-3 text-xs text-white/75">Prices in INR. Delivered as a PDF on WhatsApp and email. One trial per person. International payment availability is not guaranteed.</p>
+        <Link href={`/health/consultation?${utm("international")}`} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full border border-sky-300/50 px-5 py-3 text-sm font-bold text-sky-100 hover:bg-sky-500/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><Globe2 className="h-4 w-4" /> Ask about international coaching <ArrowRight aria-hidden className="h-4 w-4"/></Link>
+        </div><GlobalGlobe /></div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="rounded-3xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-700 dark:bg-amber-950/30">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Start here</p>
+          <section className="rounded-3xl border border-[#e5c78b]/45 bg-gradient-to-br from-[#29384a] via-[#172333] to-[#101925] p-6 text-white shadow-xl sm:p-8">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#e5c78b]">Start here</p>
             <h2 className="mt-1 text-xl font-black">{trial.name} · {inr(trial.priceRupees)}</h2>
             <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
               {[
@@ -60,29 +86,30 @@ export default async function PremiumPage() {
                 "A Day-7 review with your coach",
                 "Built around your health conditions and food preference",
               ].map((f) => (
-                <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-600" /> {f}</li>
+                <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#e5c78b]" /> {f}</li>
               ))}
             </ul>
-            <Link href={`/diet-chart?plan=trial&${utm("trial_card")}#order`} className="mt-4 inline-flex rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-stone-800 dark:bg-amber-500 dark:text-stone-900">
+            <Link href={`/diet-chart?plan=trial&${utm("trial_card")}#order`} className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[#e5c78b] px-5 py-3 text-sm font-bold text-[#101827] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
               Start my 7-day trial
             </Link>
           </section>
 
           <section className="rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-900">
             <h2 className="text-lg font-black">Full coaching programmes</h2>
-            <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">A fixed chart stops working once your weight changes. These plans are updated at every check-in, so they keep working.</p>
+            <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">Your routine and needs can change over time. These programmes include check-ins to review progress and adjust your plan where appropriate.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {programmes.map((p) => (
                 <Link
                   key={p.id}
                   href={`/diet-chart?plan=${p.id}&${utm("programme")}#order`}
-                  className={`relative rounded-2xl border p-4 transition hover:-translate-y-0.5 ${p.popular ? "border-amber-400 bg-amber-50/60 dark:bg-amber-950/20" : "border-stone-200 dark:border-stone-700"}`}
+                  className={`relative rounded-2xl border p-5 shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${p.popular ? "border-amber-400 bg-amber-50/60 dark:bg-amber-950/20" : "border-stone-200 dark:border-stone-700"}`}
                 >
-                  {p.popular && <span className="absolute -top-2.5 right-3 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-black uppercase text-stone-900">Most popular</span>}
+                  {p.popular && <span className="absolute -top-2.5 right-3 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-black uppercase text-stone-900">Featured plan</span>}
                   <p className="font-bold">{p.name}</p>
                   <p className="mt-1 text-2xl font-black">{inr(p.priceRupees)}</p>
-                  <p className="text-[11px] text-stone-500">{inr(Math.round(p.priceRupees / (p.months * 30)))} a day · {p.checkIns} check-ins</p>
+                  <p className="text-xs text-stone-600 dark:text-stone-300">{inr(Math.round(p.priceRupees / (p.months * 30)))} a day · {p.checkIns} check-ins</p>
                   <p className="mt-2 text-xs text-stone-600 dark:text-stone-300">{p.summary}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">View plan <ArrowRight aria-hidden className="h-4 w-4"/></span>
                 </Link>
               ))}
             </div>

@@ -6,7 +6,7 @@ import { FaqList } from "@/components/home/Blocks";
 import { PlanGrid } from "@/components/home/PlanGrid";
 import { PlanFinder } from "@/components/home/PlanFinder";
 import { razorpayConfigured } from "@/lib/payments/razorpay";
-import { PageHero, SectionHeading } from "@/components/ui/Section";
+import { SectionHeading } from "@/components/ui/Section";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { PersonalTraining } from "@/components/home/PersonalTraining";
 import { applyOffer } from "@/lib/offers";
@@ -14,19 +14,19 @@ import { MEMBERSHIP_GUIDES } from "@/lib/blog/gym-choice";
 import { GuideLinks } from "@/components/blog/GymChoiceExtras";
 import { todayIST } from "@/lib/growth/dates";
 import Link from "next/link";
-import { FileDown, Printer } from "lucide-react";
+import { ArrowRight, FileDown, Printer, ShieldCheck, Dumbbell, Users } from "lucide-react";
 import { PlanMatrix, PlanSummaries } from "@/components/membership/PlanCompare";
 import { planFaqs } from "@/lib/content/plans";
 
 
-export const revalidate = 21600; // 6h: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
+export const revalidate = 21600; // 6h: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   const from = Math.min(...applyOffer(c.plans, todayIST(), c.offers).map((p) => p.price));
   return pageMeta(c, {
     title: "Gym Membership Fees in Sector 93 Noida — Single & Couple Plans",
-    description: `${c.business.name} gym membership from ${formatINR(from)}/month. Single and couple plans for 1, 3, 6, 12 and 15 months with trainer guidance and diet charts.`,
+    description: `${c.business.name} gym membership plans from ${formatINR(from)} total. Single and couple plans for 1, 3, 6, 12 and 15 months with trainer guidance and diet charts.`,
     path: "/membership",
   });
 }
@@ -39,9 +39,28 @@ export default async function MembershipPage() {
   return (
     <>
       <JsonLd data={[breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Membership", path: "/membership" }]), faqJsonLd([...policy, ...faqs])]} />
-      <PageHero eyebrow="Membership" title="Pick your" highlight="plan" intro="Every plan and price in one list. Not sure yet? Your first session is free." />
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <h2 className="sr-only">Membership plans and prices</h2>
+      <section aria-labelledby="membership-heading" className="relative isolate overflow-hidden bg-[#080f1b] px-4 pb-16 pt-36 sm:px-6 sm:pt-44">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_15%,#344253,transparent_55%)]"/>
+        <div aria-hidden className="absolute right-[-8rem] top-8 -z-10 h-[32rem] w-[32rem] rounded-full border border-[#e5c78b]/15"/>
+        <div className="mx-auto max-w-6xl">
+          <p className="text-xs font-bold uppercase tracking-[.25em] text-[#e5c78b]">Royal Fitness / Membership</p>
+          <h1 id="membership-heading" className="font-display mt-5 max-w-4xl text-5xl leading-[.95] tracking-tight text-white sm:text-7xl">Invest in your <span className="text-[#e5c78b]">strength.</span></h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">Compare current single and couple memberships, explore what each plan includes, and choose the duration that suits your routine. Your first session is free.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#membership-options" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#f4dfb7] to-[#c49a60] px-6 py-3 text-sm font-bold text-[#101827] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Compare plans <ArrowRight aria-hidden className="h-4 w-4"/></a>
+            <Link href="/?utm_source=membership&utm_medium=cta&utm_campaign=free_trial#trial" className="inline-flex min-h-12 items-center rounded-full border border-[#e5c78b]/45 px-6 py-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Book a free trial</Link>
+          </div>
+          <div className="mt-10 grid gap-3 sm:grid-cols-3">
+            {[
+              {icon:Dumbbell,title:"Train at Royal",description:"Find a duration that fits your schedule."},
+              {icon:Users,title:"Single or couple",description:"Compare the applicable prices and benefits."},
+              {icon:ShieldCheck,title:"Know before joining",description:"Read plan inclusions and membership terms."}
+            ].map(item=><div key={item.title} className="rounded-2xl border border-[#e5c78b]/20 bg-gradient-to-br from-[#223145] to-[#101925] p-5 shadow-lg"><item.icon aria-hidden className="h-6 w-6 text-[#e5c78b]"/><h2 className="mt-3 font-bold text-white">{item.title}</h2><p className="mt-1 text-sm text-white/70">{item.description}</p></div>)}
+          </div>
+        </div>
+      </section>
+      <section id="membership-options" aria-labelledby="membership-options-heading" className="rfc-chapter-light mx-auto max-w-7xl scroll-mt-32 px-4 py-12 sm:px-6">
+        <h2 id="membership-options-heading" className="font-display mb-6 text-center text-3xl text-white sm:text-4xl">Find your membership</h2>
         <PlanFinder plans={plans} payOnline={razorpayConfigured()} />
         <PlanGrid plans={plans} note={c.planNote} payOnline={razorpayConfigured()} />
         <div className="mt-6 flex flex-wrap justify-center gap-3">

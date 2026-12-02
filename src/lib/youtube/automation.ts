@@ -1,3 +1,4 @@
+import { socialPublishingPaused } from "@/lib/social/publishing-policy";
 import "server-only";
 import { pool } from "@/health/db";
 import type { PostBiz } from "@/lib/growth/daily-posts";
@@ -14,10 +15,14 @@ import { nextApproved, queuedShort, runAnswerJob, runTrendJob, type AnswerReport
 import { QUEUE_SLOT } from "./queue-core";
 import { LONG_HINDI, longTitleHindiFirst } from "./hindi";
 import { hindiThumbnail } from "./hindi-thumb";
-import { claimClip, recordClip, type RunnerClipJob } from "./clips";
+import { reserveDistribution, settleDistribution } from "./clip-distribution";
+import { releaseExistingVideo } from "./public-release";
+import { clipDraftReview } from "./clips";
+import { claimApprovedClip, claimClip, recordClip, type RunnerClipJob } from "./clips";
+import { clipTitle, clipDescription, CLIP_TAGS } from "./clips-core";
 import { LONG_VIDEOS, SERIES_SHORT_SLOT, dueLongVideo, seriesDay, longVideoDescription, longVideoFile, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
 
-// Three Shorts a day (vercel.json: /api/cron/youtube?slot=1, 2, 3, and slot=all late at night to
+// Three Shorts a day (the cron schedule: /api/cron/youtube?slot=1, 2, 3, and slot=all late at night to
 // retry). Each slot is its own social_posts row (channel youtube-1/2/3, one per day), so a slot
 // never uploads twice however often the cron runs. Each upload takes the next script nobody has
 // used yet, so a failed day never skips a script and none is ever posted twice.
@@ -60,7 +65,7 @@ export async function youtubeStatus(): Promise<YoutubeStatus> {
 
 /** Scripts already on YouTube or being uploaded right now. */
 async function usedScripts(): Promise<string[]> {
-  const { rows } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-%' and channel not like 'youtube-long%' and status in ('published', 'pending')`);
+  const { rows } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-%' and channel not like 'youtube-long%' and (status in ('published', 'pending') or ($1::boolean and status = 'failed' and coalesce(error,'') not like 'YouTube sign-in:%' and coalesce(error,'') not like 'YouTube sign-in expired%'))`, [process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"]);
   return rows.map((r) => r.theme);
 }
 
@@ -88,9 +93,9 @@ async function claim(slot: YtSlot, date: string, theme: string): Promise<string 
     `insert into public.social_posts (channel, post_date, theme) values ($1, $2, $3)
      on conflict (channel, post_date) do update set status = 'pending', error = null, theme = excluded.theme, created_at = now()
        where public.social_posts.status = 'failed'
-          or (public.social_posts.status = 'pending' and public.social_posts.created_at < now() - interval '20 minutes')
+          and ($4::boolean = false or public.social_posts.error like 'YouTube sign-in:%' or public.social_posts.error like 'YouTube sign-in expired%')
      returning id`,
-    [`youtube-${slot}`, date, theme],
+    [`youtube-${slot}`, date, theme, process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"],
   );
   return rows[0]?.id ?? null;
 }
@@ -150,13 +155,9 @@ export async function runShort(slot: YtSlot, now: Date, biz: PostBiz, deps: Shor
   return `published ${result.url}${result.privacy !== youtubePrivacy() ? ` (YouTube kept it ${result.privacy})` : ""}`;
 }
 
-// Rendering a Short takes 30–60 s of full CPU, which used most of Vercel Hobby's 4 h a month of
-// Active CPU (Nov 2026). So by default the free GitHub runner (.github/workflows/youtube-shorts.yml)
-// renders and uploads the Shorts: it asks the site for a job (claimRunnerShort), renders on its own
-// machine, uploads straight to YouTube and reports back (recordRunnerShort). The site keeps the
-// bookkeeping (which script, which slot, published or failed). YOUTUBE_RENDERER=vercel in Vercel
-// brings back rendering inside the cron without a code change.
-export const shortsRenderedOnVercel = (env: Record<string, string | undefined> = process.env) => env.YOUTUBE_RENDERER === "vercel";
+// The GitHub runner renders and uploads Shorts by default. The app claims jobs
+// and records results. Set YOUTUBE_RENDERER=server to render on the app server.
+export const shortsRenderedOnServer = (env: Record<string, string | undefined> = process.env) => env.YOUTUBE_RENDERER === "server";
 
 /** `script` is sent for queue items, which the runner's checkout doesn't have in its bank. */
 export type RunnerJob = { id: string; slot: YtSlot; shortId: string; index: number; biz: PostBiz; token: string; meta: VideoMeta; script?: Short };
@@ -239,10 +240,10 @@ export async function runLongVideo(now: Date, deps: LongDeps = LONG_DEPS): Promi
   return out.join("; ") as LongResult;
 }
 
-/** Claims the next due long video's row and gets a 1-hour token. Shared by the Vercel cron and the runner. */
+/** Claims the next due long video's row and gets a 1-hour token. Shared by the scheduled job and the runner. */
 async function claimLong(now: Date, refresh: string, access: LongDeps["access"]): Promise<{ id: string; video: LongVideo; token: string } | Exclude<OneLong, `published${string}`>> {
   const today = todayIST(now);
-  const { rows: used } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-long%' and status in ('published', 'pending')`);
+  const { rows: used } = await pool.query<{ theme: string }>(`select theme from public.social_posts where channel like 'youtube-long%' and (status in ('published', 'pending') or ($1::boolean and status = 'failed' and coalesce(error,'') not like 'YouTube sign-in:%' and coalesce(error,'') not like 'YouTube sign-in expired%'))`, [process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"]);
   const video = dueLongVideo(today, used.map((r) => r.theme));
   if (!video) return "none-due";
   let id: string | undefined;
@@ -251,9 +252,9 @@ async function claimLong(now: Date, refresh: string, access: LongDeps["access"])
       `insert into public.social_posts (channel, post_date, theme) values ($1, $2, $3)
        on conflict (channel, post_date) do update set status = 'pending', error = null, theme = excluded.theme, created_at = now()
          where public.social_posts.status = 'failed'
-            or (public.social_posts.status = 'pending' and public.social_posts.created_at < now() - interval '20 minutes')
+          and ($4::boolean = false or public.social_posts.error like 'YouTube sign-in:%' or public.social_posts.error like 'YouTube sign-in expired%')
        returning id`,
-      [channel, today, video.id],
+      [channel, today, video.id, process.env.YOUTUBE_CONSERVATIVE_RETRY === "true"],
     );
     id = claimed[0]?.id;
     if (id) break;
@@ -327,11 +328,11 @@ async function uploadOneLong(now: Date, refresh: string, deps: LongDeps): Promis
 }
 
 /**
- * The daily tags job (vercel.json: /api/cron/youtube-tags). Our own videos get the tags from their
+ * The daily tags job (the cron schedule: /api/cron/youtube-tags). Our own videos get the tags from their
  * script, found through social_posts (external_id -> theme); anything else gets tags from its title.
  */
 export async function runTagsBackfill(opts: { dry?: boolean } = {}, f: Fetch = fetch): Promise<string | TagsReport> {
-  if (!youtubeConfigured()) return "off";
+  if (socialPublishingPaused() || !youtubeConfigured()) return "off";
   const refresh = await token(REFRESH_KEY);
   if (!refresh) return "not-connected";
   const at = await accessToken(refresh, f);
@@ -361,12 +362,12 @@ export async function runTagsBackfill(opts: { dry?: boolean } = {}, f: Fetch = f
 }
 
 /**
- * The daily growth job (vercel.json: /api/cron/youtube-grow): topic playlists, one comment per
+ * The daily growth job (the cron schedule: /api/cron/youtube-grow): topic playlists, one comment per
  * video and "next video" links on long videos (see engagement.ts). What it did is kept in
  * public.youtube_actions so nothing is posted twice.
  */
 export async function runChannelGrowth(opts: { dry?: boolean } = {}, f: Fetch = fetch): Promise<string | GrowReport> {
-  if (!youtubeConfigured()) return "off";
+  if (socialPublishingPaused() || !youtubeConfigured()) return "off";
   const refresh = await token(REFRESH_KEY);
   if (!refresh) return "not-connected";
   const at = await accessToken(refresh, f);
@@ -390,12 +391,12 @@ export async function runChannelGrowth(opts: { dry?: boolean } = {}, f: Fetch = 
 }
 
 /**
- * The comment-answer job (vercel.json: /api/cron/youtube-answer, daily; it drafts on Sundays):
+ * The comment-answer job (the cron schedule: /api/cron/youtube-answer, daily; it drafts on Sundays):
  * picks the best viewer question and saves a draft Short for Admin to approve, then replies under
  * the viewer's comment once the answer is live. See queue.ts.
  */
 export async function runCommentAnswers(now: Date, opts: { force?: boolean; dry?: boolean } = {}, f: Fetch = fetch): Promise<string | AnswerReport> {
-  if (!youtubeConfigured()) return "off";
+  if (socialPublishingPaused() || !youtubeConfigured()) return "off";
   const refresh = await token(REFRESH_KEY);
   if (!refresh) return "not-connected";
   const at = await accessToken(refresh, f);
@@ -420,3 +421,51 @@ export async function claimRunnerClip(biz: PostBiz, deps: Pick<ShortDeps, "acces
 }
 
 export const recordRunnerClip = (id: string, result: UploadResult, uploadedFinal: boolean) => recordClip(id, result, uploadedFinal);
+
+
+export async function claimRunnerApprovedClip(biz:PostBiz){
+ if(!youtubeShortsOn()||process.env.APPROVED_CLIP_PUBLISH_ENABLED!=="true")return null;
+ const refresh=await token(REFRESH_KEY);
+ if(!refresh)return null;
+ const at=await accessToken(refresh);
+ if(!at.ok)return null;
+ const job=await claimApprovedClip();
+ if(!job)return null;
+ // First rollout stages the approved video privately on YouTube, not publicly.
+ const meta:VideoMeta={title:clipTitle(job.input.hook),description:clipDescription(job.input,SITE_URL,biz.phone,job.id),tags:CLIP_TAGS,privacy:"private"};
+ return {...job,token:at.token,meta};
+}
+
+
+// One approved public release per scheduled invocation; never re-upload the video.
+export async function runApprovedYoutubeRelease(){
+ if(!youtubeShortsOn()||process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED!=="true")return "off";
+ await pool.query("update public.clip_distribution set status='needs_reconciliation',updated_at=now() where platform='youtube' and status='dispatching' and claimed_at<now()-interval '45 minutes'");
+ const {rows}=await pool.query<{clip_id:string;version:string;media_hash:string;youtube_id:string}>(
+  `select d.clip_id,d.version,d.media_hash,c.youtube_id from public.clip_distribution d join public.phone_clips c on c.id=d.clip_id
+  where d.platform='youtube' and d.status='queued' and c.status='published' and c.error='Staged privately on YouTube' and c.consent=true
+  order by d.approved_at limit 1`);
+ const job=rows[0];
+ if(!job)return "none";
+ if(!/^[A-Za-z0-9_-]{11}$/.test(job.youtube_id))return "invalid staged video";
+ const refresh=await token(REFRESH_KEY);
+ if(!refresh)return "not-connected";
+ const at=await accessToken(refresh);
+ if(!at.ok)return "not-connected";
+ const review=await clipDraftReview(job.clip_id,true);
+ if(!review||review.version!==job.version||review.hash!==job.media_hash)return "review mismatch";
+ if(!youtubeShortsOn()||process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED!=="true")return "off";
+ const hash=await reserveDistribution(job.clip_id,"youtube",job.version);
+ if(!hash)return "not claimed";
+ let success=false;
+ try{
+  if(hash===review.hash){
+   const {rows:current}=await pool.query("select id from public.phone_clips where id=$1 and youtube_id=$2 and consent=true and error='Staged privately on YouTube' and hook=$3 and captions=$4::jsonb and medical=$5",[job.clip_id,job.youtube_id,review.hook,JSON.stringify(review.captions),review.medical]);
+   if(current.length&&youtubeShortsOn()&&process.env.APPROVED_YOUTUBE_PUBLIC_ENABLED==="true")success=await releaseExistingVideo(at.token,job.youtube_id);
+  }
+ }finally{
+  const saved=await settleDistribution(job.clip_id,"youtube",job.version,success?job.youtube_id:null);
+  if(!saved)throw new Error("YouTube distribution settlement failed");
+ }
+ return success?"published":"needs reconciliation";
+}

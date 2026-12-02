@@ -26,6 +26,7 @@ export function CallList() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [priorityFilter, setPriorityFilter] = useState<"all" | Prospect["priority"]>("all");
 
   const load = useCallback(async () => {
     try {
@@ -59,17 +60,25 @@ export function CallList() {
   }
 
   const list = data?.prospects ?? [];
+  const visible = priorityFilter === "all" ? list : list.filter(p => p.priority === priorityFilter);
+  const priorityOptions = ["all", "high", "medium", "low"] as const;
   return (
     <div id="calls" className="scroll-mt-20 rounded-2xl bg-white/[.04] p-4 ring-1 ring-white/10">
       <h2 className="flex items-center gap-2 font-semibold">
         <PhoneCall className="h-4 w-4 text-emerald-300" /> Call list {data && <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">{list.length}</span>}
       </h2>
       <p className="mt-1 text-xs text-white/55">People who replied to an offer or clicked its link in the last 3 days and haven&apos;t joined, paid or heard from a coach. Call from the gym phone, then tap what happened.</p>
+      {list.length > 0 && <div className="mt-3 space-y-2">
+        <p className="text-xs text-white/60">Engagement priority (0–100) combines replies, clicks, recency and unanswered calls. It is not a predicted purchase probability.</p>
+        <div role="group" aria-label="Filter by engagement priority" className="flex flex-wrap gap-2">
+          {priorityOptions.map(option => <button key={option} type="button" aria-pressed={priorityFilter === option} onClick={() => setPriorityFilter(option)} className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${priorityFilter === option ? "bg-white/15 text-white ring-white/50" : "text-white/75 ring-white/15"}`}>{option === "all" ? "All" : `${option[0].toUpperCase()}${option.slice(1)}`} ({option === "all" ? list.length : list.filter(p => p.priority === option).length})</button>)}
+        </div>
+      </div>}
       {error && <p className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-100">{error}</p>}
       {!data && !error && <p className="mt-3 text-sm text-white/50">Loading…</p>}
       {data && list.length === 0 && <p className="mt-3 text-sm text-white/60">Nobody to call right now. People appear here within minutes of replying to or clicking an offer.</p>}
       <ul className="mt-3 divide-y divide-white/10">
-        {list.map((p) => (
+        {visible.map((p) => (
           <li key={p.contact} className="space-y-2 py-3 text-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
@@ -79,7 +88,7 @@ export function CallList() {
                   {p.tries > 0 && <span className="ml-1 text-[11px] text-white/45">· tried {p.tries}×</span>}
                 </p>
                 <p className="mt-0.5 break-words text-white/70">{p.why}</p>
-                <p className="text-xs text-white/45">{ago(p.at)}</p>
+                <p className="text-xs text-white/60">{ago(p.at)} · <span className="font-semibold capitalize">{p.priority} priority · {p.priorityScore}/100</span></p>
               </div>
               <div className="flex shrink-0 gap-1.5">
                 {p.phone ? (
@@ -115,6 +124,7 @@ export function CallList() {
           </li>
         ))}
       </ul>
+      {list.length > 0 && visible.length === 0 && <p className="mt-3 text-sm text-white/60">No prospects match this priority.</p>}
       {list.length > 0 && <p className="mt-2 text-[11px] text-white/45">Interested → becomes a lead, marked contacted. No answer → back tomorrow (3 tries). Not interested → off the list.</p>}
     </div>
   );

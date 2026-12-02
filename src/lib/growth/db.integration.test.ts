@@ -45,6 +45,27 @@ describe.skipIf(!url)("growth automation on a real database", () => {
   };
   const NOW = new Date("2026-10-08T06:00:00Z"); // 11:30 IST
 
+  it("measures matched net online customer value, repeat orders, and refunds", async () => {
+    const { customerValue } = await import("./customer-value");
+    await order("value_first", { phone: "9876543210" });
+    await order("value_repeat", { phone: "9876543210" });
+    await order("value_other", { phone: "9811111111" });
+    await order("value_full_refund", { phone: "9822222222" });
+    await order("value_unpaid", { phone: "9833333333", status: "created" });
+    await pool.query("update public.membership_orders set refunded_paise = 50000 where razorpay_order_id = 'value_repeat'");
+    await pool.query("update public.membership_orders set refunded_paise = amount_paise where razorpay_order_id = 'value_full_refund'");
+    expect(await customerValue()).toEqual({
+      buyers: 2, repeatBuyers: 1, orders: 3, netPaise: 550000,
+      averageBuyerPaise: 275000, repeatNetPaise: 350000,
+      excludedOrders: 0, excludedNetPaise: 0,
+    });
+  });
+
+  it("returns zero customer value metrics when no membership payments are recorded", async () => {
+    const { customerValue } = await import("./customer-value");
+    expect(Object.values(await customerValue()).every(n => n === 0)).toBe(true);
+  });
+
   it("a paid order creates a member exactly once, even when applied twice or concurrently", async () => {
     await order("order_A");
     const [a, b] = await Promise.all([m.applyPaidOrder("order_A", NOW), m.applyPaidOrder("order_A", NOW)]);
@@ -223,6 +244,40 @@ describe.skipIf(!url)("growth automation on a real database", () => {
       { source: "home", leads: 2, booked: 2, came: 1, joined: 1, onlineRupees: 1500 },
       { source: "contact", leads: 1, booked: 0, came: 0, joined: 1, onlineRupees: 0 },
     ]);
+  });
+
+  it("counts unique phone-based prospects and joins without counting repeat enquiries twice", async () => {
+    await pool.query(`insert into public.leads (name, phone, source, status, created_at) values
+      ('Test A', '9811100001', 'home', 'new', now() - interval '5 days'),
+      ('Test A', '+91 98111 00001', 'contact', 'joined', now() - interval '3 days'),
+      ('Test B', '9811100002', 'home', 'new', now() - interval '4 days'),
+      ('Test C', '12345 6789', 'home', 'new', now() - interval '1 day'),
+      ('Old lead', '9811100003', 'home', 'joined', now() - interval '40 days')`);
+    expect(await leads.uniqueProspectSummary(30)).toEqual({
+      prospects: 2, repeatEnquiries: 1, joined: 1, excludedEnquiries: 1,
+    });
+    expect(await leads.uniqueProspectSummary(0)).toEqual({
+      prospects: 0, repeatEnquiries: 0, joined: 0, excludedEnquiries: 0,
+    });
+  });
+
+  it("attributes each paid membership to only the latest eligible enquiry", async () => {
+    await pool.query(`insert into public.leads (name, phone, source, created_at) values
+      ('Test A', '9811100001', 'home', now() - interval '5 days'),
+      ('Test A', '+91 98111 00001', 'contact', now() - interval '3 days'),
+      ('Test A', '9811100001', 'late', now() - interval '1 hour'),
+      ('Test B', '9811100002', 'home', now() - interval '4 days')`);
+    await order("order_F_old", { phone: "9811100001" });
+    await order("order_F_new", { phone: "9811100001" });
+    await order("order_F_other", { phone: "9811100002" });
+    await order("order_F_unpaid", { phone: "9811100001", status: "created" });
+    await pool.query(`update public.membership_orders set paid_at = case
+      when razorpay_order_id = 'order_F_old' then now() - interval '4 days'
+      else now() - interval '2 days' end`);
+    const rows = await leads.funnelBySource(30);
+    const amounts = Object.fromEntries(rows.map(r => [r.source, r.onlineRupees]));
+    expect(amounts).toEqual({ home: 4000, contact: 2000, late: 0 });
+    expect(rows.reduce((sum, row) => sum + row.onlineRupees, 0)).toBe(6000);
   });
 
   it("diet orders flip to paid once, even with concurrent confirmations", async () => {

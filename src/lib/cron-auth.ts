@@ -14,7 +14,7 @@ export function tokenMatches(presented: string | null | undefined, expected: str
 }
 
 /**
- * Is this the scheduler (Vercel Cron sends "Authorization: Bearer $CRON_SECRET")?
+ * Is this the scheduler (the scheduled tick sends "Authorization: Bearer $CRON_SECRET")?
  * Without CRON_SECRET it refuses in production. In local development it lets the call through
  * so the jobs can be run by hand, unless allowUnsetInDev is false (routes where the admin is the
  * other way in, so the cron branch should simply never pass).

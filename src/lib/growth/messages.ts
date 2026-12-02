@@ -21,6 +21,7 @@ export type Draft = {
   params: string[];
   /** Same key = same message; the outbox refuses a second copy. */
   dedupeKey: string;
+  campaignVariant?: "A" | "B" | null;
   /** A tracked link in the message: /r/<code> counts the click and redirects to url. */
   link?: { code: string; url: string };
 };

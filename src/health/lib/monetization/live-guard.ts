@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
  * endpoint must therefore refuse, so nobody can be charged for — or unlock — anything
  * through a simulated flow. (Royal Fitness Club's Razorpay checkout is separate and real.)
  */
-export const healthPaymentsLive = (env: Record<string, string | undefined> = process.env) => env.VERCEL_ENV !== "production";
+export const healthPaymentsLive = (env: Record<string, string | undefined> = process.env) => env.NODE_ENV !== "production";
 
 export function paymentsUnavailable() {
   return NextResponse.json(

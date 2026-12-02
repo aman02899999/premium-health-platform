@@ -35,7 +35,7 @@ export function generateStaticParams() {
 // they were served as soft 404s (HTTP 200 with "not found" content).
 export const dynamicParams = false;
 // Re-render once a day, so a new YouTube video on the topic shows up without a deploy.
-export const revalidate = 86400; // 1 day: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
+export const revalidate = 86400; // 1 day: keep the ISR write budget (see src/lib/isr-budget.test.ts)
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

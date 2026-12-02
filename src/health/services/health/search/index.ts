@@ -4,7 +4,7 @@
  */
 
 import { SearchParams } from "../types";
-import { listProviders, enabledProviders } from "../registry";
+import { enabledProviders } from "../registry";
 import { normalizeQuery } from "../normalization";
 import { memoryCache } from "../cache";
 
@@ -27,6 +27,7 @@ type CategorizedResults = {
   total: number;
   fetchedAt: string;
   sources: string[];
+  incomplete?: boolean;
 };
 
 export async function unifiedHealthSearch(params: SearchParams): Promise<CategorizedResults> {
@@ -40,17 +41,23 @@ export async function unifiedHealthSearch(params: SearchParams): Promise<Categor
   const providers = enabledProviders();
   const limit = params.limit ?? 5;
 
-  // Run searches in parallel with timeout handling
+  // Bound the response time of each provider. A timed-out adapter may still finish
+  // its own request; do not mark that response as a complete search.
   const results = await Promise.allSettled(
-    providers.map(async (p) => {
+    providers.filter(p => p.capabilities.search).map(async (p) => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        const res = await p.search({ query: q, limit });
+        const deadline = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("Provider deadline")), Math.min(3500, Math.max(100, p.config.timeoutMs || 3500)));
+        });
+        const res = await Promise.race([p.search({ query: q, limit }), deadline]);
         return { provider: p.name, data: res.data, live: res.live, source: res.source };
-      } catch {
-        return { provider: p.name, data: [], live: false, source: p.displayName };
+      } finally {
+        if (timer !== undefined) clearTimeout(timer);
       }
     })
   );
+  const incomplete = results.some(r => r.status === "rejected");
 
   const categories: CategorizedResults["categories"] = {};
   const sources: string[] = [];
@@ -124,8 +131,9 @@ export async function unifiedHealthSearch(params: SearchParams): Promise<Categor
     total,
     fetchedAt: new Date().toISOString(),
     sources: Array.from(new Set(sources)),
+    ...(incomplete ? { incomplete: true } : {}),
   };
 
-  memoryCache.set(cacheKey, out, 10 * 60 * 1000);
+  memoryCache.set(cacheKey, out, incomplete ? 30_000 : 10 * 60 * 1000);
   return out;
 }

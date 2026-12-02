@@ -73,14 +73,14 @@ describe("security", () => {
   it("the demo store can't start a simulated purchase on the live site", async () => {
     const orders = await import("./app/(health)/health/api/monetization/orders/route");
     const env = process.env as Record<string, string | undefined>;
-    const before = env.VERCEL_ENV;
+    const before = env.NODE_ENV;
     try {
-      env.VERCEL_ENV = "production";
+      env.NODE_ENV = "production";
       const res = await orders.POST(new NextRequest("https://x.in/health/api/monetization/orders", { method: "POST", body: JSON.stringify({ productId: "x" }) }));
       expect(res.status).toBe(503);
     } finally {
-      if (before === undefined) delete env.VERCEL_ENV;
-      else env.VERCEL_ENV = before;
+      if (before === undefined) delete env.NODE_ENV;
+      else env.NODE_ENV = before;
     }
   });
 

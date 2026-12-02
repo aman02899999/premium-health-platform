@@ -40,7 +40,7 @@ admin. AdSense, the two-number rule and the YMYL rules in `CLAUDE.md` still appl
 - `references/flow.md` and `references/comp.md` edited to say those parts are not here, so
   the "comp before build" step never runs.
 - Not vendored: the marketing site (`site/`, 56 MB), `docs/` screenshots, `eval/` (calls
-  paid model APIs), plugin manifests, `vercel.json` and the upstream GitHub workflow.
+  paid model APIs), plugin manifests, `src/lib/cron-jobs.json` and the upstream GitHub workflow.
 
 Update by re-copying `skills/hallmark/` from a new release, removing the same files, and
 running `node .claude/skills/hallmark/scripts/refcheck.mjs` (it must print "clean").

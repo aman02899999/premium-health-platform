@@ -49,16 +49,16 @@ export function LeadForm({ config, page = "/" }: { config: LeadFormConfig; page?
       <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{config.description}</p>
       <div className="mt-4 grid gap-3">
         {config.fields.includes("name") && (
-          <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
+          <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-label="Your name" autoComplete="name" placeholder="Your name" className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
         )}
         {config.fields.includes("email") && (
-          <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
+          <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} aria-label="Email" autoComplete="email" placeholder="Email" className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
         )}
         {config.fields.includes("phone") && (
-          <input required type="tel" inputMode="numeric" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Mobile number (we'll call you back)" aria-label="Mobile number" className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
+          <input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Mobile number (+country code outside India)" aria-label="Mobile number" className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
         )}
         {config.fields.includes("message") && (
-          <textarea required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Your message — do not share sensitive medical info in generic form" rows={4} className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
+          <textarea required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} aria-label="Your enquiry" placeholder="Your goal, country and preferred contact time (no medical records)" rows={4} className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800" />
         )}
         {config.fields.includes("consent") && (
           <label className="flex gap-2 text-xs">

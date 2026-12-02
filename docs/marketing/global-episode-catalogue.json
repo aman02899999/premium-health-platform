@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "publicationPolicy": "Draft production briefs only; not a publishing queue. Require original or licensed media, verified claims, complete voiceover, captions and final review before release.",
+  "episodes": [
+    {
+      "id": "global-beginner-1",
+      "series": "Beginner Fitness Academy",
+      "episode": 1,
+      "title": "Build your first realistic training week",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/workout-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-beginner-2",
+      "series": "Beginner Fitness Academy",
+      "episode": 2,
+      "title": "Choose home or gym equipment",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/workout-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-beginner-3",
+      "series": "Beginner Fitness Academy",
+      "episode": 3,
+      "title": "Learn movement patterns with a qualified demonstration",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/workout-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-beginner-4",
+      "series": "Beginner Fitness Academy",
+      "episode": 4,
+      "title": "Track effort without chasing exhaustion",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/workout-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-beginner-5",
+      "series": "Beginner Fitness Academy",
+      "episode": 5,
+      "title": "Plan rest days and gradual progression",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/workout-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-beginner-6",
+      "series": "Beginner Fitness Academy",
+      "episode": 6,
+      "title": "Review your first month",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/workout-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-nutrition-1",
+      "series": "Global Indian Nutrition",
+      "episode": 1,
+      "title": "Build a balanced Indian plate abroad",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/nutrition",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-nutrition-2",
+      "series": "Global Indian Nutrition",
+      "episode": 2,
+      "title": "Plan affordable vegetarian protein meals",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/nutrition",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-nutrition-3",
+      "series": "Global Indian Nutrition",
+      "episode": 3,
+      "title": "Prepare a flexible weekly grocery list",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/nutrition",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-nutrition-4",
+      "series": "Global Indian Nutrition",
+      "episode": 4,
+      "title": "Navigate restaurants and travel",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/nutrition",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-nutrition-5",
+      "series": "Global Indian Nutrition",
+      "episode": 5,
+      "title": "Organize meals around shift work",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/nutrition",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-nutrition-6",
+      "series": "Global Indian Nutrition",
+      "episode": 6,
+      "title": "Review a week of eating habits",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/nutrition",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-journey-1",
+      "series": "90-Day Fitness Journey",
+      "episode": 1,
+      "title": "Set a realistic starting goal",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/progress#transformation-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-journey-2",
+      "series": "90-Day Fitness Journey",
+      "episode": 2,
+      "title": "Design a repeatable weekly routine",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/progress#transformation-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-journey-3",
+      "series": "90-Day Fitness Journey",
+      "episode": 3,
+      "title": "Use the habit planner without perfectionism",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/progress#transformation-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-journey-4",
+      "series": "90-Day Fitness Journey",
+      "episode": 4,
+      "title": "Review progress without daily scale anxiety",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/progress#transformation-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-journey-5",
+      "series": "90-Day Fitness Journey",
+      "episode": 5,
+      "title": "Adapt to a disrupted week",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/progress#transformation-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-journey-6",
+      "series": "90-Day Fitness Journey",
+      "episode": 6,
+      "title": "Build a maintenance routine",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/progress#transformation-planner",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-mobility-1",
+      "series": "Strong at Every Age",
+      "episode": 1,
+      "title": "Discuss readiness before starting exercise",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/health/premium",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-mobility-2",
+      "series": "Strong at Every Age",
+      "episode": 2,
+      "title": "Build a supported movement routine",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/health/premium",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-mobility-3",
+      "series": "Strong at Every Age",
+      "episode": 3,
+      "title": "Choose accessible strength exercises",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/health/premium",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-mobility-4",
+      "series": "Strong at Every Age",
+      "episode": 4,
+      "title": "Practice balance with appropriate support",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/health/premium",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-mobility-5",
+      "series": "Strong at Every Age",
+      "episode": 5,
+      "title": "Adjust exercise to energy and ability",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/health/premium",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    },
+    {
+      "id": "global-mobility-6",
+      "series": "Strong at Every Age",
+      "episode": 6,
+      "title": "Plan a sustainable next month",
+      "language": "en",
+      "targetMinutes": 20,
+      "status": "draft",
+      "cta": "/health/premium",
+      "chapters": [
+        "Opening question and learning goals",
+        "Explain the concept with a practical example",
+        "Coach-reviewed demonstration or worked example",
+        "Common mistakes and appropriate alternatives",
+        "Weekly action checklist and recap"
+      ],
+      "reviewRequired": true
+    }
+  ]
+}

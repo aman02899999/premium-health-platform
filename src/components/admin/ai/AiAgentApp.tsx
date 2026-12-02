@@ -118,8 +118,9 @@ export function AiAgentApp() {
         <div className="flex gap-3 rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
           <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            The agent needs a Claude API key. Create one at <b>platform.claude.com</b> (API keys), then add it in Vercel → Project → Settings → Environment Variables as{" "}
-            <code className="rounded bg-black/30 px-1">ANTHROPIC_API_KEY</code> (Production, Sensitive) and redeploy. Never paste the key in a chat.
+            Paid AI is disabled or not configured. Existing rule-based customer replies can still operate. Only after approving paid inference, configure{" "}
+            <code className="rounded bg-black/30 px-1">ALLOW_PAID_CUSTOMER_AI=true</code> and{" "}
+            <code className="rounded bg-black/30 px-1">ANTHROPIC_API_KEY</code> in the server environment. Never paste the key in a chat.
           </p>
         </div>
       )}

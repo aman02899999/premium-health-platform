@@ -25,7 +25,7 @@ export function PlanGrid({ plans, note, payOnline = false }: { plans: OfferPlan[
     <>
       {hasCouple && (
         <div className="mb-6 flex justify-center">
-          <div role="radiogroup" aria-label="Membership type" className="glass inline-flex rounded-full p-1.5">
+          <div role="group" aria-label="Membership type" className="inline-flex rounded-full border border-[#e5c78b]/30 bg-[#101925] p-1.5 shadow-lg">
             {(
               [
                 { v: "single", l: "Single", icon: User },
@@ -35,10 +35,9 @@ export function PlanGrid({ plans, note, payOnline = false }: { plans: OfferPlan[
               <button
                 key={o.v}
                 type="button"
-                role="radio"
-                aria-checked={mode === o.v}
+                aria-pressed={mode === o.v}
                 onClick={() => setMode(o.v)}
-                className={`inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold transition-all ${mode === o.v ? "bg-brand-strong text-white shadow-lg" : "text-white/70 hover:text-white"}`}
+                className={`inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold transition-all ${mode === o.v ? "bg-[#e5c78b] text-[#101827] shadow-lg" : "text-white/70 hover:text-white"}`}
               >
                 <o.icon className="h-4 w-4" /> {o.l}
               </button>
@@ -53,7 +52,7 @@ export function PlanGrid({ plans, note, payOnline = false }: { plans: OfferPlan[
       )}
       {/* One row per plan: what you get, who it suits, the price and one button. Perks show only what a
           plan adds over the one below it, so nothing is read twice. */}
-      <ul className="mx-auto grid max-w-4xl gap-3">
+      <ul className="mx-auto grid max-w-5xl gap-4">
         {visible.map((p) => {
           const offer = couple ? undefined : p.offer; // couples pay standard prices
           const duration = couple ? std(p) : p.duration;
@@ -69,12 +68,12 @@ export function PlanGrid({ plans, note, payOnline = false }: { plans: OfferPlan[
           return (
             <li
               key={p.id}
-              className={`grid gap-4 rounded-2xl p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 ${p.featured ? "bg-gradient-to-br from-navy/70 to-coal ring-2 ring-brand" : "glass"}`}
+              className={`relative isolate grid gap-5 overflow-hidden rounded-3xl border p-6 shadow-[0_20px_45px_-30px_#000] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8 sm:p-8 ${p.featured ? "border-[#e5c78b]/70 bg-gradient-to-br from-[#3c3428] via-[#1b293a] to-[#101925]" : "border-white/10 bg-gradient-to-br from-[#202e40] via-[#141e2b] to-[#0c1521]"}`}
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-xl text-white sm:text-2xl">{p.name}</h3>
-                  {p.featured && <span className="rounded-full bg-brand-strong px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">Most popular</span>}
+                  {p.featured && <span className="rounded-full bg-[#e5c78b] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#101827]">Most popular</span>}
                 </div>
                 <p className="mt-1 text-sm font-semibold text-white/80">
                   {offer ? offer.gets : duration}
@@ -82,7 +81,7 @@ export function PlanGrid({ plans, note, payOnline = false }: { plans: OfferPlan[
                   <span className="font-normal text-white/50"> · {planBestFor({ ...p, duration })}</span>
                 </p>
                 <p className="mt-2 flex gap-2 text-sm text-white/65">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#e5c78b]" />
                   <span>
                     {parent && <>Everything in {parent}, plus </>}
                     {(parent ? adds.map((a, i) => (i ? a : a.charAt(0).toLowerCase() + a.slice(1))) : adds).join(" · ")}
@@ -97,17 +96,17 @@ export function PlanGrid({ plans, note, payOnline = false }: { plans: OfferPlan[
                       <span className="font-bold text-emerald-300">Save {saveRupees > 0 ? formatINR(saveRupees) : `${save}%`}</span>
                     </p>
                   )}
-                  <p className="font-display text-3xl text-white">{formatINR(price)}</p>
+                  <p className="font-display text-4xl tabular-nums text-[#f5dfb6]">{formatINR(price)}</p>
                   <p className="text-xs text-white/55">
-                    ≈ {formatINR(perMonth)} / month{couple && ` · ${formatINR(perPerson)} each`}
+                    Total plan price · ≈ {formatINR(perMonth)} / month{couple && ` · ${formatINR(perPerson)} each`}
                   </p>
                 </div>
                 <Link
                   href={payOnline ? `/join?plan=${encodeURIComponent(p.id)}${couple ? "&couple=1" : ""}` : "/contact#trial"}
-                  aria-label={`Join ${p.name}${couple ? " (couple)" : ""}`}
-                  className={`shrink-0 rounded-full px-6 py-2.5 text-center text-sm font-bold ${p.featured ? "btn-brand" : "border border-brand/50 text-brand hover:bg-brand hover:text-white"}`}
+                  aria-label={`${payOnline ? "Join" : "Request a trial for"} ${p.name}${couple ? " (couple)" : ""}`}
+                  className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-5 py-3 text-center text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${p.featured ? "bg-gradient-to-br from-[#f4dfb7] to-[#c49a60] text-[#101827] hover:brightness-110" : "border border-[#e5c78b]/50 text-[#e5c78b] hover:bg-[#e5c78b]/10"}`}
                 >
-                  Join
+                  {payOnline ? "Join now" : "Book trial"}
                 </Link>
               </div>
             </li>

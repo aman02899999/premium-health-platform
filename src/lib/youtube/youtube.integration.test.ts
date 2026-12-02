@@ -3,6 +3,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShortDeps } from "./automation";
 import type { VideoMeta } from "./client";
+import { shortTitle } from "./shorts-core";
 
 vi.mock("server-only", () => ({}));
 
@@ -44,6 +45,7 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
     process.env.YOUTUBE_CLIENT_SECRET = "secret";
     delete process.env.YOUTUBE_SHORTS;
     delete process.env.YOUTUBE_PRIVACY;
+    delete process.env.YOUTUBE_CONSERVATIVE_RETRY;
     uploads.length = 0;
     fail = null;
     privacy = "public";
@@ -67,7 +69,7 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
   it("three slots upload three different scripts in bank order, each once, with title, description and tags", async () => {
     await connect();
     for (const s of [1, 2, 3] as const) expect(await yt.runShort(s, now, biz, deps)).toMatch(/^published https:\/\/youtube.com\/shorts\/vid/);
-    expect(uploads.map((u) => u.title)).toEqual(bank.SHORTS.slice(0, 3).map((s) => `${s.hook} #shorts`));
+    expect(uploads.map((u) => u.title)).toEqual(bank.SHORTS.slice(0, 3).map(shortTitle));
     expect(uploads.every((u) => u.privacy === "public" && u.tags.length > 3 && u.description.includes("+91 88518 30081"))).toBe(true);
     const r = await rows();
     expect(r.map((x) => [x.channel, x.date, x.theme, x.status])).toEqual([
@@ -80,7 +82,7 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
     expect(uploads).toHaveLength(3);
     // The next day carries on with the next scripts.
     await yt.runShort(1, new Date("2026-11-07T02:30:00Z"), biz, deps);
-    expect(uploads.at(-1)!.title).toBe(`${bank.SHORTS[3].hook} #shorts`);
+    expect(uploads.at(-1)!.title).toBe(shortTitle(bank.SHORTS[3]));
     expect((await yt.youtubeStatus()).left).toBe(bank.SHORTS.length - 4);
   });
 
@@ -143,6 +145,29 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
       expect(typeof retry === "string" ? retry : retry.slot).toBe(2);
     });
 
+    it("does not reclaim an interrupted pending slot even after its old lease would expire", async () => {
+      await connect();
+      const first = await yt.claimRunnerShort(1, now, biz, deps);
+      if (typeof first === "string") throw new Error(first);
+      await pool.query("update public.social_posts set created_at=now()-interval '2 hours' where id=$1",[first.id]);
+      expect(await yt.claimRunnerShort(1, now, biz, deps)).toBe("already-posted");
+      expect(await yt.recordRunnerShort(first.id,{ok:true,id:"late-video",privacy:"public",url:"https://youtube.com/shorts/late-video"})).toBe(true);
+    });
+
+    it("holds an uncertain script across days in conservative mode", async () => {
+      await connect();
+      process.env.YOUTUBE_CONSERVATIVE_RETRY="true";
+      try {
+        const first=await yt.claimRunnerShort(1,now,biz,deps);
+        if(typeof first==="string") throw new Error(first);
+        await yt.recordRunnerShort(first.id,{ok:false,error:"Upload response lost",quota:false});
+        expect(await yt.claimRunnerShort(1,now,biz,deps)).toBe("already-posted");
+        const next=await yt.claimRunnerShort(1,new Date("2026-11-07T02:30:00Z"),biz,deps);
+        if(typeof next==="string") throw new Error(next);
+        expect(next.shortId).not.toBe(first.shortId);
+      } finally { delete process.env.YOUTUBE_CONSERVATIVE_RETRY; }
+    });
+
     it("an expired sign-in fails the claim and gives the runner nothing", async () => {
       await connect();
       revoked = true;
@@ -150,9 +175,9 @@ describe.skipIf(!url)("YouTube Shorts on a real database", () => {
       expect((await rows())[0]).toMatchObject({ status: "failed" });
     });
 
-    it("renders on Vercel only when YOUTUBE_RENDERER=vercel", () => {
-      expect(yt.shortsRenderedOnVercel({})).toBe(false);
-      expect(yt.shortsRenderedOnVercel({ YOUTUBE_RENDERER: "vercel" })).toBe(true);
+    it("renders on the app server only when YOUTUBE_RENDERER=server", () => {
+      expect(yt.shortsRenderedOnServer({})).toBe(false);
+      expect(yt.shortsRenderedOnServer({ YOUTUBE_RENDERER: "server" })).toBe(true);
     });
   });
 

@@ -38,9 +38,9 @@ export async function enqueue(drafts: Draft[]): Promise<number> {
   let added = 0;
   for (const d of drafts) {
     const { rowCount } = await pool.query(
-      `insert into public.message_outbox (channel, to_address, to_name, kind, body, template, params, dedupe_key, subject, attachment, link_code, link_url)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) on conflict (dedupe_key) do nothing`,
-      [d.channel, d.to, d.toName.slice(0, 80), d.kind, d.body.slice(0, 6000), d.template, JSON.stringify(d.params), d.dedupeKey, d.subject?.slice(0, 200) ?? null, d.attachment ?? null, d.link?.code ?? null, d.link?.url.slice(0, 1000) ?? null],
+      `insert into public.message_outbox (channel, to_address, to_name, kind, body, template, params, dedupe_key, subject, attachment, link_code, link_url, campaign_variant)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) on conflict (dedupe_key) do nothing`,
+      [d.channel, d.to, d.toName.slice(0, 80), d.kind, d.body.slice(0, 6000), d.template, JSON.stringify(d.params), d.dedupeKey, d.subject?.slice(0, 200) ?? null, d.attachment ?? null, d.link?.code ?? null, d.link?.url.slice(0, 1000) ?? null, d.campaignVariant ?? null],
     );
     added += rowCount ?? 0;
   }
@@ -235,14 +235,14 @@ export async function dispatch(
       [MARKETING_KINDS, channels],
     );
     // Promotions held by a Meta billing failure won't free up by waiting.
-    const waWaiting = !!pending.rows[0]?.wa && billingLeft > 0;
-    const emailWaiting = !!pending.rows[0]?.email;
+    const waWaiting = !!pending.rows[0]?.wa && billingLeft > 0 && marketingDailyCap() > 0;
+    const emailWaiting = !!pending.rows[0]?.email && emailMarketingDailyCap() > 0;
     // Room opened up (time passed) for something that is waiting: go and send it.
     if ((waWaiting && marketingLeft > 0) || (emailWaiting && emailLeft > 0)) return true;
     // Otherwise wait for the first blocked cap that frees up before the deadline.
     const frees = [waWaiting && marketingLeft <= 0 ? waFree : null, emailWaiting && emailLeft <= 0 ? emailFree : null].filter((d): d is Date => !!d).map((d) => d.getTime());
     const next = frees.length ? Math.min(...frees) : Infinity;
-    if (next + 1000 >= deadline) return false;
+    if (!Number.isFinite(next) || next + 1000 >= deadline) return false;
     const ms = Math.max(0, next - Date.now()) + 500;
     await new Promise((r) => setTimeout(r, ms));
     waitedMs += ms;
@@ -297,11 +297,31 @@ export async function dispatch(
       if (m.channel === "email" && m.kind.startsWith("nurture-")) {
         const { rows: stop } = await client.query<{ why: string }>(
           `select 'Email address bounced or complained: no more marketing' as why from public.email_suppressions where address = lower($1)
+           union all select 'Unsubscribed from marketing email' from public.marketing_contacts where channel = 'email' and address = lower(trim($1)) and unsubscribed_at is not null
            union all select ${NO_OFFERS_YET} from public.members where not offers_ok and lower(email) = lower($1) limit 1`,
           [m.to_address],
         );
         if (stop[0]) {
           await client.query(`update public.message_outbox set status = 'cancelled', last_error = $2 where id = $1`, [m.id, stop[0].why]);
+          await client.query("commit");
+          continue;
+        }
+      }
+      // A queued lead sequence can become stale between scheduling and dispatch.
+      // Check the originating lead again; receipts and unrelated campaigns are unaffected.
+      if (m.channel === "email" && /^nurture-(membership|pt|diet)-\d+:/.test(m.dedupe_key)) {
+        const { rowCount } = await client.query(
+          `select 1 from public.leads l where l.id::text = split_part($1, ':', 2)
+             and l.marketing_consent_at is not null and l.status in ('new', 'contacted')
+             and lower(trim(l.email)) = lower(trim($2))
+             and not exists (select 1 from public.diet_orders o where o.status = 'paid'
+               and (o.phone = right(regexp_replace(l.phone, '\\D', '', 'g'), 10) or lower(o.email) = lower(l.email)))
+             and not (l.interest <> 'diet' and exists (select 1 from public.members m
+               where m.phone = right(regexp_replace(l.phone, '\\D', '', 'g'), 10) or lower(m.email) = lower(l.email)))`,
+          [m.dedupe_key, m.to_address],
+        );
+        if (!rowCount) {
+          await client.query(`update public.message_outbox set status = 'cancelled', last_error = 'Lead sequence no longer eligible' where id = $1`, [m.id]);
           await client.query("commit");
           continue;
         }

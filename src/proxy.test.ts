@@ -65,7 +65,7 @@ describe("role gate in the proxy", () => {
     // Server-to-server: no Origin, or a provider's own origin on its webhook.
     expect((await post("/api/leads")).status).toBe(200);
     expect((await post("/api/webhooks/razorpay", "https://api.razorpay.com")).status).toBe(200);
-    expect((await post("/api/cron/daily", "https://vercel.com")).status).toBe(200);
+    expect((await post("/api/cron/daily", "https://cloud.google.com")).status).toBe(200);
     const read = await proxy(new NextRequest("https://www.royalfitnesclub.in/api/feeds/products", { headers: { origin: "https://evil.example" } }));
     expect(read.status).toBe(200);
   });

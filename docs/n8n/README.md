@@ -2,7 +2,7 @@
 
 The website already runs its own automations in `src/lib/growth/`: website leads and lead alerts,
 email nurture, WhatsApp templates, Google review requests, renewal reminders, daily posts and reels
-(see `vercel.json` for the schedules). n8n workflows here must not repeat any of those, or leads
+(see `src/lib/cron-jobs.json` for the schedules). n8n workflows here must not repeat any of those, or leads
 and members get every message twice.
 
 Nothing in this folder runs by itself. It needs an n8n instance (self-hosted with the official

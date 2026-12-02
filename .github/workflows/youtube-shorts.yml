@@ -1,8 +1,7 @@
-# Makes the day's three YouTube Shorts on GitHub's free runner instead of inside Vercel, where
-# rendering used most of the Hobby plan's 4 hours a month of function CPU (Nov 2026).
+# Renders the day's three YouTube Shorts on the GitHub runner.
 # The site still decides which script goes out and records every upload (see
 # src/app/api/youtube/runner/route.ts). The late run retries any slot that failed earlier.
-# Needs one repository secret: CRON_SECRET, the same value as in Vercel.
+# Needs one repository secret: CRON_SECRET, the same value as in the Cloud Run service.
 # GitHub may start scheduled runs a few minutes late; that's fine for Shorts.
 # Every video that goes on YouTube is also attached to this week's "rumble-YYYY-Www" pre-release,
 # so the owner can put it on Rumble by hand until Rumble gives an upload key (src/lib/rumble/pack.ts).
@@ -46,6 +45,11 @@ jobs:
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           INPUT_SLOT: ${{ github.event.inputs.slot }}
+          PRIVATE_CLIP_RENDER_ENABLED: ${{ vars.PRIVATE_CLIP_RENDER_ENABLED }}
+          APPROVED_CLIP_PUBLISH_ENABLED: ${{ vars.APPROVED_CLIP_PUBLISH_ENABLED }}
+          APPROVED_YOUTUBE_PUBLIC_ENABLED: ${{ vars.APPROVED_YOUTUBE_PUBLIC_ENABLED }}
+          APPROVED_INSTAGRAM_PUBLIC_ENABLED: ${{ vars.APPROVED_INSTAGRAM_PUBLIC_ENABLED }}
+          APPROVED_FACEBOOK_PUBLIC_ENABLED: ${{ vars.APPROVED_FACEBOOK_PUBLIC_ENABLED }}
         run: |
           case "$EVENT:$SCHEDULE" in
             "schedule:0 2 * * *") slot=1 ;;

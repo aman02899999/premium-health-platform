@@ -1,4 +1,4 @@
-# Uptime check from outside Vercel and outside the owner's laptop. Every hour it opens the
+# Uptime check from outside Cloud Run and outside the owner's laptop. Every hour it opens the
 # home page, /health and /api/status. /api/status runs the site's own watchdog, which emails the
 # owner about any problem it finds (once per problem per day). If a page doesn't answer, or the
 # site can't reach its database, this run fails and GitHub emails the repository owner, so a

@@ -85,7 +85,7 @@ export default async function PrivacyPage() {
         <h2>Where it is stored</h2>
         <p>
           Accounts and saved data are stored with our database provider, Supabase. Each member can only access their own data. You can delete your
-          synced data at any time from <a href="/account">My account</a>. The website is hosted on Vercel, emails are sent through Resend, WhatsApp
+          synced data at any time from <a href="/account">My account</a>. The website is hosted on Cloud Run, emails are sent through Resend, WhatsApp
           messages through Meta&apos;s WhatsApp Business platform, automated WhatsApp replies are written with an AI service, and online payments are
           handled by Razorpay. These providers process data only to
           provide their service to us.

@@ -1,6 +1,6 @@
 # Builds the site into a container and deploys it to Google Cloud Run, then makes sure the one
-# Cloud Scheduler job (every 5 min -> /api/cron/tick, which runs the vercel.json crons) exists.
-# Moved here in Nov 2026 after Vercel paused the Hobby account. See docs/CLOUD_RUN.md.
+# Cloud Scheduler job (every 5 min -> /api/cron/tick, which dispatches scheduled jobs) exists.
+# See docs/CLOUD_RUN.md.
 #
 # Repository settings it needs (Settings -> Secrets and variables -> Actions):
 #   secret   GCP_SA_KEY       JSON key of the deploy service account (docs/CLOUD_RUN.md step 3)

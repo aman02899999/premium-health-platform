@@ -1,0 +1,21 @@
+import {beforeEach,describe,expect,it,vi} from "vitest";
+import type {KnownOrder} from "@/lib/payments/webhook-event";
+import type {RazorpayPayment} from "@/lib/payments/razorpay";
+const mocks=vi.hoisted(()=>({signature:vi.fn(),find:vi.fn(),payments:vi.fn(),paid:vi.fn()}));
+vi.mock("@/lib/payments/razorpay",()=>({verifyPaymentSignature:mocks.signature,fetchOrderPayments:mocks.payments}));
+vi.mock("@/lib/payments/ledger",()=>({findOrder:mocks.find}));
+vi.mock("@/lib/library/orders",()=>({afterBookPaid:mocks.paid}));
+import {POST} from "./route";
+const orderId="order_test123456",paymentId="pay_test123456";
+const known:KnownOrder={kind:"library",amountPaise:14900,status:"created",paymentId:null};
+const payment:RazorpayPayment={id:paymentId,order_id:orderId,amount:14900,currency:"INR",status:"captured",amount_refunded:0};
+const call=()=>POST(new Request("http://localhost/api/library/verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({razorpay_order_id:orderId,razorpay_payment_id:paymentId,razorpay_signature:"mock-signature"})}));
+describe("library checkout capture verification",()=>{
+ beforeEach(()=>{vi.resetAllMocks();mocks.signature.mockReturnValue(true);mocks.find.mockResolvedValue(known);mocks.payments.mockResolvedValue([payment]);mocks.paid.mockResolvedValue({accessToken:"test-token"});});
+ it("rejects invalid signatures before any payment lookup",async()=>{mocks.signature.mockReturnValue(false);expect((await call()).status).toBe(400);expect(mocks.find).not.toHaveBeenCalled();expect(mocks.paid).not.toHaveBeenCalled();});
+ it("rejects an order belonging to another product",async()=>{mocks.find.mockResolvedValue({...known,kind:"membership"});expect((await call()).status).toBe(404);expect(mocks.payments).not.toHaveBeenCalled();expect(mocks.paid).not.toHaveBeenCalled();});
+ it.each([{status:"authorized"},{status:"failed"},{amount:100},{currency:"USD"},{order_id:"order_other123"},{id:"pay_other123"},{amount_refunded:14900}])("rejects ineligible payment %j",async change=>{mocks.payments.mockResolvedValue([{...payment,...change}]);expect((await call()).status).toBe(409);expect(mocks.paid).not.toHaveBeenCalled();});
+ it("rejects a different payment on an already paid order",async()=>{mocks.find.mockResolvedValue({...known,status:"paid",paymentId:"pay_other123"});expect((await call()).status).toBe(409);expect(mocks.paid).not.toHaveBeenCalled();});
+ it("fails closed when the provider is unavailable",async()=>{mocks.payments.mockRejectedValue(new Error("offline"));expect((await call()).status).toBe(500);expect(mocks.paid).not.toHaveBeenCalled();});
+ it("releases the access link only on confirmed capture with private caching",async()=>{const response=await call();expect(response.status).toBe(200);expect(response.headers.get("cache-control")).toBe("private, no-store");expect(await response.json()).toMatchObject({accessUrl:"/library/access/test-token"});expect(mocks.paid).toHaveBeenCalledWith(orderId,paymentId);});
+});

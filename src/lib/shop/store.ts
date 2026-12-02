@@ -257,7 +257,7 @@ export async function markShopPaid(razorpayOrderId: string, paymentId: string): 
     await client.query("begin");
     const { rows } = await client.query<OrderRow & { stock_applied: boolean }>(`select * from public.shop_orders where razorpay_order_id = $1 for update`, [razorpayOrderId]);
     const o = rows[0];
-    if (!o) {
+    if (!o || (o.razorpay_payment_id && o.razorpay_payment_id !== paymentId)) {
       await client.query("rollback");
       return null;
     }

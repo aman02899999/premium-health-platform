@@ -7,7 +7,7 @@ import { runTagsBackfill } from "@/lib/youtube/automation";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-// Daily at 00:00 IST (vercel.json), after the day's last upload run: adds missing tags to every video
+// Daily at 00:00 IST (the cron schedule), after the day's last upload run: adds missing tags to every video
 // on the channel (see src/lib/youtube/tags-backfill.ts). ?dry=1 only reports what it would change.
 export async function GET(req: Request) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

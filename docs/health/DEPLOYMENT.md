@@ -1,5 +1,7 @@
 # Deployment
 
+The health portal shares the website’s Cloud Run service. See [Cloud Run deployment](../CLOUD_RUN.md).
+
 ## Requirements
 
 - Node.js 20+
@@ -41,7 +43,7 @@ Never commit `.env`.
 Currently manual via API. Future cron:
 
 - `HEALTH_SYNC_CRON_ENABLED=false` by default
-- Implement with `node-cron` or Vercel Cron calling `/api/health/sync` (to be added)
+- Implement with `node-cron` or Cloud Scheduler calling `/api/health/sync` (to be added)
 - Jobs: syncFoods, syncExercises, syncDrugs, syncHerbs, etc.
 
 ## Performance

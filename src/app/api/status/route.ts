@@ -7,8 +7,8 @@ import { runWatchdog } from "@/lib/observability/watchdog";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// The site's health check. The uptime workflow (.github/workflows/uptime.yml, outside Vercel)
-// calls it every hour and Vercel Cron once a morning; each call emails the owner about any new
+// The site's health check. The uptime workflow (.github/workflows/uptime.yml, outside Cloud Run)
+// calls it every hour and the scheduled tick once a morning; each call emails the owner about any new
 // problem (once per problem per day). It answers 503 only when the site itself is broken (no
 // database), so an uptime monitor pages for an outage but not every hour for a problem the owner
 // was already emailed about. The public answer names failing checks only; the scheduler

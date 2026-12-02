@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkoutCapture } from "@/lib/payments/checkout-capture";
 import { verifyPaymentSignature } from "@/lib/payments/razorpay";
 import { markPaid } from "@/lib/payments/orders";
 import { formatPaise } from "@/lib/payments/membership";
@@ -19,6 +20,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "We couldn't verify this payment. If money was deducted, WhatsApp us your payment ID." }, { status: 400 });
   }
   try {
+    const capture = await checkoutCapture("membership", orderId, paymentId);
+    if (!capture.ok) return NextResponse.json({error:capture.error},{status:capture.status});
     const order = await markPaid(orderId, paymentId);
     if (!order) return NextResponse.json({ error: "Order not found. Please WhatsApp us your payment ID." }, { status: 404 });
     // Membership days, welcome message and referral bonus (idempotent; never fails the payment).
@@ -35,8 +38,7 @@ export async function POST(req: Request) {
       startDate: order.startDate,
     });
   } catch (err) {
-    console.error("[membership] verify failed:", (err as Error).message);
-    // The signature was valid, so the payment is real; the webhook will record it.
-    return NextResponse.json({ ok: true, paymentId, pending: true });
+    console.error("[membership] verify failed:", err instanceof Error ? err.name : "unknown");
+    return NextResponse.json({ error: "Payment confirmation is temporarily unavailable. Keep your payment ID and contact support if needed." }, { status: 503 });
   }
 }

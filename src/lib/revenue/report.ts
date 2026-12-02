@@ -30,13 +30,14 @@ const LABELS: Record<LineRevenue["line"], string> = { membership: "Memberships",
 // Every paid order in one shape. Store totals are whole rupees; phones normalised to 10 digits.
 const ORDERS = `
   select 'membership' as line, id, status, amount_paise::bigint as amount, refunded_paise::bigint as refunded, created_at, paid_at, right(regexp_replace(phone, '\\D', '', 'g'), 10) as phone, attribution from public.membership_orders
-  union all select 'diet', id, status, amount_paise, refunded_paise, created_at, paid_at, phone, attribution from public.diet_orders
-  union all select 'shop', id, status, total::bigint * 100, refunded_paise, created_at, paid_at, phone, attribution from public.shop_orders
+  union all select 'diet', id, status, amount_paise, refunded_paise, created_at, paid_at, right(regexp_replace(phone, '\\D', '', 'g'), 10), attribution from public.diet_orders
+  union all select 'shop', id, status, total::bigint * 100, refunded_paise, created_at, paid_at, right(regexp_replace(phone, '\\D', '', 'g'), 10), attribution from public.shop_orders
   union all select 'library', id, status, amount_paise, refunded_paise, created_at, paid_at, right(regexp_replace(phone, '\\D', '', 'g'), 10), attribution from public.book_orders
-  union all select 'request', id, status, amount_paise, refunded_paise, created_at, paid_at, phone, attribution from public.payment_requests`;
+  union all select 'request', id, status, amount_paise, refunded_paise, created_at, paid_at, right(regexp_replace(phone, '\\D', '', 'g'), 10), attribution from public.payment_requests`;
 
 /** `col` falls on one of the period's IST calendar days ($1 = from, $2 = to). */
-const within = (col: string) => `${col} >= ($1::date - interval '5 hours 30 minutes') and ${col} < ($2::date + interval '1 day' - interval '5 hours 30 minutes')`;
+const periodEnd = `(($2::date + 1)::timestamp at time zone 'Asia/Kolkata')`;
+const within = (col: string) => `${col} >= ($1::date::timestamp at time zone 'Asia/Kolkata') and ${col} < ${periodEnd}`;
 
 const ratio = (a: number, b: number) => (b > 0 ? a / b : null);
 
@@ -55,7 +56,7 @@ export async function revenueReport(period: Period): Promise<RevenueReport> {
     ),
     // A returning buyer had a paid order (any product) before their first one in this period.
     pool.query<{ total: number; returning: number }>(
-      `with inside as (select phone, min(paid_at) as first_paid from (${ORDERS}) o where status = 'paid' and ${within("paid_at")} group by phone)
+      `with inside as (select phone, min(paid_at) as first_paid from (${ORDERS}) o where status = 'paid' and length(phone) = 10 and ${within("paid_at")} group by phone)
        select count(*)::int as total,
               count(*) filter (where exists (select 1 from (${ORDERS}) p where p.status = 'paid' and p.phone = inside.phone and p.paid_at < inside.first_paid))::int as returning
          from inside`,
@@ -64,7 +65,7 @@ export async function revenueReport(period: Period): Promise<RevenueReport> {
     // A lead converted when the same mobile paid for anything after the lead came in.
     pool.query<{ total: number; converted: number; attributed: number }>(
       `select count(*)::int as total,
-              count(*) filter (where exists (select 1 from (${ORDERS}) p where p.status = 'paid' and p.phone = right(regexp_replace(l.phone, '\\D', '', 'g'), 10) and p.paid_at >= l.created_at))::int as converted,
+              count(*) filter (where exists (select 1 from (${ORDERS}) p where p.status = 'paid' and p.phone = right(regexp_replace(l.phone, '\\D', '', 'g'), 10) and p.paid_at >= l.created_at and p.paid_at < ${periodEnd} and length(p.phone) = 10))::int as converted,
               count(*) filter (where l.attribution is not null)::int as attributed
          from public.leads l where ${within("l.created_at")}`,
       args,

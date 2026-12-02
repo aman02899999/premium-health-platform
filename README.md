@@ -50,13 +50,13 @@ Supabase provides the database, Google sign-in and image storage. The schema and
 - **Without Supabase env vars** (local dev), the site falls back to JSON files in `.data/` and a password login.
 
 ### One-time setup
-1. **Vercel env vars:** set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus `NEXT_PUBLIC_SITE_URL`.
+1. **Cloud Run build settings** in the [deployment guide](docs/CLOUD_RUN.md): set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus `NEXT_PUBLIC_SITE_URL`.
 2. **Google OAuth client:** in Google Cloud Console → APIs & Services → Credentials, create an OAuth client ID of type Web application.
    - Authorized redirect URI: `https://trcnjdtbaydmtmdmpxbj.supabase.co/auth/v1/callback`.
 3. **Enable Google in Supabase:** Authentication → Providers → Google, then paste the client ID and secret.
 4. **Allow your URLs in Supabase:** Authentication → URL Configuration.
    - Site URL: your domain.
-   - Redirect URLs: `https://yourdomain/**` and `https://*-aman-sh-projects.vercel.app/**` for previews.
+   - Redirect URLs: `https://yourdomain/**` and your staging Cloud Run URL if you use a separate service.
 
 ### After launch
 - Submit `https://yourdomain/sitemap.xml` in Google Search Console.
@@ -64,7 +64,7 @@ Supabase provides the database, Google sign-in and image storage. The schema and
 
 ## Two sites, one app: the portal
 
-One Next.js app, one Vercel project (`premium-health-platform`), one Supabase project:
+One Next.js app, one Cloud Run service (`royal-fitness-site`), one Supabase project:
 
 | Site | URL | Code |
 | --- | --- | --- |

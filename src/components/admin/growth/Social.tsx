@@ -69,7 +69,7 @@ function YouTube({ yt, siteUrl }: { yt: NonNullable<SocialStatus["youtube"]>; si
         </p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Chip on={yt.configured} label="Google credentials in Vercel" />
+        <Chip on={yt.configured} label="Google credentials in the Cloud Run deployment settings" />
         <Chip on={yt.connected} label={yt.channel ? `Channel: ${yt.channel}` : "Channel connected"} />
         <Chip on={yt.on} label="Uploads on" />
         {yt.configured && (
@@ -86,7 +86,7 @@ function YouTube({ yt, siteUrl }: { yt: NonNullable<SocialStatus["youtube"]>; si
           <li>console.cloud.google.com → new project → enable &quot;YouTube Data API v3&quot;.</li>
           <li>OAuth consent screen: External, then set it to &quot;In production&quot; (in Testing, Google signs you out every 7 days).</li>
           <li>Credentials → OAuth client ID → Web application, with the redirect URI <code className="rounded bg-white/10 px-1">{siteUrl}/api/admin/youtube/callback</code>.</li>
-          <li>Vercel: add YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET, redeploy, then press Connect YouTube here.</li>
+          <li>Cloud Run: add YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET, redeploy, then press Connect YouTube here.</li>
           <li>Ask Google for the YouTube API audit, or every upload stays private.</li>
         </ol>
       )}
@@ -116,10 +116,10 @@ export function Social({ status, siteUrl, appKit, busy = false, onPostReel }: { 
           <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-sm text-white/70">
             <li>Instagram account → switch it to a Professional (Business or Creator) account.</li>
             <li>developers.facebook.com → create an app → add the Instagram product (&quot;API setup with Instagram login&quot;) and WhatsApp.</li>
-            <li>Generate a long-lived Instagram token and add it in Vercel as INSTAGRAM_ACCESS_TOKEN. The site refreshes it every week, so it never expires.</li>
+            <li>Generate a long-lived Instagram token and add it in the Cloud Run deployment settings as INSTAGRAM_ACCESS_TOKEN. The site refreshes it every week, so it never expires.</li>
             <li>WhatsApp: add WHATSAPP_TOKEN (a System User token) and WHATSAPP_PHONE_NUMBER_ID.</li>
             <li>
-              Vercel: add META_APP_SECRET (and INSTAGRAM_APP_SECRET if Instagram shows a different one) and META_VERIFY_TOKEN (any phrase). In Meta → Webhooks, use the callback URL <code className="rounded bg-white/10 px-1">{siteUrl}/api/webhooks/meta</code> with that phrase, and subscribe to WhatsApp &quot;messages&quot; and Instagram &quot;messages&quot; and &quot;comments&quot;.
+              Cloud Run: add META_APP_SECRET (and INSTAGRAM_APP_SECRET if Instagram shows a different one) and META_VERIFY_TOKEN (any phrase). In Meta → Webhooks, use the callback URL <code className="rounded bg-white/10 px-1">{siteUrl}/api/webhooks/meta</code> with that phrase, and subscribe to WhatsApp &quot;messages&quot; and Instagram &quot;messages&quot; and &quot;comments&quot;.
             </li>
             <li>Facebook Page: add FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN (a System User token for the Page), and subscribe the Page webhook to &quot;messages&quot; and &quot;feed&quot;.</li>
             <li>Redeploy. The Story then goes out every morning at about 7:45 am, the day&apos;s Reel at about 7 pm, and every message gets an answer in seconds.</li>

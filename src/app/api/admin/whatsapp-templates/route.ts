@@ -66,7 +66,7 @@ const FOOTER = "Royal Fitness Club · Sector 93, Noida";
 async function appId(): Promise<string> {
   if (process.env.META_APP_ID) return process.env.META_APP_ID;
   const { ok, json } = await graph(`/app`);
-  if (!ok || !json?.id) throw new Error("Couldn't find the Meta app id: add META_APP_ID in Vercel");
+  if (!ok || !json?.id) throw new Error("Couldn't find the Meta app id: add META_APP_ID in the Cloud Run deployment settings");
   return String(json.id);
 }
 
@@ -116,7 +116,7 @@ ${missing ? `<form method="post" style="margin-top:20px"><button style="backgrou
 
 function configError() {
   const missing = [!process.env.WHATSAPP_TOKEN && "WHATSAPP_TOKEN", !WABA() && "WHATSAPP_BUSINESS_ACCOUNT_ID"].filter(Boolean);
-  return missing.length ? `Add ${missing.join(" and ")} in Vercel, then redeploy.` : "";
+  return missing.length ? `Add ${missing.join(" and ")} in the Cloud Run deployment settings, then redeploy.` : "";
 }
 
 async function rows() {

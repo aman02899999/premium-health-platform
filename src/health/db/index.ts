@@ -4,10 +4,7 @@ import { Pool } from "pg";
 // Never throw at import time: the site must boot and serve pages even if the
 // database is temporarily unreachable (news feed falls back to seed content).
 //
-// POSTGRES_URL comes first: the Supabase <-> Vercel integration writes it and
-// rewrites it whenever the database password changes, so it can't drift the
-// way a hand-pasted DATABASE_URL can. (Order matters: a wrong password makes
-// Supabase's pooler block this server's IP for a while, for every URL.)
+// Accept POSTGRES_URL for existing deployments and DATABASE_URL for Cloud Run setup.
 const databaseUrl = process.env.POSTGRES_URL || process.env.DATABASE_URL;
 
 /**
@@ -41,8 +38,7 @@ function createPool(): Pool {
   // and callers handle it (readDb try/catch, health reports db:down).
   const pool = new Pool({
     ...poolConfig(databaseUrl ?? "postgresql://127.0.0.1:1/postgres"),
-    // Functions run in icn1 next to the Seoul database (vercel.json); 8s still covers a cold TLS
-    // handshake to the pooler, which 3s did not when the functions ran in iad1.
+    // Allow time for a cold TLS handshake with the Supabase pooler.
     connectionTimeoutMillis: 8000,
     idleTimeoutMillis: 10000,
     max: 5,

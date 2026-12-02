@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { checkoutCapture } from "@/lib/payments/checkout-capture";
 import { verifyPaymentSignature } from "@/lib/payments/razorpay";
 import { afterDietPaid } from "@/lib/growth/hooks";
 import { DIET_CHART } from "@/lib/growth/config";
@@ -18,12 +19,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "We couldn't verify this payment. If money was deducted, WhatsApp us your payment ID." }, { status: 400 });
   }
   try {
+    const capture = await checkoutCapture("diet", orderId, paymentId);
+    if (!capture.ok) return NextResponse.json({error:capture.error},{status:capture.status});
     const found = await afterDietPaid(orderId, paymentId, after);
     if (!found) return NextResponse.json({ error: "Order not found. Please WhatsApp us your payment ID." }, { status: 404 });
     return NextResponse.json({ ok: true, paymentId, turnaround: DIET_CHART.turnaround });
   } catch (err) {
-    console.error("[diet-chart] verify failed:", (err as Error).message);
-    // The signature was valid, so the payment is real; the webhook will record it.
-    return NextResponse.json({ ok: true, paymentId, pending: true, turnaround: DIET_CHART.turnaround });
+    console.error("[diet-chart] verify failed:", err instanceof Error ? err.name : "unknown");
+    return NextResponse.json({ error: "Payment confirmation is temporarily unavailable. Keep your payment ID and contact support if needed." }, { status: 503 });
   }
 }

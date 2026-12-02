@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
-import { Breadcrumbs, AdSlot, DisclaimerBar } from "@/health/components/ui";
+import { Breadcrumbs, DisclaimerBar } from "@/health/components/ui";
 import { UniquePageSEO } from "@/health/components/seo/UniquePageSEO";
 import { SITE } from "@/health/lib/site";
 import { LEAD_FORMS } from "@/health/lib/monetization/config";
 import { LeadForm } from "@/health/components/monetization/LeadForm";
 import { PremiumCTA } from "@/health/components/earning/PremiumCTA";
 import { LatestArticles } from "@/health/components/blog/LatestArticles";
-import { AdBanner } from "@/health/components/monetization/AdComponents";
 
 const seoTitle = "Consultation — Diet, Fitness, Wellness";
 const seoDescription = "Ask for a diet consultation, fitness coaching, a health package or a clinic enquiry. We only ask for what we need to call you back.";
 const url = "/health/consultation";
 const absoluteUrl = `${SITE.url}${url}`;
-const ogImage = `${SITE.url}/health/api/og?title=${encodeURIComponent("Consultation — Lead Gen")}&category=${encodeURIComponent("Lead Generation")}&type=tool`;
+const ogImage = `${SITE.url}/health/api/og?title=${encodeURIComponent("Personal Coaching Consultation")}&category=${encodeURIComponent("Lead Generation")}&type=tool`;
 
 export const metadata: Metadata = {
   title: seoTitle.slice(0, 60),
@@ -31,15 +30,14 @@ export default function ConsultationPage() {
           { q: "What can I ask for?", a: "Diet, fitness and wellness consultations, health packages and corporate wellness. Tell us what you need and we'll get back to you." },
           { q: "What details do you need?", a: "Only your name, email or phone and a short message. Please don't share medical reports in the form; we'll ask if we need them." },
         ]}
-        howTo={{ name: "How to request a consultation", steps: ["Pick the service you're interested in", "Fill in your name, contact details and a short message", "Submit the form", "We contact you, usually within 24 hours"] }}
+        howTo={{ name: "How to request a consultation", steps: ["Pick the service you're interested in", "Fill in your name, contact details and a short message", "Submit the form", "Our team reviews your enquiry and contacts you"] }}
       />
       <div className="mt-3 rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-800 p-6 text-white md:p-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-200">Lead Generation — Privacy-Conscious — Rate Limited</p>
-        <h1 className="font-display mt-1 text-3xl font-black">Consultation — Diet, Fitness, Wellness, Corporate — Lead Gen</h1>
-        <p className="mt-2 max-w-2xl text-sm text-emerald-100/90">Connect with qualified professionals — diet, fitness, wellness, health package, clinic, corporate wellness. Minimal data collection, consent, timestamp, spam protection, rate limiting. Never request unnecessary sensitive medical info.</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-200">Royal Fitness · Personal guidance</p>
+        <h1 className="font-display mt-1 text-3xl font-black">Find the right coaching for your goals</h1>
+        <p className="mt-2 max-w-2xl text-sm text-emerald-100/90">Tell us about your fitness goals and preferred contact time. For remote coaching outside India, include your country so our team can confirm availability and payment options. Please do not include medical records.</p>
       </div>
 
-      <div className="mt-4"><AdBanner placement="homepage_top" page="/health/consultation" /></div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
@@ -53,7 +51,7 @@ export default function ConsultationPage() {
         </div>
       </div>
 
-      <div className="mt-8 space-y-4"><AdSlot slot="Consultation footer" /><DisclaimerBar compact /></div>
+      <div className="mt-8 space-y-4"><DisclaimerBar compact /></div>
     </div>
   );
 }

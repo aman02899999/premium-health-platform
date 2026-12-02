@@ -1,6 +1,6 @@
 # Publishes holding-page/ to GitHub Pages: a one-page fallback (address, timings, call/WhatsApp)
-# for when Vercel is down, like the Hobby pause of 11 Nov 2026. It only runs by hand.
-# To show it on the domain, the owner points DNS at GitHub Pages; to go back, points DNS back at Vercel.
+# for when the Cloud Run service is unavailable. It only runs by hand.
+# To show it on the domain, the owner points DNS at GitHub Pages; to go back, restores the Cloud Run DNS records.
 name: Holding page
 
 on:

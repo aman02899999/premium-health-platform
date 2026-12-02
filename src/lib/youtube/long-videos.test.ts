@@ -108,10 +108,10 @@ describe("long videos", () => {
   });
 });
 
-describe("long video files and Vercel", () => {
-  it("are kept out of Vercel deployments (the GitHub runner reads them from the checkout)", () => {
-    const ignore = readFileSync(join(process.cwd(), ".vercelignore"), "utf8").split("\n").map((l) => l.trim());
-    expect(ignore).toContain("/public/youtube");
+describe("long videos and the Cloud Run image", () => {
+  it("are kept out of the Cloud Run image (the GitHub runner reads them from the checkout)", () => {
+    const ignore = readFileSync(join(process.cwd(), ".dockerignore"), "utf8").split("\n").map((l) => l.trim());
+    expect(ignore).toContain("public/youtube");
   });
 });
 

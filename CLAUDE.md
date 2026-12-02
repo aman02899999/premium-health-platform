@@ -44,11 +44,10 @@ owner is not technical; explain outcomes, not code.
 
 1. **Privacy:** never put the owner's personal email on the site, in code, commits, PRs or
    outputs. Never ask for or accept passwords, OTPs, PINs, API keys, tokens or `DATABASE_URL` in
-   chat; send the owner to the right dashboard instead. Read Vercel env vars only with
-   `decrypt: false`.
+   chat; send the owner to the right dashboard instead.
 2. **Never delete** data, files, branches, deployments, contacts or templates. Archive, hide or
    cancel instead, and only when asked.
-3. **Never change settings that weren't asked for** (Vercel, Supabase, Meta, Razorpay, Resend,
+3. **Never change settings that weren't asked for** (Google Cloud, Supabase, Meta, Razorpay, Resend,
    DNS, AdSense). Propose the change and wait.
 4. **Shipping flow:** feature branch → draft PR → checks green → owner says **"merge"** →
    run any migration → merge (squash, `Title (#NN)` format) → confirm the production deploy and
@@ -80,7 +79,7 @@ owner is not technical; explain outcomes, not code.
 - **Data:** Supabase Postgres (project `trcnjdtbaydmtmdmpxbj`), with drizzle and `pg`.
   Migrations are in `supabase/migrations/`. Site content lives in `site_content` (id 1, jsonb),
   edited from `/admin`.
-- **Hosting:** Vercel (project `prj_i6IWzNKPJxzpjgtdvrgNZLismmbQ`). Crons in `vercel.json`:
+- **Hosting:** Google Cloud Run. Cloud Scheduler dispatches jobs from `src/lib/cron-jobs.json`:
   - `/health/api/cron/daily` at 00:30 UTC
   - `/api/cron/daily` at 02:15 UTC (messages, campaigns, payment reconciliation, story)
   - `/api/cron/reel` at 13:20 UTC, with a retry at 15:40
@@ -223,7 +222,6 @@ phase until the previous one is merged or the owner says to.
   `node scripts/import-post.mjs <file> dengue-home-care-guide`.
 - [ ] All new long-form posts are `pending-medical-review`: a doctor needs to review them.
 - [ ] Older thin health articles: rewrite or noindex (Phase 7).
-- [ ] Vercel Web Analytics is off, so there are no visit counts. Ask the owner before enabling it.
 - [ ] Email bounce rate 26%: list cleaning needed.
 - [ ] The gym `/blog` shows AdSense units. Consider removing them later, since gym-intent visitors
   could see competitor ads.

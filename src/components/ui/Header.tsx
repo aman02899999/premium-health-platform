@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, Calculator, ChevronRight, CreditCard, Dumbbell, HeartPulse, Home, Images, Menu, Newspaper, Phone, Salad, ShoppingBag, Smartphone, Stethoscope, Store, UserRound, X, type LucideIcon } from "lucide-react";
 import { healthHref } from "@/lib/portal";
 import { NAV } from "@/lib/site";
@@ -29,6 +29,8 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
   const nav = storeOpen ? NAV : NAV.filter((item) => item.href !== "/store");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -38,13 +40,30 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const drawer = drawerRef.current;
+    const toggle = toggleRef.current;
+    drawer?.querySelector<HTMLElement>("button")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setOpen(false); return; }
+      if (e.key !== "Tab" || !drawer) return;
+      const items = [...drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter(el => el.getClientRects().length > 0);
+      const first = items[0], last = items[items.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    };
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const onDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", onDesktop);
     window.addEventListener("keydown", onKey);
     return () => {
+      desktop.removeEventListener("change", onDesktop);
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      if (toggle?.getClientRects().length) toggle.focus();
     };
   }, [open]);
 
@@ -52,17 +71,17 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <header className="fixed inset-x-0 top-0 z-50 max-lg:[&:has(+main>[data-home-hero])]:sticky">
       {announcement && (
         <div
-          className={`announce-bar overflow-hidden bg-gradient-to-r from-navy via-[#be1b2c] to-navy text-center text-xs font-semibold text-white transition-all duration-300 ${
+          className={`announce-bar overflow-hidden border-b border-[#e5c78b]/20 bg-gradient-to-r from-[#111c2a] via-[#3e3324] to-[#111c2a] text-center text-xs font-semibold text-white transition-all duration-300 ${
             scrolled ? "max-h-0 py-0" : "max-h-10 py-2"
           }`}
         >
           {announcement}
         </div>
       )}
-      <div className={`transition-all duration-300 ${scrolled ? "border-b border-white/10 bg-ink/90 py-2.5 backdrop-blur-xl" : "py-4"}`}>
+      <div className={`transition-all duration-300 ${scrolled ? "border-b border-[#e5c78b]/20 bg-[#080f1b]/95 py-2.5 shadow-[0_8px_32px_#0005] backdrop-blur-xl" : "border-b border-white/10 bg-[#080f1b]/75 py-4 backdrop-blur-md"}`}>
         <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 min-[106.25rem]:max-w-[1600px]" aria-label="Main">
           {/* The full menu needs the room on laptops: there the logo is the badge alone (the link
               label names the club); the wordmark comes back on wide screens and wherever the menu is folded. */}
@@ -75,7 +94,7 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
                 <Link
                   href={item.href}
                   className={`whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors min-[106.25rem]:px-3.5 ${
-                    isActive(item.href) ? "bg-white/10 text-brand" : "text-white/75 hover:text-white"
+                    isActive(item.href) ? "bg-[#e5c78b]/10 text-[#f3dcb0] ring-1 ring-[#e5c78b]/25" : "text-white/80 hover:bg-white/5 hover:text-[#f3dcb0]"
                   }`}
                   aria-current={isActive(item.href) ? "page" : undefined}
                 >
@@ -97,12 +116,13 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
             </Link>
             )}
             <AccountMenu />
-            <Link href="/contact#trial" className="btn-brand hidden whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-bold sm:inline-block">
+            <Link href="/contact#trial" className="hidden whitespace-nowrap rounded-full bg-gradient-to-br from-[#f4dfb7] to-[#c49a60] px-5 py-2.5 text-sm font-bold text-[#101827] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:inline-block">
               Free Trial
             </Link>
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 xl:hidden"
+              ref={toggleRef}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5c78b]/35 text-[#f3dcb0] focus-visible:outline-2 focus-visible:outline-offset-4 xl:hidden"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="mobile-menu"
@@ -127,15 +147,17 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
         />
         <div
           id="mobile-menu"
+          ref={drawerRef}
+          inert={!open}
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          className={`absolute inset-y-0 right-0 flex h-[100dvh] w-[min(88vw,380px)] flex-col border-l border-white/10 bg-ink shadow-2xl transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-0 right-0 flex h-[100dvh] w-[min(88vw,380px)] flex-col border-l border-[#e5c78b]/25 bg-gradient-to-br from-[#1c2a3b] via-[#101925] to-[#080f1b] shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
             open ? "translate-x-0" : "translate-x-full"
           }`}
         >
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-            <span className="font-display text-lg tracking-wide text-white">Menu</span>
+            <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#e5c78b]">Royal Fitness / Explore</p><span className="font-display text-xl tracking-wide text-white">Your fitness journey</span></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/80 hover:text-white">
               <X className="h-5 w-5" />
             </button>
@@ -153,10 +175,10 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-semibold transition-colors ${
-                        active ? "bg-brand/15 text-white ring-1 ring-brand/40" : "text-white/80 hover:bg-white/5 hover:text-white"
+                        active ? "bg-[#e5c78b]/10 text-white ring-1 ring-[#e5c78b]/35" : "text-white/80 hover:bg-white/5 hover:text-white"
                       }`}
                     >
-                      <Icon className={`h-5 w-5 shrink-0 ${active ? "text-brand" : "text-white/45"}`} />
+                      <Icon className={`h-5 w-5 shrink-0 ${active ? "text-[#e5c78b]" : "text-white/65"}`} />
                       <span className="flex-1">{item.label}</span>
                       <ChevronRight className="h-4 w-4 text-white/25" />
                     </Link>
@@ -202,7 +224,7 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
           </nav>
 
           <div className="grid grid-cols-[1fr_auto] gap-2 border-t border-white/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <Link prefetch={false} href="/contact#trial" onClick={() => setOpen(false)} className="btn-brand flex items-center justify-center rounded-full px-5 py-3 text-sm font-bold">
+            <Link prefetch={false} href="/contact#trial" onClick={() => setOpen(false)} className="flex items-center justify-center rounded-full bg-gradient-to-br from-[#f4dfb7] to-[#c49a60] px-5 py-3 text-sm font-bold text-[#101827] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
               Book Free Trial
             </Link>
             <a href={phoneHref} aria-label="Call the gym" className="flex h-11 w-11 items-center justify-center self-center rounded-full border border-white/15 text-white/80 hover:border-brand hover:text-brand">

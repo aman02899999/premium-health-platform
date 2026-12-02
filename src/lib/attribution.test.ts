@@ -40,6 +40,25 @@ describe("attribution", () => {
     expect(parseAttribution(serializeAttribution(a))).toEqual(a);
   });
 
+  it("preserves external campaigns across internal conversion links", () => {
+    const original = mergeTouch(null, visit("https://royalfitness.in/?utm_source=instagram&utm_medium=cpc"))!;
+    for (const [source, medium] of [
+      ["homepage", "hero"], ["homepage", "journey"], ["homepage", "showcase"],
+      ["membership", "cta"], ["plan_finder", "cta"], ["plan_finder", "budget_fallback"],
+    ]) {
+      const internal = visit(
+        `https://royalfitness.in/?utm_source=${source}&utm_medium=${medium}&utm_campaign=free_trial#trial`,
+        "https://www.instagram.com/"
+      );
+      expect(internal).toBeNull();
+      expect(mergeTouch(original, internal)).toEqual(original);
+    }
+    const external = visit("https://royalfitness.in/?utm_source=youtube&utm_medium=social");
+    expect(mergeTouch(original, external)?.last.source).toBe("youtube");
+    expect(mergeTouch(original, external)?.first.source).toBe("instagram");
+    expect(visit("https://royalfitness.in/?utm_source=homepage&utm_medium=hero&gclid=example")?.channel).toBe("paid");
+  });
+
   it("re-validates an edited cookie instead of trusting it", () => {
     const forged = encodeURIComponent(JSON.stringify({ first: { source: "<script>", medium: "email", channel: "paid", landing: "https://evil.example", referrer: "javascript:alert(1)", clickId: "x", at: "2026-10-01T00:00:00Z" } }));
     const a = parseAttribution(forged)!;

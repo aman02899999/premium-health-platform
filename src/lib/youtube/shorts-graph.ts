@@ -4,11 +4,12 @@
 // - Scenes change with alternating transitions (slide up, white flash, slide left, zoom).
 // - A gold progress bar runs along the top; the music fades in and out.
 import { FADE } from "./shorts-core";
+import { narrationMix } from "../voice/mix";
 
 export const FPS = 30;
 const TRANSITIONS = ["slideup", "fadewhite", "slideleft", "zoomin"] as const;
 
-export function shortFilterGraph(frames: { scene: number; seconds: number }[], hasMusic: boolean): { graph: string; total: number; transitions: string[] } {
+export function shortFilterGraph(frames: { scene: number; seconds: number }[], hasMusic: boolean, hasNarration = false): { graph: string; total: number; transitions: string[] } {
   const scenes: { inputs: number[]; frames: number[] }[] = [];
   frames.forEach((f, i) => {
     (scenes[f.scene] ??= { inputs: [], frames: [] }).inputs.push(i);
@@ -38,5 +39,8 @@ export function shortFilterGraph(frames: { scene: number; seconds: number }[], h
   parts.push(`[${last}]drawbox=x=0:y=0:w='iw*t/${total.toFixed(2)}':h=14:color=0xffcf5a@1:t=fill,format=yuv420p[vout]`);
   const a = frames.length;
   parts.push(hasMusic ? `[${a}:a]afade=t=in:d=0.3,afade=t=out:st=${Math.max(0, total - 1).toFixed(2)}:d=1,volume=0.85[aout]` : `[${a}:a]anull[aout]`);
+  if (hasNarration) {
+    parts.push(...narrationMix(a + 1));
+  }
   return { graph: parts.join(";"), total, transitions };
 }

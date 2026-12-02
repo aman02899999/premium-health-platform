@@ -74,6 +74,7 @@ export const HUB_SECTIONS: Section[] = [
       { id: "templates", title: "WhatsApp templates", hint: "Meta approval status, submit missing ones", href: "/api/admin/whatsapp-templates", icon: "FileCheck2", keywords: "template meta approval utility marketing" },
       { id: "challenge", title: "Knowledge Challenge", hint: "Quiz questions, winners, prize desk", href: "/admin/challenge", icon: "Trophy", keywords: "quiz challenge prize winner claim code certificate questions leaderboard redeem" },
       { id: "referrals", title: "Referrals", hint: "Member codes and bonus days", href: "/admin/growth?tab=referrals", icon: "Gift", keywords: "refer friend reward code" },
+      { id: "campaign-review", title: "Campaign review", hint: "Review and approve versioned evergreen campaign copy", href: "/admin/campaign-review", icon: "FileCheck2", keywords: "campaign approval drafts multilingual content library" },
       { id: "marketing", title: "Content calendar", hint: "Today's post, captions, hashtags", href: "/admin/growth?tab=marketing", icon: "CalendarDays", keywords: "calendar caption hashtag content plan" },
       { id: "analytics", title: "Analytics", hint: "Leads, messages, revenue, by day", href: "/admin/analytics", icon: "BarChart3", keywords: "insights report stats chart performance", badge: { key: "revenue30", format: "inr" } },
       { id: "reviews", title: "Reviews", hint: "Approve reviews, Google review requests", href: "/admin/reviews", icon: "Star", keywords: "rating google testimonial", badge: { key: "reviewsPending", alert: true } },
@@ -107,6 +108,7 @@ export const HUB_SECTIONS: Section[] = [
     id: "settings",
     title: "Settings",
     tiles: [
+      { id: "operations", title: "Business oversight", hint: "Recorded revenue, publishing outcomes, scheduler and cost policy", href: "/admin/operations", icon: "Activity", keywords: "operations automation status failure controls cost budget conversion dashboard" },
       { id: "system", title: "System status", hint: "WhatsApp, email, payments, daily run", href: "/admin/growth?tab=today#system", icon: "Activity", keywords: "health setup status cron integration api key" },
       { id: "team", title: "Team & agents", hint: "Who can sign in, and what each role can open", href: "/admin/team", icon: "ShieldCheck", keywords: "team staff agent manager owner role access login permission user" },
       { id: "business", title: "Business details", hint: "Phone, WhatsApp, hours, address", href: "/admin/website?tab=business", icon: "Building2", keywords: "phone number hours address timing whatsapp" },

@@ -2,7 +2,7 @@
  * Google Analytics 4 for the whole site: gym pages, the health portal and the Hindi pages (property 559893674, web stream "My website").
  * Its main job is to show which links bring visitors, using their UTM tags: the Google Business
  * Profile website button (utm_campaign=gbp-listing), the weekly profile posts (gbp-weekly) and
- * Instagram. Vercel Web Analytics on the Hobby plan hides UTM reports, so GA4 fills that gap.
+ * Instagram.
  *
  * A measurement ID is public by design (it ships in every page), so the fallback is safe to commit.
  */
@@ -30,14 +30,14 @@ export function isValidGaId(id: string | undefined): id is string {
 }
 
 /**
- * Production only. NODE_ENV keeps local dev out; NEXT_PUBLIC_VERCEL_ENV (exposed by Vercel for
- * Next.js) keeps preview deployments out when it is available.
+ * Production only. NODE_ENV keeps local development out. Set NEXT_PUBLIC_APP_ENV to staging
+ * when building a separate staging deployment.
  */
-export function gaEnabled(env: { nodeEnv?: string; vercelEnv?: string } = {
+export function gaEnabled(env: { nodeEnv?: string; appEnv?: string } = {
   nodeEnv: process.env.NODE_ENV,
-  vercelEnv: process.env.NEXT_PUBLIC_VERCEL_ENV,
+  appEnv: process.env.NEXT_PUBLIC_APP_ENV,
 }): boolean {
   if (env.nodeEnv !== "production") return false;
-  if (env.vercelEnv && env.vercelEnv !== "production") return false;
+  if (env.appEnv && env.appEnv !== "production") return false;
   return true;
 }

@@ -18,9 +18,19 @@ beforeEach(() => {
   process.env.YOUTUBE_CLIENT_SECRET = "secret";
   delete process.env.YOUTUBE_SHORTS;
   delete process.env.YOUTUBE_PRIVACY;
+  delete process.env.SOCIAL_PUBLISHING_PAUSED;
 });
 
 describe("switches", () => {
+  it("honors the shared social publishing pause", () => {
+    process.env.SOCIAL_PUBLISHING_PAUSED = "true";
+    try {
+      expect(youtubeShortsOn()).toBe(false);
+    } finally {
+      delete process.env.SOCIAL_PUBLISHING_PAUSED;
+    }
+    expect(youtubeShortsOn()).toBe(true);
+  });
   it("is on only with both credentials and without YOUTUBE_SHORTS=off; privacy defaults to public", () => {
     expect(youtubeShortsOn()).toBe(true);
     process.env.YOUTUBE_SHORTS = "off";

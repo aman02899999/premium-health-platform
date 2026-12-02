@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONTENT } from "./defaults";
 import { applyOffer, OFFERS } from "@/lib/offers";
-import { recommendPlan, restrictedPlans } from "./plan-finder";
+import { recommendPlan, restrictedPlans, budgetPlans } from "./plan-finder";
 
 const plans = DEFAULT_CONTENT.plans;
 const womens = { ...plans[2], id: "female-special", name: "Female's Special", price: 7000, couplePrice: 0 };
@@ -34,4 +34,18 @@ describe("recommendPlan", () => {
   it("returns nothing when there are no plans", () => {
     expect(recommendPlan([], "single", "try")).toBeUndefined();
   });
+});
+
+describe("budget constrained membership finder",()=>{
+ it("never recommends an over-budget plan",()=>{
+ const offered=applyOffer(plans,"2026-11-01",OFFERS);
+ expect(recommendPlan(offered,"single","year",1500)?.id).toBe("monthly");
+ expect(recommendPlan(offered,"single","try",1)).toBeUndefined();
+ expect(recommendPlan(offered,"single","six",NaN)).toBeUndefined();
+ });
+ it("uses the combined couple price and excludes restricted plans",()=>{
+ const offered=applyOffer(plans,"2026-11-01",OFFERS);
+ expect(budgetPlans(offered,"single",7000).some(p=>p.id==="female-special")).toBe(false);
+ expect(budgetPlans(offered,"couple",7000).every(p=>p.couplePrice>0&&p.couplePrice<=7000)).toBe(true);
+ });
 });

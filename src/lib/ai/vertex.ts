@@ -35,7 +35,7 @@ async function metadata(path: string, f: Fetch): Promise<Response> {
   return res;
 }
 
-async function credentials(f: Fetch): Promise<{ token: string; project: string }> {
+export async function credentials(f: Fetch): Promise<{ token: string; project: string }> {
   if (!project) project = (await (await metadata("project/project-id", f)).text()).trim();
   if (!token || token.until < Date.now()) {
     const t = (await (await metadata("instance/service-accounts/default/token", f)).json()) as { access_token: string; expires_in: number };

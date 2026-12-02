@@ -160,7 +160,7 @@ export async function runWatchdog(now = new Date()): Promise<{ problems: Problem
   const to = process.env.ALERT_EMAIL || process.env.COACH_EMAIL;
   if (problems[0]?.key === "db-down") {
     // With the database down the outbox can't record anything; Telegram (if set) and the uptime
-    // check outside Vercel are the only way to hear about it.
+    // check outside Cloud Run are the only way to hear about it.
     await telegram(telegramText(problems[0]));
     return { problems, alerted: [] };
   }

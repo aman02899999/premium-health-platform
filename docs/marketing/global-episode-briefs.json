@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "status": "draft",
+  "reviewRequired": true,
+  "episodes": [
+    {
+      "id": "home-strength",
+      "title": "Build strength at home",
+      "targetMinutes": 20,
+      "cta": "/workout-planner",
+      "chapters": [
+        "Getting started",
+        "Equipment choices",
+        "Technique and progression",
+        "Weekly routine"
+      ],
+      "teaser": "You do not need a perfect gym setup to start. Choose movements that suit your ability, learn their technique, and build a routine you can repeat."
+    },
+    {
+      "id": "sustainable-nutrition",
+      "title": "Build sustainable food habits",
+      "targetMinutes": 25,
+      "cta": "/diet-plans",
+      "chapters": [
+        "Food preferences",
+        "Balanced meals",
+        "Shopping",
+        "Preparation"
+      ],
+      "teaser": "Start with meals you actually enjoy. Build a shopping list around familiar ingredients and make a simple plan for busy days."
+    },
+    {
+      "id": "busy-professionals",
+      "title": "Fitness for busy professionals",
+      "targetMinutes": 20,
+      "cta": "/workout-planner",
+      "chapters": [
+        "Schedule audit",
+        "Short sessions",
+        "Movement breaks",
+        "Weekly review"
+      ],
+      "teaser": "If your workday is unpredictable, try a shorter routine that fits your actual calendar. A flexible plan is easier to return to after a busy week."
+    },
+    {
+      "id": "travel-fitness",
+      "title": "Stay active while travelling",
+      "targetMinutes": 20,
+      "cta": "/workout-planner",
+      "chapters": [
+        "Travel preparation",
+        "Equipment-free options",
+        "Comfortable movement breaks",
+        "Return to routine"
+      ],
+      "teaser": "Pack a realistic movement plan rather than expecting your normal routine to travel with you. Choose comfortable activities and adjust to your surroundings."
+    },
+    {
+      "id": "progress-tracking",
+      "title": "Track your fitness progress",
+      "targetMinutes": 25,
+      "cta": "/progress",
+      "chapters": [
+        "Define a goal",
+        "Record training",
+        "Review patterns",
+        "Adjust gradually"
+      ],
+      "teaser": "A training log can help you see patterns you might otherwise miss. Track a few useful measures, review them over time and adjust your plan when needed."
+    },
+    {
+      "id": "recovery",
+      "title": "Recovery and consistency",
+      "targetMinutes": 25,
+      "cta": "/nutrition",
+      "chapters": [
+        "Training workload",
+        "Rest days",
+        "Sleep routines",
+        "Regular meals"
+      ],
+      "teaser": "Training is only part of your routine. Give yourself time to recover, plan manageable sessions and seek qualified advice if symptoms or health concerns affect your training."
+    }
+  ]
+}

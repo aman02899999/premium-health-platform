@@ -3,8 +3,8 @@ import { cronAuthorized } from "@/lib/cron-auth";
 import { lastSyncAt, runLiveSync } from "@/health/lib/live-sync";
 
 // Daily sync of live sources (WHO outbreaks, FDA recalls of Indian-made drugs, new
-// India-focused research). Scheduled in vercel.json: Vercel sends CRON_SECRET as a Bearer
-// token and anything else is refused. Without the secret it refuses in production; in local
+// India-focused research). The scheduler authenticates with a CRON_SECRET bearer
+// token. Without the secret it refuses in production; in local
 // development it is rate-limited to one run every 6 hours so it can't hammer the sources.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
