@@ -66,7 +66,9 @@ try {
    const response=await page.goto(base+pathname,{waitUntil:"domcontentloaded"});
    assert.equal(response?.status(),200,pathname);
    assert.equal(new URL(page.url()).pathname,pathname);
-   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),entry.loc);
+   const canonical=await page.locator('link[rel="canonical"]').getAttribute("href");
+   assert.ok(canonical,pathname);
+   assert.equal(new URL(canonical).href,entry.loc);
    const robotsMeta=await page.evaluate(()=>document.querySelector('meta[name="robots"]')?.getAttribute("content"));
    assert.doesNotMatch(robotsMeta ?? "",/\bnoindex\b/i,pathname);
   }
