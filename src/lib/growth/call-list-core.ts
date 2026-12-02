@@ -40,7 +40,18 @@ export const MAX_TRIES = 3;
 /** After "no answer", try again the next day. */
 export const RETRY_HOURS = 20;
 
-export type Prospect = Signal & { tries: number; why: string };
+export type Prospect = Signal & { tries: number; why: string; priorityScore: number; priority: "high" | "medium" | "low" };
+
+/** Explainable engagement score, not a predicted purchase probability.
+ * Replies carry more weight than clicks; recent signals outrank older ones.
+ * Repeated unanswered calls lower priority without changing eligibility rules.
+ */
+export function engagementPriority(s: Pick<Signal, "type" | "at">, tries: number, now: Date): Pick<Prospect, "priorityScore" | "priority"> {
+  const age = Math.max(0, (now.getTime() - Date.parse(s.at)) / 3_600_000);
+  const recency = Number.isFinite(age) ? Math.round(30 * Math.max(0, 1 - age / WINDOW_HOURS)) : 0;
+  const priorityScore = Math.max(0, Math.min(100, (s.type === "replied" ? 65 : 30) + recency - 10 * Math.max(0, tries)));
+  return { priorityScore, priority: priorityScore >= 80 ? "high" : priorityScore >= 45 ? "medium" : "low" };
+}
 
 const quote = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}…` : t);
 
@@ -61,7 +72,8 @@ export function buildCallList(signals: Signal[], facts: Map<string, Facts>, now 
   }
   const out: Prospect[] = [];
   for (const s of best.values()) {
-    if (now.getTime() - Date.parse(s.at) > WINDOW_HOURS * 3_600_000) continue;
+    const age = now.getTime() - Date.parse(s.at);
+    if (!Number.isFinite(age) || age < 0 || age > WINDOW_HOURS * 3_600_000) continue;
     const f = facts.get(s.contact);
     if (f) {
       if (f.activeMember || f.optedOut) continue;
@@ -75,10 +87,10 @@ export function buildCallList(signals: Signal[], facts: Map<string, Facts>, now 
       if (since.length >= MAX_TRIES) continue;
       const last = since.reduce<string | null>((m, c) => (!m || c.at > m ? c.at : m), null);
       if (last && now.getTime() - Date.parse(last) < RETRY_HOURS * 3_600_000) continue;
-      out.push({ ...s, tries: since.length, why: whyLine(s) });
-    } else out.push({ ...s, tries: 0, why: whyLine(s) });
+      out.push({ ...s, tries: since.length, why: whyLine(s), ...engagementPriority(s, since.length, now) });
+    } else out.push({ ...s, tries: 0, why: whyLine(s), ...engagementPriority(s, 0, now) });
   }
-  return out.sort((a, b) => (a.type === b.type ? b.at.localeCompare(a.at) : a.type === "replied" ? -1 : 1));
+  return out.sort((a, b) => b.priorityScore - a.priorityScore || (a.type === b.type ? b.at.localeCompare(a.at) : a.type === "replied" ? -1 : 1));
 }
 
 /** A WhatsApp number or an email, as the call list keys people. */
