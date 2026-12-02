@@ -91,6 +91,19 @@ try {
    await image.decode();
    return image.naturalWidth > 0 && image.src.includes("royal-fitness-hero-web.webp");
   }),true,"Homepage hero image did not load");
+  if(width<1024){
+   const photo=await heroPhoto.evaluate(image=>({
+    width:image.getBoundingClientRect().width,
+    height:image.getBoundingClientRect().height,
+    ratio:image.naturalWidth/image.naturalHeight,
+    viewport:document.documentElement.clientWidth,
+    bottom:image.getBoundingClientRect().bottom,
+    headingTop:image.closest("section").querySelector("h1").getBoundingClientRect().top,
+   }));
+   assert.equal(photo.width,photo.viewport,"Mobile hero should span the viewport");
+   assert.ok(Math.abs(photo.height-photo.width/photo.ratio)<1,"Mobile hero should retain the full image ratio");
+   assert.ok(photo.headingTop>=photo.bottom,"Mobile headline should sit below the image");
+  }
   if(screenshotDir){
    await page.evaluate(async()=>{
     await document.fonts.ready;

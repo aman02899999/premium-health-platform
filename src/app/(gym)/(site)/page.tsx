@@ -87,17 +87,17 @@ export default async function HomePage() {
       {/* ---------- HERO ---------- */}
       {/* The lightweight hero image loads independently of the interactive studio. */}
       <section aria-label="Royal Fitness Club" className="relative isolate min-h-[100svh] overflow-hidden bg-[#080f1a]">
-        <div className={`absolute inset-x-0 top-0 -z-20 h-[48svh] lg:inset-y-0 lg:left-auto lg:h-auto ${conceptHero ? "lg:w-full" : "lg:w-[66%]"}`}>
-          <SmartImage src={heroImage} alt={founderHero ? `${founder}, founder and head coach, training at ${b.name}` : ""} priority sizes={conceptHero ? "100vw" : "(min-width: 1024px) 66vw, 100vw"} className={`rfc-cinematic-photo ${conceptHero ? "object-[80%_25%] lg:object-right" : "object-[center_25%] saturate-[.85] contrast-[1.08]"}`} />
+        <div className={`relative max-lg:[&>img]:h-auto lg:absolute lg:inset-y-0 lg:right-0 lg:-z-20 ${conceptHero ? "lg:w-full" : "lg:w-[66%]"}`}>
+          <SmartImage src={heroImage} alt={founderHero ? `${founder}, founder and head coach, training at ${b.name}` : ""} priority sizes={conceptHero ? "100vw" : "(min-width: 1024px) 66vw, 100vw"} className={`rfc-cinematic-photo ${conceptHero ? "lg:object-right" : "object-[center_25%] saturate-[.85] contrast-[1.08]"}`} />
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_38%,rgba(6,17,28,.55)_62%,rgba(6,17,28,.15)_100%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_0%,var(--color-ink)_40%,rgba(6,17,28,.7)_56%,rgba(6,17,28,.1)_80%,rgba(6,17,28,.35)_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden lg:block lg:bg-[linear-gradient(90deg,var(--color-ink)_0%,var(--color-ink)_40%,rgba(6,17,28,.7)_56%,rgba(6,17,28,.1)_80%,rgba(6,17,28,.35)_100%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-56 bg-gradient-to-t from-ink to-transparent lg:block" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_15%,#d6ab6630,transparent_42%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-[4%] hidden w-px bg-gradient-to-b from-transparent via-[#d6ab6650] to-transparent lg:block" />
         <div aria-hidden className="pointer-events-none absolute right-[6%] top-[20%] hidden h-[60%] w-[35%] rounded-[50%] border border-[#d6ab6620] lg:block" />
         <span aria-hidden className="hero-93 pointer-events-none absolute -z-10 hidden select-none lg:block">93</span>
 
-        <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-4 pb-28 pt-[27svh] sm:px-6 lg:justify-center lg:pb-24 lg:pt-40">
+        <div className="relative mx-auto flex max-w-7xl flex-col px-4 pb-28 pt-8 sm:px-6 lg:min-h-[100svh] lg:justify-center lg:pb-24 lg:pt-40">
           <div className="max-w-2xl">
             <div className="mb-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.3em] text-[#e5c78b]"><span aria-hidden className="h-px w-8 bg-[#e5c78b]"/>Royal Fitness / Performance Club</div>
             <Reveal>
