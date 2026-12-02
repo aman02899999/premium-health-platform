@@ -275,7 +275,7 @@ export async function stopRepeating(id: string): Promise<void> {
   await pool.query(`update public.campaigns set active = false, next_run = null where id = $1`, [id]);
 }
 
-export type ExperimentResult = { variant: "A" | "B"; queued: number; sent: number; delivered: number; clicked: number; failed: number; pending: number; cancelled: number };
+export type ExperimentResult = { variant: "A" | "B"; queued: number; sent: number; delivered: number; clicked: number; failed: number; pending: number; cancelled: number; recipients?: number; clickedRecipients?: number };
 export type CampaignRow = {
   id: string; createdAt: string; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number;
   sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; nextRun: string | null; active: boolean; buyers: number; revenue: number;
@@ -321,7 +321,7 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
        left join lateral (
          select jsonb_agg(jsonb_build_object('variant', a.variant, 'queued', a.queued,
            'sent', a.sent, 'delivered', a.delivered, 'clicked', a.clicked, 'failed', a.failed,
-           'pending', a.pending, 'cancelled', a.cancelled) order by a.variant) as experiment
+           'pending', a.pending, 'cancelled', a.cancelled, 'recipients', a.recipients, 'clickedRecipients', a.clicked_recipients) order by a.variant) as experiment
          from (
            select variants.variant, count(m.id)::int as queued,
              count(m.id) filter (where m.status = 'sent')::int as sent,
@@ -329,7 +329,9 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
              count(m.id) filter (where m.status = 'sent' and m.clicks > 0)::int as clicked,
              count(m.id) filter (where m.status = 'failed' or (m.status = 'sent' and m.delivery in ('failed','bounced')))::int as failed,
              count(m.id) filter (where m.status = 'pending')::int as pending,
-             count(m.id) filter (where m.status = 'cancelled')::int as cancelled
+             count(m.id) filter (where m.status = 'cancelled')::int as cancelled,
+             count(distinct lower(trim(m.to_address))) filter (where m.status = 'sent' and m.sent_at is not null)::int as recipients,
+             count(distinct lower(trim(m.to_address))) filter (where m.status = 'sent' and m.first_click_at between m.sent_at and m.sent_at + interval '7 days')::int as clicked_recipients
            from (values ('A'), ('B')) variants(variant)
            left join public.message_outbox m on m.campaign_variant = variants.variant
              and m.dedupe_key like 'campaign:' || c.id || ':%'
