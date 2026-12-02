@@ -37,13 +37,27 @@ try {
    assert.equal(links["x-default"],home.loc);
   }
   assert.ok(entries.some(e=>new URL(e.loc).pathname==="/health/premium"),"Online coaching absent");
+  const healthResponse=await seo.request.get(base+"/health/sitemap.xml",{maxRedirects:0});
+  assert.equal(healthResponse.status(),200);
+  assert.match(healthResponse.headers()["content-type"] ?? "", /^(?:application|text)\/xml\b/i);
+  const healthUrls=await page.evaluate(xml=>{
+   const doc=new DOMParser().parseFromString(xml,"application/xml");
+   const error=doc.querySelector("parsererror");
+   if(error) throw new Error(`Invalid health sitemap XML: ${error.textContent}`);
+   return Array.from(doc.getElementsByTagNameNS("http://www.sitemaps.org/schemas/sitemap/0.9","loc"),loc=>loc.textContent);
+  },await healthResponse.text());
+  assert.equal(new Set(healthUrls).size,healthUrls.length,"Duplicate health sitemap URLs");
+  assert.ok(healthUrls.includes(new URL("/health",home.loc).href));
+  assert.ok(healthUrls.includes(new URL("/health/premium",home.loc).href));
+  assert.ok(healthUrls.every(loc=>locs.includes(loc)),"Health sitemap URLs missing from the main sitemap");
   const robots=await seo.request.get(base+"/robots.txt",{maxRedirects:0});
   assert.equal(robots.status(),200);
   const rules=await robots.text();
   assert.match(rules,/Disallow:\s*\/admin/);
   assert.match(rules,/Disallow:\s*\/api\//);
   assert.ok(rules.includes("Sitemap: "+new URL("/sitemap.xml",home.loc).href));
-  console.log("XML sitemap, reciprocal language alternates and crawler rules OK");
+  assert.ok(rules.includes("Sitemap: "+new URL("/health/sitemap.xml",home.loc).href));
+  console.log("Both XML sitemaps, reciprocal language alternates and crawler rules OK");
  }finally{await seo.close();}
  for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:"block"});
