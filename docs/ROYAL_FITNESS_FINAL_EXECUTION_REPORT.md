@@ -75,7 +75,7 @@ Providers (`src/lib/voice/providers.ts`):
 | New tests | 41 tests across `voice.test.ts`, `synth.test.ts`, `asr.test.ts`, `qc.test.ts`, `reel-narration.test.ts`, updated `narration-mixing.test.ts` | |
 | Lint (`eslint .`) | VERIFIED: 0 errors; 14 warnings, all pre-existing `<img>` warnings, none in new files | local |
 | Production build (`npm run build`) | VERIFIED: exit 0 | local |
-| GitHub Actions (DB integration, Docker build, container smoke, Chromium) | IMPLEMENTED — TESTING PENDING until the run for the pushed commit finishes | last green run before this session: https://github.com/aman02899999/premium-health-platform/actions/runs/46715639571 |
+| GitHub Actions (DB integration, Docker build, container smoke, Chromium) | VERIFIED at `fbca4fe` | [Run #248](https://github.com/aman02899999/premium-health-platform/actions/runs/46784147201) passed both jobs. |
 
 Rendered preview (private, not posted anywhere), in the project files folder
 `voice-pipeline-2026-12/`:
@@ -102,7 +102,7 @@ by earlier commits, with what was re-checked.
 | B8 | Speech provider interface, caching, normalisation, ducking, duration, subtitles, scene fitting, failure fallback, cost limits | VERIFIED | §2, §3, tests and rendered sample |
 | B8 | Natural Indian-accent English | PARTIALLY COMPLETED | Kokoro Hindi voice through English phonemizer passes ASR; accent quality unheard. Polly/Google wired, off, need owner approval |
 | B8 | Hinglish / Hindi narration | PARTIALLY COMPLETED | Works for Devanagari scripts. Daily Reels are English text; Hinglish scripts must be written (no auto-translation, to keep health claims reviewed) |
-| B8 | Voiceover on YouTube Shorts | PARTIALLY COMPLETED | Renderer voices a Short when `SHORTS_NARRATION=on` and the Short has a Devanagari `narration` script (none in the bank yet). Sample rendered, QC passed; Hindi pronunciation slips remain (§11) |
+| B8 | Voiceover on YouTube Shorts | PARTIALLY COMPLETED | Renderer voices a Short when `SHORTS_NARRATION=on` and the Short has a Devanagari `narration` script (the squat-form Short now has one). Sample rendered, QC passed; Hindi pronunciation slips remain (§11) |
 | B11 | Video QC: validity, resolution, fps, audio, level, clipping, black frames, truncation, silent CTA | VERIFIED | `qc.test.ts`, sample QC |
 | B11 | Speech intelligibility | VERIFIED | ASR gate, `synth.test.ts`; caught a real failure |
 | B11 | Subtitle timing, safe zones, text readability, correct exercise instructions, duplicate content | PARTIALLY COMPLETED | SRT generated from real timings; safe zones are designed into frames (checked by eye on the sample); no automatic readability/instruction check |
@@ -111,7 +111,7 @@ by earlier commits, with what was re-checked.
 | A6/A7 | Premium 3D site, 8K asset pipeline | NOT STARTED this session | Earlier branch commits add WebGL showroom, fallback, context recovery, reduced motion (covered by CI browser suite). Visual quality not re-judged |
 | C12/C13/C14 | Funnels, CRM, messaging | PARTIALLY COMPLETED | Attribution, revenue dedup, unique prospects from earlier commits, unit-tested. Not re-audited |
 | D15 | SEO | PARTIALLY COMPLETED | Sitemap escaping, hreflang from earlier commits, browser-tested in CI. No Search Console access |
-| E16 | Razorpay sandbox | PARTIALLY COMPLETED | Payment tests run in CI on a disposable database. Live checkout blocked until the owner switches to the business account's keys |
+| E16 | Live payments | OWNER CONFIRMED | The owner confirmed that payments work on the live site from `main`. Payment changes and sandbox testing are outside the current work. |
 | F17–F19 | Google Cloud, Supabase audit | NOT STARTED this session | No gcloud login in this workspace |
 | F18 | AWS credits | BLOCKED — EXTERNAL DEPENDENCY | AWS connector sign-in expired |
 | G20–G22 | Security, performance, full browser QA | NOT STARTED this session | Relies on CI suites |
@@ -158,7 +158,7 @@ VERIFIED: `npm run build` (posts validator, `check:ads`, Next.js production buil
    whether the voice is good enough.
 2. Reconnect the AWS connector so the free credits can be checked, then decide whether Polly
    (Kajal) may be used for English.
-3. Switch the website's Razorpay keys to the business account (still open from 28 Nov).
+3. Continue the website and marketing work. The owner confirmed live payments on `main`.
 4. Decide on AI presenters: which provider, monthly budget, and whether any real person's likeness
    or voice is involved (needs their written consent).
 5. Say "merge" only after CI is green on the latest commit.
@@ -169,7 +169,7 @@ VERIFIED: `npm run build` (posts validator, `check:ads`, Next.js production buil
   the Short (Devanagari Hinglish; the Shorts' Roman Hinglish is not readable by any engine).
   Subscribe and end scenes are always silent. Scenes stretch by lengthening only their final hold,
   so the word pops keep their pace. A voiced Short that would pass 90 s goes out music-only.
-- `SHORTS_NARRATION=on` switches it on; unset by default. No Short in the bank has a script yet.
+- `SHORTS_NARRATION=on` switches it on; unset by default. The squat-form Short now has a Devanagari Hinglish script.
 - The speech gate now compares letters, not words: Hindi ASR re-spells and joins words freely
   (यह/ये, ग्लाइकोजन/ग्लाईकोजन, "एक मिथ" → "एकमित"). Dropped words and garbled phrases still fail.
 - Sample (private): `voice-pipeline-2026-12/sample-short-hindi-kokoro.mp4`, the
