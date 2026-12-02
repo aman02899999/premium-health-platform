@@ -15,11 +15,11 @@ export const DESI_RESET: Book = {
   benefits: [
     "A desi plate system and 7 days of Indian meals",
     "A 12-week strength plan with 20 illustrated moves",
-    "A results roadmap, trackers and 25 cited sources",
+    "8 Ayurvedic kitchen recipes, a results roadmap and 34 cited sources",
   ],
   tier: "programme",
   price: 999,
-  pages: 98,
+  pages: 105,
   chapters: [
     "Why Your Waist Matters More Than Your Weight",
     "How Fat Loss Actually Works",
@@ -29,6 +29,7 @@ export const DESI_RESET: Book = {
     "Calories Without Obsession",
     "Eating for Steady Blood Sugar",
     "Seven Days of Desi Meals",
+    "Ayurvedic Kitchen Support",
     "The 12-Week Training Plan",
     "The Exercise Library: 20 Moves, Muscle by Muscle",
     "Steps: The Fat Loss Habit Nobody Talks About",
@@ -40,11 +41,14 @@ export const DESI_RESET: Book = {
     "After Week 12: Keep It for Life",
   ],
   blurb:
-    "About 40% of Indian women and 12% of Indian men carry too much fat around the waist, and 136 million Indians have prediabetes. This 98-page workbook is the system Royal Fitness Club uses to tackle both: a desi plate method, protein from everyday Indian food, a 12-week strength plan with gym and home versions, an illustrated page for each of its 20 exercises with real-anatomy muscle maps, a results roadmap with three checkpoints, and a weekly tracker that tells you what to change when progress stalls.",
+    "About 40% of Indian women and 12% of Indian men carry too much fat around the waist, and 136 million Indians have prediabetes. This 105-page workbook is the system Royal Fitness Club uses to tackle both: a desi plate method, protein from everyday Indian food, a 12-week strength plan with gym and home versions, an illustrated page for each of its 20 exercises with real-anatomy muscle maps, eight Ayurvedic kitchen recipes that support the plan, a results roadmap with three checkpoints, and a weekly tracker that tells you what to change when progress stalls.",
   sensitive: true,
 };
 
 export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET];
+
+/** Each programme's own sales page. */
+export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset" };
 
 /** The coached version of the Desi Reset, sold after a call (payment link from admin, not the cart). */
 export const DESI_RESET_COACHING = {

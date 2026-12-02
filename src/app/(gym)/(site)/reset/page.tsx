@@ -26,9 +26,9 @@ const STATS = [
 
 const PARTS = [
   { icon: BookOpenText, name: "Understand", chapters: DESI_RESET.chapters.slice(0, 3), note: "Indian waist cut-offs, how fat loss works, your starting numbers and the blood tests to ask your doctor about." },
-  { icon: Soup, name: "Eat", chapters: DESI_RESET.chapters.slice(3, 8), note: "The Desi Plate, protein from dal, paneer, soya and eggs, calorie swaps, steady blood sugar, and a full week of meals." },
-  { icon: Dumbbell, name: "Move", chapters: DESI_RESET.chapters.slice(8, 12), note: "Three phases of strength training with gym and home versions, a page for each of the 20 exercises with start and finish drawings and a muscle map, a step plan, and sleep and stress basics." },
-  { icon: ClipboardList, name: "Track", chapters: DESI_RESET.chapters.slice(12), note: "A week-by-week results roadmap with checkpoints at Weeks 4, 8 and 12, a scorecard, a plateau fixer, red flags that mean see a doctor, myths, and life after Week 12." },
+  { icon: Soup, name: "Eat", chapters: DESI_RESET.chapters.slice(3, 9), note: "The Desi Plate, protein from dal, paneer, soya and eggs, calorie swaps, steady blood sugar, a full week of meals, and eight Ayurvedic kitchen recipes (haldi doodh, kadha, methi, jeera water and more) that support the plan." },
+  { icon: Dumbbell, name: "Move", chapters: DESI_RESET.chapters.slice(9, 13), note: "Three phases of strength training with gym and home versions, a page for each of the 20 exercises with start and finish drawings and a muscle map, a step plan, and sleep and stress basics." },
+  { icon: ClipboardList, name: "Track", chapters: DESI_RESET.chapters.slice(13), note: "A week-by-week results roadmap with checkpoints at Weeks 4, 8 and 12, a scorecard, a plateau fixer, red flags that mean see a doctor, myths, and life after Week 12." },
 ];
 
 const PAGES = [
@@ -41,7 +41,7 @@ const PAGES = [
 ];
 
 const FAQS = [
-  { q: "What exactly do I get for ₹999?", a: `A ${DESI_RESET.pages}-page PDF workbook: 17 chapters, a 7-day desi meal plan, a 12-week strength plan with gym and home versions, an illustrated page for each of the 20 exercises (start and finish drawings plus a real-anatomy muscle map), a results roadmap with checkpoints, trackers, a glossary and 25 cited sources. You download it straight after paying, from a link that stays active for a year.` },
+  { q: "What exactly do I get for ₹999?", a: `A ${DESI_RESET.pages}-page PDF workbook: 18 chapters, a 7-day desi meal plan, 8 Ayurvedic kitchen recipes, a 12-week strength plan with gym and home versions, an illustrated page for each of the 20 exercises (start and finish drawings plus a real-anatomy muscle map), a results roadmap with checkpoints, trackers, a glossary and 34 cited sources. You download it straight after paying, from a link that stays active for a year.` },
   { q: "I'm vegetarian. Will this work for me?", a: "Yes. The meal plan is vegetarian by default, with egg and non-veg swaps. The protein chapter shows how to reach your target with dal, paneer, soya, curd and other everyday foods." },
   { q: "Do I need a gym?", a: "No. Every exercise has a home version that uses a chair, a backpack, a towel or water buckets. If you train at a gym, use the gym versions." },
   { q: "I have diabetes or take medicine. Can I follow it?", a: "Show the plan to your doctor first. Eating less and walking more can change how much medicine you need, especially for diabetes and blood pressure, and only your doctor can adjust that. The book explains which signs mean you should stop and get help." },
@@ -55,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   return pageMeta(c, {
     title: "The 12-Week Desi Reset: Belly Fat & Blood Sugar Plan (PDF)",
-    description: `A ${DESI_RESET.pages}-page plan to lose belly fat, protect your blood sugar and get stronger, built for Indian food and Indian bodies. Desi meal plan, gym + home workouts with 20 illustrated moves, results roadmap, 25 cited sources. ${rupees(DESI_RESET.price)}.`,
+    description: `A ${DESI_RESET.pages}-page plan to lose belly fat, protect your blood sugar and get stronger, built for Indian food and Indian bodies. Desi meal plan, gym + home workouts with 20 illustrated moves, results roadmap, 34 cited sources. ${rupees(DESI_RESET.price)}.`,
     path: "/reset",
   });
 }
@@ -86,7 +86,7 @@ export default async function ResetPage() {
             </h1>
             <p className="mt-4 text-lg text-white/75">Lose belly fat, protect your blood sugar and get stronger, with a plan built around Indian food, Indian bodies and Indian family life.</p>
             <ul className="mt-6 space-y-2 text-white/80">
-              {["Ghar ka khana, not imported diet food: a 7-day desi meal plan", "12-week strength plan with 20 illustrated moves and muscle maps", "Results roadmap with checkpoints at Weeks 4, 8 and 12", `${DESI_RESET.pages} pages · 38 figures · glossary · 25 cited sources`].map((x) => (
+              {["Ghar ka khana, not imported diet food: a 7-day desi meal plan", "12-week strength plan with 20 illustrated moves and muscle maps", "Results roadmap with checkpoints at Weeks 4, 8 and 12", `${DESI_RESET.pages} pages · 38 figures · glossary · 34 cited sources`].map((x) => (
                 <li key={x} className="flex gap-2">
                   <Check className="mt-1 h-4 w-4 flex-none text-emerald-400" aria-hidden /> {x}
                 </li>
@@ -156,7 +156,7 @@ export default async function ResetPage() {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm text-white/55">Plus: a starting sheet, a training log, a glossary of 40 terms, a full list of sources and a clickable index.</p>
+        <p className="mt-4 text-sm text-white/55">Plus: a starting sheet, a training log, a glossary of 44 terms, a full list of sources and a clickable index.</p>
       </section>
 
       {/* Look inside */}
