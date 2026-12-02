@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getContent } from "@/lib/content/store";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
+import { StrengthEstimate } from "@/components/hub/StrengthEstimate";
+import { SessionPreparation } from "@/components/hub/SessionPreparation";
 import { WorkoutPlanner } from "@/components/hub/WorkoutPlanner";
 import { PageHero } from "@/components/ui/Section";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -23,6 +25,8 @@ export default async function PlannerPage() {
       <PageHero eyebrow="Workout planner" title="Your plan," highlight="in seconds" intro="Choose your goal, days and experience. Tweak sets and reps, then save, print or share it." />
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <WorkoutPlanner gymName={c.business.name} />
+        <StrengthEstimate />
+        <SessionPreparation />
         <NextStep kind="workout" />
       </section>
     </>
