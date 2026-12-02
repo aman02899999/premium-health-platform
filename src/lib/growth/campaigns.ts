@@ -153,7 +153,7 @@ export async function segmentCounts(today: string): Promise<{ id: string; label:
 }
 
 export type Repeat = "none" | "weekly" | "monthly";
-export type CampaignRequest = { name: string; segment: string; channel: string; offer: string; link: string; subject?: string; repeat?: string; variantOffer?: string; variantSubject?: string };
+export type CampaignRequest = { name: string; segment: string; channel: string; offer: string; link: string; subject?: string; repeat?: string; variantOffer?: string; variantSubject?: string; observationPlanned?: boolean };
 export type CampaignResult = { ok: true; id: string; audience: number; queued: number; skipped: { optedOut: number; recent: number; missing: number } } | { ok: false; error: string };
 
 export const SHOP_CLOSED_ERROR = "The supplement store is switched off (Coming soon), so a campaign can't link to it. Switch it on in Admin → Supplements store → Settings first.";
@@ -171,6 +171,8 @@ export function validateCampaign(b: CampaignRequest): string | null {
   if (b.channel === "email" && !b.subject?.trim()) return "Write an email subject.";
   if (b.variantOffer !== undefined && (offerText(b.variantOffer).length < 5 || b.variantOffer.trim().length > 160 || (b.channel === "whatsapp" && /https?:\/\//i.test(b.variantOffer)))) return "Write a valid alternative offer (5–160 characters; no links for WhatsApp).";
   if (b.variantSubject !== undefined && (b.channel !== "email" || !b.variantSubject.trim() || b.variantSubject.trim().length > 120)) return "Alternative subject must be an email subject of 1–120 characters.";
+  if (b.observationPlanned && ((b.repeat ?? "none") !== "none" || !(b.variantOffer || b.variantSubject))) return "Fixed observation requires a one-off A/B campaign.";
+  if (b.observationPlanned && !(b.variantOffer && offerText(b.variantOffer) !== offerText(b.offer)) && !(b.variantSubject && b.variantSubject.trim() !== b.subject?.trim())) return "Fixed observation requires a distinct alternative.";
   if (b.repeat && !["none", "weekly", "monthly"].includes(b.repeat)) return "Pick how often it repeats.";
   return null;
 }
@@ -243,12 +245,23 @@ export async function createCampaign(b: CampaignRequest, by: string, today: stri
   const repeat = (b.repeat ?? "none") as Repeat;
   const offer = channel === "whatsapp" ? offerText(b.offer) : b.offer.trim().slice(0, 1000);
   const { rows } = await pool.query<{ id: string }>(
-    `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat, next_run, variant_offer, variant_subject) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id`,
-    [by.slice(0, 200), b.name.trim(), b.segment, channel, offer.slice(0, 160), b.link, (b.subject ?? "").trim().slice(0, 120), repeat, nextRun(repeat, today), b.variantOffer === undefined ? null : offerText(b.variantOffer), b.variantSubject?.trim() ?? null],
+    `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat, next_run, variant_offer, variant_subject, observation_planned) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) returning id`,
+    [by.slice(0, 200), b.name.trim(), b.segment, channel, offer.slice(0, 160), b.link, (b.subject ?? "").trim().slice(0, 120), repeat, nextRun(repeat, today), b.variantOffer === undefined ? null : offerText(b.variantOffer), b.variantSubject?.trim() ?? null, b.observationPlanned === true],
   );
   const id = rows[0].id;
   const r = await queueRun({ id, name: b.name.trim(), segment: b.segment, channel, offer, link: b.link, subject: b.subject ?? "", variant_offer: b.variantOffer === undefined ? null : offerText(b.variantOffer), variant_subject: b.variantSubject?.trim() ?? null }, null, today);
   await pool.query(`update public.campaigns set audience = $2, queued = $3, skipped = $4 where id = $1`, [id, r.audience, r.queued, r.skipped.optedOut + r.skipped.recent + r.skipped.missing]);
+  if (b.observationPlanned && r.queued > 0) {
+    // Seal only after a complete queue operation. Any later membership change invalidates this digest.
+    await pool.query(`update public.campaigns c
+      set observation_sealed_at = now(), observation_expected = $2, observation_digest = m.digest
+      from (select count(*)::int as n, count(distinct lower(trim(to_address)))::int as unique_n,
+                   count(campaign_variant)::int as tagged_n,
+                   md5(string_agg(jsonb_build_array(id, lower(trim(to_address)), campaign_variant)::text, ',' order by id)) as digest
+              from public.message_outbox where dedupe_key like 'campaign:' || $1::text || ':%') m
+      where c.id = $1::uuid and c.observation_planned and c.repeat = 'none'
+        and c.observation_sealed_at is null and m.n = $2 and m.unique_n = $2 and m.tagged_n = $2`, [id, r.queued]);
+  }
   return { ok: true, id, ...r };
 }
 
