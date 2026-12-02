@@ -275,6 +275,7 @@ export async function stopRepeating(id: string): Promise<void> {
   await pool.query(`update public.campaigns set active = false, next_run = null where id = $1`, [id]);
 }
 
+export type ExperimentResult = { variant: "A" | "B"; queued: number; sent: number; delivered: number; clicked: number; failed: number; pending: number; cancelled: number };
 export type CampaignRow = {
   id: string; createdAt: string; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number;
   sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; nextRun: string | null; active: boolean; buyers: number; revenue: number;
@@ -282,6 +283,7 @@ export type CampaignRow = {
   delivered: number; read: number; clicked: number; replied: number; undelivered: number;
   /** Most common reasons messages didn't arrive, with counts. */
   reasons: { reason: string; n: number }[];
+  experiment?: ExperimentResult[];
 };
 
 /**
@@ -291,7 +293,7 @@ export type CampaignRow = {
  * after two campaigns counts for both, so treat it as "influenced", not exact attribution.
  */
 export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
-  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null }>(
+  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null; experiment: ExperimentResult[] | null }>(
     `with paid as (
        select 'm' || id as oid, right(regexp_replace(phone, '\\D', '', 'g'), 10) as p, lower(email) as e, amount_paise - refunded_paise as net, paid_at from public.membership_orders where status = 'paid' and paid_at is not null
        union all
@@ -305,7 +307,7 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
      )
      select c.*, to_char(c.next_run, 'YYYY-MM-DD') as next_run_s, coalesce(o.sent, 0)::int as sent, coalesce(o.failed, 0)::int as failed, coalesce(o.pending, 0)::int as pending, coalesce(o.cancelled, 0)::int as cancelled,
             coalesce(o.delivered, 0)::int as delivered, coalesce(o.read, 0)::int as read, coalesce(o.clicked, 0)::int as clicked, coalesce(o.undelivered, 0)::int as undelivered,
-            coalesce(rp.replied, 0)::int as replied, fr.reasons,
+            coalesce(rp.replied, 0)::int as replied, fr.reasons, ex.experiment,
             coalesce(v.buyers, 0)::int as buyers, coalesce(v.revenue, 0)::text as revenue_paise
        from public.campaigns c
        left join lateral (
@@ -316,6 +318,25 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
                 count(*) filter (where status = 'sent' and clicks > 0) as clicked,
                 count(*) filter (where status = 'sent' and delivery in ('failed', 'bounced')) as undelivered
            from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%') o on true
+       left join lateral (
+         select jsonb_agg(jsonb_build_object('variant', a.variant, 'queued', a.queued,
+           'sent', a.sent, 'delivered', a.delivered, 'clicked', a.clicked, 'failed', a.failed,
+           'pending', a.pending, 'cancelled', a.cancelled) order by a.variant) as experiment
+         from (
+           select variants.variant, count(m.id)::int as queued,
+             count(m.id) filter (where m.status = 'sent')::int as sent,
+             count(m.id) filter (where m.status = 'sent' and m.delivered_at is not null)::int as delivered,
+             count(m.id) filter (where m.status = 'sent' and m.clicks > 0)::int as clicked,
+             count(m.id) filter (where m.status = 'failed' or (m.status = 'sent' and m.delivery in ('failed','bounced')))::int as failed,
+             count(m.id) filter (where m.status = 'pending')::int as pending,
+             count(m.id) filter (where m.status = 'cancelled')::int as cancelled
+           from (values ('A'), ('B')) variants(variant)
+           left join public.message_outbox m on m.campaign_variant = variants.variant
+             and m.dedupe_key like 'campaign:' || c.id || ':%'
+           where c.variant_offer is not null or c.variant_subject is not null
+           group by variants.variant
+         ) a
+       ) ex on true
        left join lateral (
          -- A WhatsApp message from the person within 7 days of the campaign message.
          select count(distinct m.to_address) as replied
@@ -338,7 +359,7 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
       order by c.created_at desc limit $1`,
     [limit],
   );
-  return rows.map((r) => ({ id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [] }));
+  return rows.map((r) => ({ id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [], ...(r.experiment ? { experiment: r.experiment } : {}) }));
 }
 
 /** Sends the next batch of pending messages (campaigns and everything else waiting in the outbox). */
