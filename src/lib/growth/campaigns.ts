@@ -323,9 +323,10 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
        left join lateral (
          select count(distinct m.k) as buyers, sum(m.net) as revenue
            from (select distinct on (paid.oid) paid.oid, paid.net, r.k
-                   from (select case when channel = 'whatsapp' then right(to_address, 10) else lower(to_address) end as k, min(sent_at) as sent_at
-                           from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%' and status = 'sent' group by 1) r
-                   join paid on (paid.p = r.k or paid.e = r.k) and paid.paid_at between r.sent_at and r.sent_at + interval '14 days') m) v on true
+                   from (select case when channel = 'whatsapp' then right(to_address, 10) else lower(to_address) end as k, sent_at
+                           from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%' and status = 'sent' group by 1, sent_at) r
+                   join paid on (paid.p = r.k or paid.e = r.k) and paid.paid_at between r.sent_at and r.sent_at + interval '14 days'
+                   order by paid.oid, r.sent_at desc, r.k) m) v on true
       order by c.created_at desc limit $1`,
     [limit],
   );
