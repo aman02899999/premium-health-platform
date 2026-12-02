@@ -13,6 +13,7 @@ import type { SocialStatus } from "@/lib/social/automation";
 import type { KitText } from "@/lib/social/app-kit";
 import { Social } from "./Social";
 import { CallList } from "./CallList";
+import { retentionSummary } from "@/lib/growth/retention";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 
 type Member = { id: string; name: string; phone: string; email: string | null; planName: string; startOn: string; expiresOn: string; source: "online" | "desk"; referralCode: string; renewToken: string; reminders: boolean; offersOk: boolean; notes: string };
@@ -242,6 +243,34 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
   );
 }
 
+function RetentionBoard({ members, today }: { members: Member[]; today: string }) {
+  const summary = retentionSummary(members, today);
+  const metrics = [
+    { label: "Active memberships", value: summary.active },
+    { label: "Expires today–7 days", value: summary.due7 },
+    { label: "Expires in 8–30 days", value: summary.due8to30 },
+    { label: "Expired 1–30 days ago", value: summary.lapsed30 },
+    { label: "Expired 31–90 days ago", value: summary.lapsed31to90 },
+    { label: "Expired over 90 days ago", value: summary.lapsedOlder },
+    { label: "Upcoming memberships", value: summary.upcoming },
+  ];
+  return (
+    <section aria-labelledby="retention-title" className="rounded-2xl bg-white/[.03] p-4 ring-1 ring-white/10">
+      <h2 id="retention-title" className="font-display text-lg">Membership retention</h2>
+      <p className="mt-1 text-xs text-white/65">Recorded membership dates as of {formatDate(today)}. Expiring groups are subsets of active memberships, not extra members.</p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {metrics.map(m => <div key={m.label} className="rounded-xl bg-white/[.05] p-3 ring-1 ring-white/10">
+          <dt className="text-xs text-white/65">{m.label}</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-white">{m.value.toLocaleString("en-IN")}</dd>
+        </div>)}
+      </dl>
+      <p className="mt-3 text-sm text-white/80">{summary.reminderEligible7} expiring members have reminders enabled; {summary.winbackEligible90} recently expired members have reminders and offers enabled.</p>
+      <p className="mt-1 text-xs text-white/60">Preference counts are not delivery eligibility or forecasts. Channel consent, opt-outs, provider limits and scheduling still apply. Snapshot covers the loaded register ({members.length.toLocaleString("en-IN")} records, up to 5,000), not historical churn or renewal rates.</p>
+      {members.length >= 5000 && <p className="mt-2 text-xs text-amber-200">Register load limit reached; totals may be incomplete.</p>}
+    </section>
+  );
+}
+
 function Today({ data, stats, go, act }: { data: Data; stats: Stats; go: (t: Tab) => void; act: Act }) {
   return (
     <div className="grid gap-5">
@@ -259,6 +288,8 @@ function Today({ data, stats, go, act }: { data: Data; stats: Stats; go: (t: Tab
       {data.system && <SystemCard system={data.system} />}
 
       <CallList />
+
+      <RetentionBoard members={data.members} today={data.today} />
 
       {data.unapplied.length > 0 && (
         <div className="rounded-2xl bg-red-500/10 p-4 text-sm ring-1 ring-red-400/30">
