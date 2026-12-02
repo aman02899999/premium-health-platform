@@ -1129,244 +1129,143 @@ html[data-look="mono"] .announce-bar {
   }
 }
 
-/* ---------- Home: depth scroll (hero push-back + "Scroll through Royal Fitness") ----------
-   Pure CSS scroll-driven animation, no JS or WebGL (see src/components/home/DepthStory.tsx).
-   Fallback (no scroll-timeline support, or reduced motion): the chapters show as a plain list. */
-@property --p {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-.depth-story {
+/* ---------- Home: "Built piece by piece" scroll dumbbell (src/components/home/DumbbellStory.tsx) ----------
+   JS sets --p (0 → 1) while the section is pinned; the canvas shows the matching pre-rendered frame.
+   Reduced motion: a still dumbbell beside a plain list of the chapters. */
+.db-story {
   position: relative;
   padding-block: 4rem;
 }
-.depth-stage,
-.depth-rail {
-  display: none;
-}
-.depth-chapters {
-  margin-top: 2.5rem;
+.db-grid {
   display: grid;
-  gap: 2.5rem;
-}
-.depth-chapter {
-  display: grid;
-  gap: 1.25rem;
+  gap: 1.5rem;
   align-items: center;
 }
-@media (min-width: 768px) {
-  .depth-chapter {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-    gap: 2.5rem;
+@media (min-width: 1024px) {
+  .db-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 3rem;
   }
 }
-.depth-chapter-media {
+.db-stage {
   position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 50svh;
-  overflow: hidden;
-  border-radius: 1.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #0b1622;
+  width: min(100%, 44svh, 520px);
+  aspect-ratio: 1;
+  margin-inline: auto;
 }
-.depth-chapter-media img,
-.depth-card img {
-  object-fit: cover;
-}
-.depth-chapter-media.depth-card-screen {
-  aspect-ratio: 390 / 844;
-  width: min(60vw, 260px);
-  justify-self: center;
-  border: 6px solid #10151c;
-  border-radius: 2rem;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* One scroll position (--p, 0 → 1) drives every card, chapter and the progress rail. */
-    .depth-story {
-      padding-block: 0;
-      height: calc(var(--n) * 85svh + 100svh);
-      animation: depth-progress linear both;
-      animation-timeline: view();
-      animation-range: contain 0% contain 100%;
-    }
-    .depth-sticky {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      display: flex;
-      align-items: center;
-      overflow: clip;
-      padding-top: 4.5rem;
-      /* Phones: keep the chapter button above the sticky Call / WhatsApp / Free trial bar. */
-      padding-bottom: 5.5rem;
-    }
-    @media (min-width: 1024px) {
-      .depth-sticky {
-        padding-bottom: 0;
-      }
-    }
-    .depth-body {
-      display: grid;
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    @media (min-width: 1024px) {
-      .depth-body {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        align-items: center;
-        gap: 3rem;
-        margin-top: 2rem;
-      }
-    }
-
-    /* ---- 3D stage ---- */
-    .depth-stage {
-      display: block;
-      position: relative;
-      height: 36svh;
-      perspective: 1100px;
-      perspective-origin: 50% 40%;
-      transform-style: preserve-3d;
-    }
-    @media (min-width: 1024px) {
-      .depth-stage {
-        height: 62svh;
-      }
-    }
-    .depth-card {
-      /* d: where this card sits relative to the current chapter. <0 waiting behind, 0 in front, >0 flown past. */
-      --d: calc(var(--p) * (var(--n) - 1) - var(--i));
-      position: absolute;
-      top: 0;
-      left: 50%;
-      height: 100%;
-      aspect-ratio: 4 / 5;
-      margin: 0;
-      overflow: hidden;
-      border-radius: 1.75rem;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #0b1622;
-      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px color-mix(in oklab, var(--color-brand) 25%, transparent);
-      transform: translateX(-50%) translate3d(calc(var(--d) * -9%), calc(var(--d) * 5%), calc(var(--d) * 520px)) rotateY(calc(var(--d) * -16deg)) rotateX(calc(var(--d) * 4deg));
-      opacity: clamp(0, min(1 + var(--d) * 0.5, 1.15 - var(--d) * 3.5), 1);
-      will-change: transform, opacity;
-    }
-    .depth-card.depth-card-screen {
-      aspect-ratio: 390 / 844;
-      height: 96%;
-      border: 7px solid #10151c;
-      border-radius: 2.25rem;
-    }
-    .depth-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      border-radius: 9999px;
-      pointer-events: none;
-    }
-    .depth-ring-a {
-      width: min(86vw, 560px);
-      aspect-ratio: 1;
-      border: 1.5px solid color-mix(in oklab, var(--color-brand) 55%, transparent);
-      transform: translate(-50%, -50%) rotateX(74deg) rotateZ(calc(var(--p) * 300deg));
-      box-shadow: 0 0 40px color-mix(in oklab, var(--color-brand) 30%, transparent);
-    }
-    .depth-ring-b {
-      width: min(70vw, 440px);
-      aspect-ratio: 1;
-      border: 1px dashed rgba(124, 192, 238, 0.35);
-      transform: translate(-50%, -50%) rotateX(74deg) rotateZ(calc(var(--p) * -420deg));
-    }
-    .depth-num {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: min(60vw, 420px);
-      line-height: 1;
-      color: transparent;
-      -webkit-text-stroke: 2px rgba(124, 192, 238, 0.12);
-      transform: translate(-50%, -50%) translateZ(-500px) translateY(calc(var(--p) * -12%));
-      pointer-events: none;
-      user-select: none;
-    }
-
-    /* ---- Chapters: one at a time ---- */
-    .depth-chapters {
-      position: relative;
-      margin-top: 0;
-      display: block;
-      height: 14rem;
-    }
-    @media (min-width: 1024px) {
-      .depth-chapters {
-        height: 22rem;
-      }
-    }
-    .depth-chapter {
-      --d: calc(var(--p) * (var(--n) - 1) - var(--i));
-      position: absolute;
-      inset: 0;
-      display: block;
-      opacity: clamp(0, min(2 + var(--d) * 4, 2 - var(--d) * 4), 1);
-      /* The small shift is the visible motion; the big one moves faded chapters out of the way so
-         their links can't catch taps meant for the chapter on screen. */
-      transform: translateY(calc(var(--d) * -44px)) translateX(calc((clamp(0.5, var(--d), 99) - 0.5) * 4000px + (clamp(-99, var(--d), -0.5) + 0.5) * 4000px));
-    }
-    .depth-chapter-media {
-      display: none;
-    }
-
-    .depth-rail {
-      display: block;
-      margin-top: 1.25rem;
-      height: 3px;
-      overflow: hidden;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.1);
-    }
-    .depth-rail span {
-      display: block;
-      height: 100%;
-      background: var(--color-brand);
-      transform-origin: left;
-      transform: scaleX(var(--p));
-    }
-
-    /* ---- Hero: photo pushes back and the copy lifts away as you scroll off it ---- */
-    .hero-depth-img {
-      animation: hero-depth-img linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-    .hero-depth-copy {
-      animation: hero-depth-copy linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 70%;
-    }
+@media (min-width: 1024px) {
+  .db-stage {
+    width: min(100%, 72svh, 640px);
   }
 }
-@keyframes depth-progress {
-  from {
-    --p: 0;
-  }
-  to {
-    --p: 1;
-  }
+.db-poster,
+.db-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-@keyframes hero-depth-img {
-  to {
-    transform: scale(1.18) translateY(10%);
-  }
+.db-canvas {
+  opacity: 0;
 }
-@keyframes hero-depth-copy {
-  to {
-    transform: translateY(-14%) scale(0.96);
-    opacity: 0.15;
+.db-story[data-live] .db-canvas {
+  opacity: 1;
+}
+.db-story[data-live] .db-poster {
+  visibility: hidden;
+}
+.db-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: min(26vw, 190px);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(124, 192, 238, 0.07);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+.db-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(42% 38% at 30% 52%, color-mix(in oklab, var(--color-brand) 20%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 70% 30%, rgba(4, 70, 109, 0.35), transparent 70%);
+}
+.db-chapters {
+  margin-top: 2rem;
+  display: grid;
+  gap: 2rem;
+}
+.db-rail {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .db-story {
+    padding-block: 0;
+    height: calc(var(--n) * 90svh + 100svh);
+  }
+  .db-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: clip;
+    padding-top: 4.5rem;
+    /* Phones: keep the chapter button clear of the sticky Call / WhatsApp / Free trial bar. */
+    padding-bottom: 5.5rem;
+  }
+  @media (min-width: 1024px) {
+    .db-sticky {
+      padding-bottom: 0;
+    }
+  }
+  .db-word {
+    transform: translate(calc(-50% + (var(--p, 0) - 0.5) * -30%), -50%);
+  }
+  .db-glow {
+    opacity: calc(0.6 + var(--p, 0) * 0.4);
+  }
+  .db-chapters {
+    position: relative;
+    display: block;
+    margin-top: 1rem;
+    height: 13.5rem;
+  }
+  @media (min-width: 1024px) {
+    .db-chapters {
+      margin-top: 2rem;
+      height: 17rem;
+    }
+  }
+  .db-chapter {
+    --d: calc(var(--p, 0) * (var(--n) - 1) - var(--i));
+    position: absolute;
+    inset: 0;
+    opacity: clamp(0, min(2 + var(--d) * 4, 2 - var(--d) * 4), 1);
+    /* Small shift = the visible motion; the big one moves faded chapters away so their buttons can't catch taps. */
+    transform: translateY(calc(var(--d) * -40px)) translateX(calc((clamp(0.5, var(--d), 99) - 0.5) * 4000px + (clamp(-99, var(--d), -0.5) + 0.5) * 4000px));
+  }
+  .db-rail {
+    display: block;
+    margin-top: 1rem;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .db-rail span {
+    display: block;
+    height: 100%;
+    background: var(--color-brand);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
   }
 }
