@@ -297,6 +297,7 @@ export async function dispatch(
       if (m.channel === "email" && m.kind.startsWith("nurture-")) {
         const { rows: stop } = await client.query<{ why: string }>(
           `select 'Email address bounced or complained: no more marketing' as why from public.email_suppressions where address = lower($1)
+           union all select 'Unsubscribed from marketing email' from public.marketing_contacts where channel = 'email' and address = lower(trim($1)) and unsubscribed_at is not null
            union all select ${NO_OFFERS_YET} from public.members where not offers_ok and lower(email) = lower($1) limit 1`,
           [m.to_address],
         );
