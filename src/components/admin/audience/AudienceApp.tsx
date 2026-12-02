@@ -122,6 +122,9 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
   const [link, setLink] = useState("trial");
   const [offer, setOffer] = useState("");
   const [subject, setSubject] = useState("");
+  const [experiment, setExperiment] = useState(false);
+  const [variantOffer, setVariantOffer] = useState("");
+  const [variantSubject, setVariantSubject] = useState("");
   const [repeat, setRepeat] = useState("none");
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -130,6 +133,7 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
   const seg = data.segments.find((s) => s.id === segment);
   const reach = seg?.marketable ? (channel === "whatsapp" ? seg.whatsapp : seg.email) : 0;
   const linkLabel = data.links.find((l) => l.id === link)?.label ?? "";
+  const experimentValid = !experiment || ((variantOffer.trim().length >= 5 && variantOffer.trim() !== offer.trim()) || (channel === "email" && !!variantSubject.trim() && variantSubject.trim() !== subject.trim())) && (!variantOffer.trim() || variantOffer.trim().length >= 5);
   async function queue() {
     setBusy(true);
     setError("");
@@ -138,7 +142,7 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
       const r = await call<{ queued: number; skipped: { optedOut: number; recent: number; missing: number } }>("/api/admin/audience", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "campaign", name, segment, channel, link, offer, subject, repeat }),
+        body: JSON.stringify({ action: "campaign", name, segment, channel, link, offer, subject, repeat, ...(experiment && variantOffer.trim() ? { variantOffer: variantOffer.trim() } : {}), ...(experiment && channel === "email" && variantSubject.trim() ? { variantSubject: variantSubject.trim() } : {}) }),
       });
       setResult(`✅ ${r.queued} messages queued. Skipped: ${r.skipped.optedOut} opted out, ${r.skipped.recent} got a promotion this week, ${r.skipped.missing} have no ${channel === "whatsapp" ? "mobile" : "email"}. Use "Send next 50" below.`);
       setAgree(false);
@@ -171,6 +175,9 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
                     setRepeat(p.repeat);
                     setOffer(p.offer);
                     setSubject(p.subject);
+                    setExperiment(false);
+                    setVariantOffer("");
+                    setVariantSubject("");
                     setAgree(false);
                     setResult("");
                   }}
@@ -209,6 +216,20 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
           <p className="text-right text-xs text-white/40">
             {offer.length}/{channel === "whatsapp" ? 160 : 1000}
           </p>
+          <fieldset className="space-y-2 rounded-xl border border-white/10 p-3">
+            <legend className="px-1 text-sm font-semibold">Optional A/B test</legend>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={experiment} onChange={e => { setExperiment(e.target.checked); setAgree(false); }} className="accent-emerald-500" /> Compare an alternative message</label>
+            {experiment && <>
+              <p className="text-xs text-white/65">The original message is A. Eligible addresses are assigned approximately 50/50 to A or B, consistently across repeats. No additional message is queued for the same address in the same run.</p>
+              <label className="block text-xs text-white/75">Variant B offer (optional for email subject-only tests)
+                <textarea value={variantOffer} onChange={e => {setVariantOffer(e.target.value); setAgree(false);}} maxLength={160} rows={3} className={input} />
+              </label>
+              {channel === "email" && <label className="block text-xs text-white/75">Variant B subject (optional)
+                <input value={variantSubject} onChange={e => {setVariantSubject(e.target.value); setAgree(false);}} maxLength={120} className={input} />
+              </label>}
+              {!experimentValid && <p className="text-xs text-amber-200">Enter at least one different offer or email subject.</p>}
+            </>}
+          </fieldset>
           <select value={repeat} onChange={(e) => setRepeat(e.target.value)} className={input}>
             <option value="none" className="bg-[#111]">Send once</option>
             <option value="weekly" className="bg-[#111]">Repeat every week (new people each time)</option>
@@ -240,6 +261,12 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
               </p>
             )}
           </div>
+          {experiment && <div className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm">
+            <p className="mb-2 text-xs font-semibold uppercase text-white/65">Variant B preview</p>
+            {channel === "email" && <p className="font-semibold">{variantSubject.trim() || subject || "Subject"}</p>}
+            <p className="mt-1 whitespace-pre-wrap">{variantOffer.trim() || offer.trim() || "…"}</p>
+            <p className="mt-2 text-xs text-white/65">Same destination: {linkLabel}</p>
+          </div>}
           <p className="text-xs text-white/60">
             Reaches up to <b>{reach}</b> people. Opted-out people and anyone who got a promotion in the last 7 days are skipped automatically.
             {repeat !== "none" && <> It runs again every {repeat === "weekly" ? "week" : "month"} with the daily automation, for whoever is in the group then; nobody gets the same run twice.</>}
@@ -264,8 +291,8 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-500" />
             These people are my members, ex-members or enquiries, and every message lets them opt out.
           </label>
-          <button disabled={busy || !agree || !name.trim() || offer.trim().length < 5 || reach === 0} onClick={queue} className={`${btn} w-full bg-emerald-500`}>
-            <Send className="h-4 w-4" /> Queue campaign
+          <button disabled={busy || !agree || !name.trim() || offer.trim().length < 5 || !experimentValid || reach === 0} onClick={queue} className={`${btn} w-full bg-emerald-500`}>
+            <Send className="h-4 w-4" /> {experiment ? "Queue A/B campaign" : "Queue campaign"}
           </button>
           {result && <p className="text-sm text-emerald-200">{result}</p>}
           {error && <p className="text-sm text-red-200">{error}</p>}
