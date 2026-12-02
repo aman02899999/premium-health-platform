@@ -330,6 +330,9 @@ function ExperimentBoard({ campaigns }: { campaigns: CampaignRow[] }) {
                     <div className="flex justify-between gap-2"><dt>Failed / bounced</dt><dd>{v.failed}</dd></div>
                     <div className="flex justify-between gap-2"><dt>Pending</dt><dd>{v.pending}</dd></div>
                     <div className="flex justify-between gap-2"><dt>Cancelled</dt><dd>{v.cancelled}</dd></div>
+                    <div className="flex justify-between gap-2 border-t border-white/10 pt-2"><dt>Matched buyer addresses (14 days)</dt><dd>{v.buyers ?? "—"}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Matched positive-net orders</dt><dd>{v.orders ?? "—"}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Influenced net revenue</dt><dd>{v.revenuePaise === undefined ? "—" : (v.revenuePaise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" })}</dd></div>
                   </dl>
                   {v.sent > 0 && <div className="mt-3">
                     <p className="text-xs text-white/65">Message click rate</p>
@@ -347,7 +350,7 @@ function ExperimentBoard({ campaigns }: { campaigns: CampaignRow[] }) {
                 <p className="mt-2 text-xs text-white/60">A click-rate screening result, not proof of sales lift. No messages, campaign settings or budgets are changed automatically.</p>
               </div>
             )}
-            <p className="mt-2 text-xs text-white/60">Descriptive results only. Seven-day unique-address clicks count the first recorded click within seven days of a sent message; recent sends may not have completed that window. Recurring sends give recipients multiple opportunities to click. A higher observed rate does not establish a statistical winner or higher sales. Failed includes provider failures after sending, so categories can overlap.</p>
+            <p className="mt-2 text-xs text-white/60">Descriptive results only. Seven-day unique-address clicks count the first recorded click within seven days of a sent message; recent sends may not have completed that window. Recurring sends give recipients multiple opportunities to click. A higher observed rate does not establish a statistical winner or higher sales. Failed includes provider failures after sending, so categories can overlap. Purchase matching uses the latest eligible sent message within this campaign and a 14-day window. Other campaigns may also claim the same order. Revenue is positive net matched order value, not incremental profit or ROI.</p>
           </article>
         ))}
       </div>
