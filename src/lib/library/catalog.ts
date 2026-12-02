@@ -12,6 +12,8 @@ export const TIERS = {
   signature: { label: "Signature", price: 129 },
   core: { label: "Core", price: 99 },
   essential: { label: "Essential", price: 79 },
+  /** Stand-alone flagship programmes (see flagship.ts), not library volumes. */
+  programme: { label: "Flagship Programme", price: 999 },
 } as const;
 export type Tier = keyof typeof TIERS;
 

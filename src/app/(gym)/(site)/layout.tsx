@@ -7,6 +7,7 @@ import { Footer } from "@/components/ui/Footer";
 import { FloatingActions } from "@/components/ui/FloatingActions";
 import { WhatsAppCapture } from "@/components/ui/WhatsAppCapture";
 import { JsonLd } from "@/components/ui/JsonLd";
+import { FunnelBeacon } from "@/components/ui/FunnelBeacon";
 import { activeOffer } from "@/lib/offers";
 import { todayIST } from "@/lib/growth/dates";
 import { shopOpen } from "@/lib/shop/server";
@@ -24,6 +25,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <Footer content={c} storeOpen={storeOpen} />
       <FloatingActions whatsapp={whatsappHref(c.business)} phone={telHref(c.business.phone)} />
       <WhatsAppCapture whatsapp={c.business.whatsapp} />
+      <FunnelBeacon />
     </>
   );
 }

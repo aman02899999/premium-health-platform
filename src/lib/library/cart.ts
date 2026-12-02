@@ -2,7 +2,8 @@
 // The server always re-prices from its own catalogue; the browser's numbers are display only.
 
 export type PriceTable = {
-  books: Record<string, { title: string; volume: number; price: number }>;
+  /** `solo` items (flagship programmes) sit outside the library: no bundles, no complete library, no multi-buy discount. */
+  books: Record<string, { title: string; volume: number; price: number; solo?: boolean }>;
   bundles: Record<string, { name: string; slugs: string[]; price: number }>;
   complete: { id: string; name: string; slugs: string[]; price: number };
 };
@@ -15,6 +16,8 @@ export type CartLine = {
   price: number;
   /** True when a bundle or the complete library in the same cart already includes it (not charged). */
   included: boolean;
+  /** A flagship programme: never discounted, never included in a bundle or the complete library. */
+  solo?: boolean;
 };
 
 export type CartQuote = {
@@ -59,17 +62,20 @@ export function priceCart(items: string[], t: PriceTable): CartQuote | null {
   for (const id of bundleIds) lines.push({ id, kind: "bundle", title: t.bundles[id].name, price: t.bundles[id].price, included: hasComplete });
   for (const id of bookIds) {
     const b = t.books[id];
-    lines.push({ id, kind: "book", title: `Vol. ${b.volume} · ${b.title}`, price: b.price, included: hasComplete || inBundles.has(id) });
+    if (b.solo) lines.push({ id, kind: "book", title: b.title, price: b.price, included: false, solo: true });
+    else lines.push({ id, kind: "book", title: `Vol. ${b.volume} · ${b.title}`, price: b.price, included: hasComplete || inBundles.has(id) });
   }
 
   const charged = lines.filter((l) => !l.included);
-  const loose = charged.filter((l) => l.kind === "book");
+  const loose = charged.filter((l) => l.kind === "book" && !l.solo);
+  const soloTotal = charged.filter((l) => l.solo).reduce((s, l) => s + l.price, 0);
   const discountRate = multiBuyRate(loose.length);
   const discount = Math.round(loose.reduce((s, l) => s + l.price, 0) * discountRate);
   const subtotal = charged.reduce((s, l) => s + l.price, 0);
   const total = subtotal - discount;
-  const slugs = hasComplete ? [...t.complete.slugs] : [...new Set([...bundleIds.flatMap((id) => t.bundles[id].slugs), ...bookIds])];
-  return { lines, subtotal, discountRate, discount, total, slugs, completeIsCheaper: !hasComplete && total > t.complete.price };
+  const soloIds = bookIds.filter((id) => t.books[id].solo);
+  const slugs = hasComplete ? [...t.complete.slugs, ...soloIds] : [...new Set([...bundleIds.flatMap((id) => t.bundles[id].slugs), ...bookIds])];
+  return { lines, subtotal, discountRate, discount, total, slugs, completeIsCheaper: !hasComplete && total - soloTotal > t.complete.price };
 }
 
 /** The ids in a ?add= value that the catalogue knows (books, bundles, complete library), once each. */
