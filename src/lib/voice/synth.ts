@@ -60,7 +60,19 @@ export async function normalise(wav: Buffer, env: Env = process.env): Promise<Bu
   }
 }
 
-/** Characters billed today, kept in the cache folder (one small file per UTC day). */
+/** Characters reserved for synthesis attempts today, per cache directory and UTC day.
+ * This local counter is not a distributed Cloud Run billing limit. */
+let budgetQueue: Promise<unknown> = Promise.resolve();
+function reserveUsage(env: Env, chars: number, limit: number): Promise<void> {
+  const next = budgetQueue.then(async () => {
+    if ((await usage(env)) + chars > limit) throw new Error(`Daily speech budget reached (${limit} characters)`);
+    await usage(env, chars);
+  });
+  budgetQueue = next.catch(() => {});
+  return next;
+}
+
+/** Characters reserved today, kept in the cache folder (one small file per UTC day). */
 async function usage(env: Env, add = 0): Promise<number> {
   const dir = cacheDir(env);
   await mkdir(dir, { recursive: true });
@@ -75,14 +87,18 @@ async function usage(env: Env, add = 0): Promise<number> {
  * Up to TTS_ASR_TAKES takes at slightly different speeds; the best take must reach TTS_ASR_MIN
  * word accuracy (default 0.9) or the whole narration fails and the video goes out music-only.
  */
-async function speakChecked(provider: SpeechProvider, text: string, o: Required<VoiceOptions>, env: Env): Promise<Buffer> {
+async function speakChecked(provider: SpeechProvider, text: string, o: Required<VoiceOptions>, env: Env, reserve: () => Promise<void>): Promise<Buffer> {
   const asr = env.TTS_ASR_COMMAND;
-  if (!asr) return normalise(await provider.synth({ text, ...o }, env), env);
+  const synth = async (speed: number) => {
+    await reserve();
+    return normalise(await provider.synth({ text, ...o, speed }, env), env);
+  };
+  if (!asr) return synth(o.speed);
   const min = Number(env.TTS_ASR_MIN ?? 0.9);
   const speeds = [o.speed, o.speed * 0.95, o.speed * 1.05].slice(0, Math.max(1, Number(env.TTS_ASR_TAKES ?? 3)));
   let best: { wav: Buffer; score: number; heard: string } | null = null;
   for (const speed of speeds) {
-    const wav = await normalise(await provider.synth({ text, ...o, speed }, env), env);
+    const wav = await synth(speed);
     const heard = (await runCommand(`${asr} ${o.lang}`, wav, 300_000)).toString("utf8").trim();
     const score = speechMatch(text, heard, o.lang);
     if (!best || score > best.score) best = { wav, score, heard };
@@ -103,6 +119,7 @@ export async function narrate(lines: (string | null)[], opts: VoiceOptions, env:
   if (!chain.length) return { error: "No speech provider is switched on (TTS_PROVIDERS)" };
   const texts = lines.map((l) => (l ? speakable(l, o.lang) : null));
   const limit = Number(env.TTS_DAILY_CHAR_LIMIT ?? 20_000);
+  if (!Number.isSafeInteger(limit) || limit < 0) return { error: "Invalid TTS_DAILY_CHAR_LIMIT" };
   const errors: string[] = [];
   for (const provider of chain) {
     try {
@@ -117,11 +134,12 @@ export async function narrate(lines: (string | null)[], opts: VoiceOptions, env:
         let wav: Buffer | null = await readFile(file).catch(() => null);
         const cached = !!wav;
         if (!wav) {
-          if ((await usage(env)) + text.length > limit) throw new Error(`Daily speech budget reached (${limit} characters)`);
-          const fresh = await speakChecked(provider, text, o, env);
+          const fresh = await speakChecked(provider, text, o, env, async () => {
+            // Reserve before each attempt, even if the provider or ASR fails.
+            await reserveUsage(env, text.length, limit);
+            chars += text.length;
+          });
           wav = fresh;
-          await usage(env, text.length);
-          chars += text.length;
           await mkdir(cacheDir(env), { recursive: true });
           await writeFile(file, fresh);
         }
