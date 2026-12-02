@@ -6,7 +6,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { speakable, type VoiceLang } from "./lexicon";
-import { wordAccuracy } from "./asr";
+import { speechMatch } from "./asr";
 import { activeProviders, PROVIDERS, runCommand, type Gender, type SpeechProvider } from "./providers";
 import { wavSeconds } from "./wav";
 
@@ -84,7 +84,7 @@ async function speakChecked(provider: SpeechProvider, text: string, o: Required<
   for (const speed of speeds) {
     const wav = await normalise(await provider.synth({ text, ...o, speed }, env), env);
     const heard = (await runCommand(`${asr} ${o.lang}`, wav, 300_000)).toString("utf8").trim();
-    const score = wordAccuracy(text, heard, o.lang);
+    const score = speechMatch(text, heard, o.lang);
     if (!best || score > best.score) best = { wav, score, heard };
     if (score >= min) break;
   }

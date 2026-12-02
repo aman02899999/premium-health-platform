@@ -11,7 +11,21 @@ export type Source = { name: string; url: string };
 export type Verdict = "JHOOTH" | "SACH" | "DEPENDS";
 
 /** `extra` carries the coach's tips for Shorts written outside this file (the Admin-approved queue). */
-type Base = { id: string; topic: string; hook: string; tags: string[]; medical?: boolean; extra?: Extra; cite?: Source };
+type Base = {
+  id: string;
+  topic: string;
+  hook: string;
+  tags: string[];
+  medical?: boolean;
+  extra?: Extra;
+  cite?: Source;
+  /**
+   * Optional voiceover in Devanagari Hinglish, one entry per scene of shortScenes() (null = silent).
+   * The Shorts are written in Roman Hinglish, which no speech engine reads well, so a voiced Short
+   * needs its own script. The subscribe and end scenes are always silent.
+   */
+  narration?: (string | null)[];
+};
 export type Short =
   | (Base & { format: "viral"; claim: string; verdict: Verdict; truth: string; why: string })
   | (Base & { format: "trend"; trend: string; what: string; good: string; careful: string })

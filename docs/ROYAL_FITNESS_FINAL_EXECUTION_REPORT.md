@@ -102,7 +102,7 @@ by earlier commits, with what was re-checked.
 | B8 | Speech provider interface, caching, normalisation, ducking, duration, subtitles, scene fitting, failure fallback, cost limits | VERIFIED | §2, §3, tests and rendered sample |
 | B8 | Natural Indian-accent English | PARTIALLY COMPLETED | Kokoro Hindi voice through English phonemizer passes ASR; accent quality unheard. Polly/Google wired, off, need owner approval |
 | B8 | Hinglish / Hindi narration | PARTIALLY COMPLETED | Works for Devanagari scripts. Daily Reels are English text; Hinglish scripts must be written (no auto-translation, to keep health claims reviewed) |
-| B8 | Voiceover on YouTube Shorts | IMPLEMENTED — TESTING PENDING | Encoder + ducking share the same mix; the Shorts renderer does not call the voice engine yet |
+| B8 | Voiceover on YouTube Shorts | PARTIALLY COMPLETED | Renderer voices a Short when `SHORTS_NARRATION=on` and the Short has a Devanagari `narration` script (none in the bank yet). Sample rendered, QC passed; Hindi pronunciation slips remain (§11) |
 | B11 | Video QC: validity, resolution, fps, audio, level, clipping, black frames, truncation, silent CTA | VERIFIED | `qc.test.ts`, sample QC |
 | B11 | Speech intelligibility | VERIFIED | ASR gate, `synth.test.ts`; caught a real failure |
 | B11 | Subtitle timing, safe zones, text readability, correct exercise instructions, duplicate content | PARTIALLY COMPLETED | SRT generated from real timings; safe zones are designed into frames (checked by eye on the sample); no automatic readability/instruction check |
@@ -162,3 +162,22 @@ VERIFIED: `npm run build` (posts validator, `check:ads`, Next.js production buil
 4. Decide on AI presenters: which provider, monthly budget, and whether any real person's likeness
    or voice is involved (needs their written consent).
 5. Say "merge" only after CI is green on the latest commit.
+
+## 11. Follow-up (same day): voiceover on YouTube Shorts
+
+- `src/lib/youtube/shorts-narration.ts`: one line per scene from an optional `narration` script on
+  the Short (Devanagari Hinglish; the Shorts' Roman Hinglish is not readable by any engine).
+  Subscribe and end scenes are always silent. Scenes stretch by lengthening only their final hold,
+  so the word pops keep their pace. A voiced Short that would pass 90 s goes out music-only.
+- `SHORTS_NARRATION=on` switches it on; unset by default. No Short in the bank has a script yet.
+- The speech gate now compares letters, not words: Hindi ASR re-spells and joins words freely
+  (यह/ये, ग्लाइकोजन/ग्लाईकोजन, "एक मिथ" → "एकमित"). Dropped words and garbled phrases still fail.
+- Sample (private): `voice-pipeline-2026-12/sample-short-hindi-kokoro.mp4`, the
+  "10 din mein 6 kg" myth Short, 66 s, QC passed, voice ends 56.9 s, last two scenes silent.
+  The gate rejected the first two renders ("मिथ" said as "मित", then ज़्यादातर/फ़ैट slips); the
+  script line was reworded and the gate retuned.
+- [Certain] Whisper (medium) on the final MP4 still shows slips a Hindi listener will notice:
+  ग़लत → "कलत", बॉडी → "बौरी", छोड़ती → "चोरती", ख़ुश → "हुश", बताता → "पताता". Kokoro's Hindi is
+  understandable but not natural on ड़, ख़ and some consonants. Earlier long videos used voice G
+  (Chatterbox multilingual); a cloud Hindi voice (Polly Kajal, Google Chirp 3 HD hi-IN) should
+  also be compared before anything is published.
