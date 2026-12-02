@@ -80,6 +80,9 @@ export default async function LibraryPage() {
           <span className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest ${LEVELS.premium.badge}`}>Premium</span>
           <h2 className="font-display text-3xl text-white">Complete programmes</h2>
         </div>
+        <p className="-mt-2 mb-6 max-w-3xl text-white/70">
+          A programme is one plan you follow week by week: what to eat, how to train, and what to check at each stage, with illustrated exercises and a tracker. The library below is reference reading on every topic. Programmes are sold on their own and aren&apos;t part of the Complete Library.
+        </p>
         <ul className="grid gap-5 md:grid-cols-2">
           {FLAGSHIP_BOOKS.map((b) => (
             <li key={b.slug} className="glass brand-border grid grid-cols-[120px_1fr] gap-5 rounded-3xl p-5 sm:grid-cols-[160px_1fr]">
@@ -119,7 +122,7 @@ export default async function LibraryPage() {
             </p>
             <h2 className="font-display mt-4 text-3xl text-white sm:text-4xl">The Complete Premium Library</h2>
             <p className="mt-3 text-white/70">
-              All {BOOKS.length} books — {totalPages.toLocaleString("en-IN")} pages across {CATEGORIES.length} sections. Every future update to these volumes included.
+              All {BOOKS.length} books — {totalPages.toLocaleString("en-IN")} pages across {CATEGORIES.length} sections. Every future update to these volumes included. Step-by-step programmes are sold separately.
             </p>
             <div className="mt-5 flex items-baseline gap-3">
               <span className="font-display text-4xl text-white">₹{COMPLETE_LIBRARY_PRICE.toLocaleString("en-IN")}</span>
