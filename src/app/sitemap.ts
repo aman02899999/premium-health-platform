@@ -4,6 +4,7 @@ import { PROGRAM_GUIDES } from "@/lib/content/program-guides";
 import { CALCULATORS } from "@/lib/calculators";
 import { absoluteUrl, categorySlug, publishedPosts } from "@/lib/site";
 import { EXERCISES } from "@/lib/fitness/exercises";
+import { ROUTINES } from "@/lib/fitness/routines";
 import { DIET_PLANS } from "@/lib/fitness/diet-plans";
 import { BOOKS } from "@/lib/library/catalog";
 import { getCatalog, shopOpen } from "@/lib/shop/server";
@@ -43,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/portal", 0.5, "monthly"],
     ["/workout-planner", 0.8, "monthly"],
     ["/exercises", 0.8, "monthly"],
+    ["/workouts", 0.8, "monthly"],
     ["/nutrition", 0.8, "monthly"],
     ["/diet-plans", 0.8, "monthly"],
     ["/diet-chart", 0.8, "monthly"],
@@ -61,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   return [
     ...pages.map(([path, priority, changeFrequency]) => ({ url: absoluteUrl(path), ...(latest && datedByPosts.has(path) ? { lastModified: latest } : {}), priority, changeFrequency })),
+    ...ROUTINES.map((r) => ({ url: absoluteUrl(`/workouts/${r.slug}`), priority: 0.6, changeFrequency: "yearly" as const })),
     ...EXERCISES.map((e) => ({ url: absoluteUrl(`/exercises/${e.slug}`), priority: 0.6, changeFrequency: "yearly" as const })),
     ...BOOKS.map((b) => ({ url: absoluteUrl(`/library/${b.slug}`), priority: 0.6, changeFrequency: "monthly" as const })),
     ...DIET_PLANS.map((p) => ({ url: absoluteUrl(`/diet-plans/${p.slug}`), priority: 0.7, changeFrequency: "monthly" as const })),

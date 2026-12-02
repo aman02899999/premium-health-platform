@@ -10,7 +10,7 @@ const COOKIE_DOMAIN = process.env.NEXT_PUBLIC_AUTH_COOKIE_DOMAIN || undefined;
 export const cookieOptions = COOKIE_DOMAIN ? { domain: COOKIE_DOMAIN } : undefined;
 
 // Keys of the per-member rows in public.user_data (mirrors the table's CHECK constraint).
-export const SYNC_KEYS = ["rfc-plan", "rfc-food-log", "rfc-food-target", "rfc-progress"] as const;
+export const SYNC_KEYS = ["rfc-plan", "rfc-food-log", "rfc-food-target", "rfc-progress", "rfc-workout-log"] as const;
 export type SyncKey = (typeof SYNC_KEYS)[number];
 
 /** Only allow same-site relative redirects after sign-in. */
