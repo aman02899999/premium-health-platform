@@ -321,19 +321,21 @@ function ExperimentBoard({ campaigns }: { campaigns: CampaignRow[] }) {
                     <div className="flex justify-between gap-2"><dt>Queued total</dt><dd>{v.queued}</dd></div>
                     <div className="flex justify-between gap-2"><dt>Sent</dt><dd>{v.sent}</dd></div>
                     <div className="flex justify-between gap-2"><dt>Delivered</dt><dd>{rate(v.delivered, v.sent)}</dd></div>
-                    <div className="flex justify-between gap-2"><dt>Clicked</dt><dd>{rate(v.clicked, v.sent)}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Clicked messages</dt><dd>{rate(v.clicked, v.sent)}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Unique sent addresses</dt><dd>{v.recipients ?? "—"}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Addresses clicked within 7 days</dt><dd>{v.clickedRecipients === undefined || v.recipients === undefined ? "—" : rate(v.clickedRecipients, v.recipients)}</dd></div>
                     <div className="flex justify-between gap-2"><dt>Failed / bounced</dt><dd>{v.failed}</dd></div>
                     <div className="flex justify-between gap-2"><dt>Pending</dt><dd>{v.pending}</dd></div>
                     <div className="flex justify-between gap-2"><dt>Cancelled</dt><dd>{v.cancelled}</dd></div>
                   </dl>
                   {v.sent > 0 && <div className="mt-3">
-                    <p className="text-xs text-white/65">Click rate</p>
+                    <p className="text-xs text-white/65">Message click rate</p>
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true"><div className={v.variant === "A" ? "h-full bg-emerald-400" : "h-full bg-sky-400"} style={{width: `${Math.min(100, Math.max(0, v.clicked / v.sent * 100))}%`}} /></div>
                   </div>}
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-xs text-white/60">Descriptive results only. A higher observed click rate does not establish a statistical winner or higher sales. Failed includes provider failures after sending, so categories can overlap.</p>
+            <p className="mt-2 text-xs text-white/60">Descriptive results only. Seven-day unique-address clicks count the first recorded click within seven days of a sent message; recent sends may not have completed that window. Recurring sends give recipients multiple opportunities to click. A higher observed rate does not establish a statistical winner or higher sales. Failed includes provider failures after sending, so categories can overlap.</p>
           </article>
         ))}
       </div>
