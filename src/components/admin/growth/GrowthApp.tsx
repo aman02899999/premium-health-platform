@@ -13,6 +13,8 @@ import type { SocialStatus } from "@/lib/social/automation";
 import type { KitText } from "@/lib/social/app-kit";
 import { Social } from "./Social";
 import { CallList } from "./CallList";
+import { FunnelMap } from "./FunnelMap";
+import type { StepRow } from "@/lib/growth/funnel-map";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 
 type Member = { id: string; name: string; phone: string; email: string | null; planName: string; startOn: string; expiresOn: string; source: "online" | "desk"; referralCode: string; renewToken: string; reminders: boolean; offersOk: boolean; notes: string };
@@ -22,7 +24,7 @@ type Msg = { id: string; createdAt: string; channel: string; to: string; toName:
 type DietOrder = { id: string; createdAt: string; name: string; phone: string; email: string | null; amountPaise: number; intake: DietIntake; paidAt: string | null; stage: "new" | "draft_ready" | "in_progress" | "sent" | "refunded"; sentAt: string | null; plan: string; planPath: string | null; planGeneratedAt: string | null ; userId?: string | null; extraGenerations?: number; accessUntil?: string | null; revokedAt?: string | null; versions?: { id: string; version: number; createdAt: string; source: string; status: "draft" | "sent" | "rejected" }[]; entitlement?: { allowed: number; used: number; remaining: number; accessUntil: string; nextAt: string | null; reason: string } };
 type Reward = { id: string; createdAt: string; referrer: string; referrerCode: string; referred: string; days: number };
 type Unapplied = { razorpayOrderId: string; name: string; phone: string; planName: string; duration: string; paidAt: string };
-type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
+type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; funnelSteps?: StepRow[]; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
 type Tab = "today" | "marketing" | "social" | "messages" | "members" | "leads" | "diet" | "referrals";
 
 const KIND: Record<string, string> = {
@@ -742,6 +744,8 @@ function Leads({ data, act }: { data: Data; act: Act }) {
   const [filter, setFilter] = useState<LeadStatus | "open" | "all">("open");
   const rows = data.leads.filter((l) => (filter === "all" ? true : filter === "open" ? l.status === "new" || l.status === "contacted" || l.status === "trial" : l.status === filter));
   const counts = (s: LeadStatus) => data.leads.filter((l) => l.status === s).length;
+  const monthAgo = Date.parse(`${addDays(data.today, -30)}T00:00:00+05:30`);
+  const uncalled = data.leads.filter((l) => l.status === "new" && Date.parse(l.createdAt) >= monthAgo).length;
   // Calling or messaging a new lead counts as contact, which stops the "still waiting" alerts.
   const contacted = (l: Lead) => l.status === "new" && act({ action: "lead", id: l.id, status: "contacted" }, "Marked as contacted");
   return (
@@ -754,7 +758,13 @@ function Leads({ data, act }: { data: Data; act: Act }) {
           </button>
         ))}
       </div>
-      <FunnelBoard rows={data.funnel ?? []} />
+      <FunnelMap today={data.today} steps={data.funnelSteps ?? []} funnel={data.funnel ?? []} uncalled={uncalled} onLeads={setFilter} />
+      <details className="rounded-2xl">
+        <summary className="cursor-pointer text-xs font-bold text-white/60">Funnel by where leads came from</summary>
+        <div className="mt-2">
+          <FunnelBoard rows={data.funnel ?? []} />
+        </div>
+      </details>
       <p className="text-xs text-white/45">
         Leads who picked a trial time get a confirmation and a reminder on the morning of the trial. After the trial, mark <b>Came</b> (they get the plans the next day and a last nudge on day 4) or <b>No-show</b> (they get a link to pick a new time). Leads without a time get follow-ups on day 2 and day 5. Mark them joined or lost to stop the follow-ups.
       </p>
