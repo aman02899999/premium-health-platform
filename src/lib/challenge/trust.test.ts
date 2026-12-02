@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_PLAYERS_FOR_RATE, linkedInAddUrl, passRateLine } from "./trust";
+import { MIN_PLAYERS_FOR_RATE, linkedInAddUrl, passRateLine, issuerFacts } from "./trust";
 
 describe("pass rate line", () => {
   it("stays hidden until enough people have played", () => {
@@ -30,5 +30,18 @@ describe("LinkedIn add-to-profile link", () => {
   it("uses the India date for the issue month", () => {
     const late = new URL(linkedInAddUrl({ code: "RFC-1A2B3C4D", level: "beginner", issuedAt: "2026-11-30T20:00:00.000Z" }, "https://x.in"));
     expect(late.searchParams.get("issueMonth")).toBe("12");
+  });
+});
+
+describe("issuerFacts", () => {
+  it("hides everything when nothing is filled in", () => {
+    expect(issuerFacts({ founderCredentials: "" }, { reviewer: "", perk: "  " })).toEqual({ credentials: null, reviewer: null, perk: null });
+    expect(issuerFacts({}, undefined)).toEqual({ credentials: null, reviewer: null, perk: null });
+  });
+  it("trims text fields and caps them at 200 characters", () => {
+    const f = issuerFacts({ founderCredentials: "  K11 certified trainer  " }, { reviewer: " Dr X ", perk: "x".repeat(300) });
+    expect(f.credentials).toBe("K11 certified trainer");
+    expect(f.reviewer).toBe("Dr X");
+    expect(f.perk).toHaveLength(200);
   });
 });

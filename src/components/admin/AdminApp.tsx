@@ -247,6 +247,17 @@ export function AdminApp({ storage }: { storage: string }) {
                     { key: "facebookUrl", label: "Facebook page link", wide: true, help: "Optional. Tells Google and AI assistants this page belongs to the gym." },
                     { key: "youtubeUrl", label: "YouTube channel link", wide: true, help: "Optional. Same as above." },
                     { key: "priceRange", label: "Price range (₹, ₹₹, ₹₹₹)" },
+                    { key: "founderCredentials", label: "Founder's qualifications", wide: true, help: "One line, only what you can show proof of, e.g. “Diploma in Dietetics and Nutrition; certified gym trainer”. Shown on every Knowledge Challenge certificate page. Leave empty to hide." },
+                  ]}
+                />
+              </Card>
+              <Card title="Knowledge Challenge certificate" help="Shown on every certificate's public verify page. Leave a field empty to hide it.">
+                <ObjectEditor
+                  value={content.challengeTrust ?? { reviewer: "", perk: "" }}
+                  onChange={(v) => set("challengeTrust", v)}
+                  fields={[
+                    { key: "reviewer", label: "Questions reviewed by", wide: true, help: "Name and qualification of the person who checked the question bank, e.g. “Aman Sharma, dietitian”. Only with their OK." },
+                    { key: "perk", label: "Perk for certificate holders", wide: true, help: "A real benefit you will honour at the front desk, e.g. “Free 3-day gym pass”." },
                   ]}
                 />
               </Card>
