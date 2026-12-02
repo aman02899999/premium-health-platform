@@ -123,6 +123,7 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
   const [offer, setOffer] = useState("");
   const [subject, setSubject] = useState("");
   const [experiment, setExperiment] = useState(false);
+  const [observationPlanned, setObservationPlanned] = useState(false);
   const [variantOffer, setVariantOffer] = useState("");
   const [variantSubject, setVariantSubject] = useState("");
   const [repeat, setRepeat] = useState("none");
@@ -142,7 +143,7 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
       const r = await call<{ queued: number; skipped: { optedOut: number; recent: number; missing: number } }>("/api/admin/audience", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "campaign", name, segment, channel, link, offer, subject, repeat, ...(experiment && variantOffer.trim() ? { variantOffer: variantOffer.trim() } : {}), ...(experiment && channel === "email" && variantSubject.trim() ? { variantSubject: variantSubject.trim() } : {}) }),
+        body: JSON.stringify({ action: "campaign", name, segment, channel, link, offer, subject, repeat, observationPlanned: experiment && repeat === "none" && observationPlanned, ...(experiment && variantOffer.trim() ? { variantOffer: variantOffer.trim() } : {}), ...(experiment && channel === "email" && variantSubject.trim() ? { variantSubject: variantSubject.trim() } : {}) }),
       });
       setResult(`✅ ${r.queued} messages queued. Skipped: ${r.skipped.optedOut} opted out, ${r.skipped.recent} got a promotion this week, ${r.skipped.missing} have no ${channel === "whatsapp" ? "mobile" : "email"}. Use "Send next 50" below.`);
       setAgree(false);
@@ -176,6 +177,7 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
                     setOffer(p.offer);
                     setSubject(p.subject);
                     setExperiment(false);
+                    setObservationPlanned(false);
                     setVariantOffer("");
                     setVariantSubject("");
                     setAgree(false);
@@ -218,7 +220,7 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
           </p>
           <fieldset className="space-y-2 rounded-xl border border-white/10 p-3">
             <legend className="px-1 text-sm font-semibold">Optional A/B test</legend>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={experiment} onChange={e => { setExperiment(e.target.checked); setAgree(false); }} className="accent-emerald-500" /> Compare an alternative message</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={experiment} onChange={e => { setExperiment(e.target.checked); setObservationPlanned(false); setAgree(false); }} className="accent-emerald-500" /> Compare an alternative message</label>
             {experiment && <>
               <p className="text-xs text-white/65">The original message is A. Eligible addresses are assigned approximately 50/50 to A or B, consistently across repeats. No additional message is queued for the same address in the same run.</p>
               <label className="block text-xs text-white/75">Variant B offer (optional for email subject-only tests)
@@ -227,10 +229,11 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
               {channel === "email" && <label className="block text-xs text-white/75">Variant B subject (optional)
                 <input value={variantSubject} onChange={e => {setVariantSubject(e.target.value); setAgree(false);}} maxLength={120} className={input} />
               </label>}
+              {repeat === "none" && <label className="flex items-start gap-2 text-xs text-white/75"><input type="checkbox" checked={observationPlanned} onChange={e => {setObservationPlanned(e.target.checked); setAgree(false);}} className="mt-0.5 accent-emerald-500" /><span>Plan a fixed seven-day click experiment before sending. The queued cohort will be sealed; evaluation requires complete sends and at least 100 unique addresses per variant. No automatic sending or winner selection.</span></label>}
               {!experimentValid && <p className="text-xs text-amber-200">Enter at least one different offer or email subject.</p>}
             </>}
           </fieldset>
-          <select value={repeat} onChange={(e) => setRepeat(e.target.value)} className={input}>
+          <select value={repeat} onChange={(e) => {setRepeat(e.target.value); setObservationPlanned(false); setAgree(false);}} className={input}>
             <option value="none" className="bg-[#111]">Send once</option>
             <option value="weekly" className="bg-[#111]">Repeat every week (new people each time)</option>
             <option value="monthly" className="bg-[#111]">Repeat every month (new people each time)</option>
