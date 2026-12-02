@@ -71,6 +71,28 @@ describe.skipIf(!url)("Knowledge Challenge on a real database", () => {
     expect(await st.startAttempt(users.a, "intermediate", "1.1.1.1", T + 70_000)).toMatchObject({ ok: true, via: "free" });
   });
 
+  it("cancels and restores a certificate, and counts the month's pass rate", async () => {
+    await st.reviewQuestions(bank.BUILT_IN.map((q) => q.id), "approved", "admin");
+    await st.saveProfile(users.a, "a@x.in", profile("9876500001"));
+    await st.saveProfile(users.b, "b@x.in", profile("9876500002"));
+    const T = Date.now();
+    await st.startAttempt(users.a, "beginner", "1.1.1.1", T);
+    const f = await play(users.a, 18, T + 20);
+    await st.startAttempt(users.b, "beginner", "2.2.2.2", T);
+    await play(users.b, 10, T + 20);
+    const code = f.certificateCode!;
+    expect(await st.passStats(f.month, "beginner")).toEqual({ players: 2, passed: 1 });
+    expect((await st.certificate(code))!.revoked).toBeNull();
+    expect(await st.revokeCertificate(code, "owner", "Answers copied")).toBeNull();
+    expect((await st.certificate(code))!.revoked).toMatchObject({ reason: "Answers copied" });
+    expect(await st.revokeCertificate(code, "owner", "again")).toBe("That certificate is already cancelled.");
+    // Cancelled certificates don't count as passes.
+    expect(await st.passStats(f.month, "beginner")).toEqual({ players: 2, passed: 0 });
+    expect(await st.restoreCertificate(code, "owner")).toBeNull();
+    expect((await st.certificate(code))!.revoked).toBeNull();
+    expect(await st.revokeCertificate("RFC-00000000", "owner", "x")).toBe("No certificate with that number.");
+  });
+
   it("allows one account per mobile number", async () => {
     await st.saveProfile(users.a, "a@x.in", profile("9876500001"));
     expect(await st.saveProfile(users.b, "b@x.in", profile("9876500001"))).toBe("phone-taken");

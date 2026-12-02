@@ -12,7 +12,7 @@ describe("certificate download", () => {
   it("asks the browser to save the file only when download is asked for", () => {
     expect(certificateImageHeaders("RFC-1A2B3C4D", false)["Content-Disposition"]).toBeUndefined();
     expect(certificateImageHeaders("RFC-1A2B3C4D", true)["Content-Disposition"]).toBe('attachment; filename="royal-certificate-RFC-1A2B3C4D.png"');
-    expect(certificateImageHeaders("RFC-1A2B3C4D", true)["Cache-Control"]).toBe("public, max-age=86400");
+    expect(certificateImageHeaders("RFC-1A2B3C4D", true)["Cache-Control"]).toBe("public, max-age=3600");
   });
   it("keeps odd characters out of the header", () => {
     expect(certificateImageHeaders('RFC-1"\r\nX', true)["Content-Disposition"]).toBe('attachment; filename="royal-certificate-RFC-1X.png"');

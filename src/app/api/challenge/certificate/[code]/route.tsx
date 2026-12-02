@@ -20,6 +20,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ code: string }>
   if (!isDbConfigured) return new Response("Not found", { status: 404 });
   const cert = await certificate(code);
   if (!cert) return new Response("Not found", { status: 404 });
+  // A cancelled certificate has no image to download; the verify page explains why.
+  if (cert.revoked) return new Response("This certificate was cancelled", { status: 410, headers: { "Cache-Control": "no-store" } });
   const verifyUrl = `${SITE_URL}/challenge/certificate/${cert.code}`;
   const [logo, qr, cinzel, vibes, inter, interBold] = await Promise.all([loadLogo(), QRCode.toDataURL(verifyUrl, { margin: 1, width: 300 }), font("cinzel-latin-700-normal.woff"), font("great-vibes-latin-400-normal.woff"), font("inter-medium.ttf"), font("inter-extrabold.ttf")]);
   const issued = new Date(cert.issuedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });

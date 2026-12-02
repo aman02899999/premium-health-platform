@@ -8,6 +8,7 @@ import { answer as engineAnswer, correctCount, expire, newAttempt, reveal as eng
 import { STREAK_REWARD_DAYS, dailyOrder, dayOf, earnsStreakReward, pickDaily, rankFor, streakOf, xpOf, type DailyTask, type RoyalRank } from "./daily";
 import { QUESTIONS_PER_ATTEMPT, attemptAccess, canStart, isLevel, monthOf, passed, publicName, referralVerdict, tierFor, type LevelId, type Tier } from "./levels";
 import { allocatePrizes, type Award, type Candidate, type PrizeId } from "./prizes";
+import type { PassStats } from "./trust";
 
 /** Attempts with this many tab switches are kept out of the prize draw (they still get a score). */
 export const FLAG_TAB_SWITCHES = 3;
@@ -431,17 +432,65 @@ export async function leaderboard(level: LevelId, month: string, viewer: string 
   };
 }
 
-export type Certificate = { code: string; name: string; level: LevelId; month: string; correct: number; issuedAt: string };
+export type Certificate = { code: string; name: string; level: LevelId; month: string; correct: number; issuedAt: string; revoked: { at: string; reason: string } | null };
+
+const CERT_CODE = /^RFC-[0-9A-F]{8}$/;
 
 export async function certificate(certCode: string): Promise<Certificate | null> {
-  if (!/^RFC-[0-9A-F]{8}$/.test(certCode)) return null;
+  if (!CERT_CODE.test(certCode)) return null;
   const { rows } = await pool.query(
-    `select a.certificate_code, a.level, a.month, a.correct, a.finished_at, p.first_name, p.last_initial
+    `select a.certificate_code, a.level, a.month, a.correct, a.finished_at, a.certificate_revoked_at, a.certificate_revoked_reason, p.first_name, p.last_initial
        from public.challenge_attempts a join public.challenge_profiles p on p.user_id = a.user_id where a.certificate_code = $1`,
     [certCode],
   );
   const r = rows[0];
-  return r && isLevel(r.level) ? { code: r.certificate_code, name: publicName(r.first_name, r.last_initial), level: r.level, month: r.month, correct: r.correct, issuedAt: r.finished_at.toISOString() } : null;
+  if (!r || !isLevel(r.level)) return null;
+  return {
+    code: r.certificate_code,
+    name: publicName(r.first_name, r.last_initial),
+    level: r.level,
+    month: r.month,
+    correct: r.correct,
+    issuedAt: r.finished_at.toISOString(),
+    revoked: r.certificate_revoked_at ? { at: r.certificate_revoked_at.toISOString(), reason: r.certificate_revoked_reason } : null,
+  };
+}
+
+/** Cancels a certificate (kept, never deleted). Returns an error message, or null when done. */
+export async function revokeCertificate(certCode: string, by: string, reason: string): Promise<string | null> {
+  const code = certCode.trim().toUpperCase();
+  if (!CERT_CODE.test(code)) return "Type the certificate number, like RFC-1A2B3C4D.";
+  const { rowCount } = await pool.query(
+    `update public.challenge_attempts set certificate_revoked_at = now(), certificate_revoked_by = $2, certificate_revoked_reason = $3
+      where certificate_code = $1 and certificate_revoked_at is null`,
+    [code, by.slice(0, 200), reason.trim().slice(0, 500)],
+  );
+  if (rowCount) return null;
+  const { rows } = await pool.query(`select 1 from public.challenge_attempts where certificate_code = $1`, [code]);
+  return rows.length ? "That certificate is already cancelled." : "No certificate with that number.";
+}
+
+/** Makes a cancelled certificate valid again. */
+export async function restoreCertificate(certCode: string, by: string): Promise<string | null> {
+  const code = certCode.trim().toUpperCase();
+  if (!CERT_CODE.test(code)) return "Type the certificate number, like RFC-1A2B3C4D.";
+  const { rowCount } = await pool.query(
+    `update public.challenge_attempts set certificate_revoked_at = null, certificate_revoked_by = $2, certificate_revoked_reason = ''
+      where certificate_code = $1 and certificate_revoked_at is not null`,
+    [code, by.slice(0, 200)],
+  );
+  return rowCount ? null : "That certificate isn't cancelled.";
+}
+
+/** Players who finished this level this month, and how many hold a valid certificate for it. */
+export async function passStats(month: string, level: LevelId): Promise<PassStats> {
+  const { rows } = await pool.query(
+    `select count(distinct user_id)::int as players,
+            count(distinct user_id) filter (where certificate_code is not null and certificate_revoked_at is null)::int as passed
+       from public.challenge_attempts where month = $1 and level = $2 and finished_at is not null`,
+    [month, level],
+  );
+  return { players: rows[0]?.players ?? 0, passed: rows[0]?.passed ?? 0 };
 }
 
 // ───────── Prizes ─────────
@@ -512,18 +561,18 @@ export async function voidPrize(claimCode: string, by: string, note: string): Pr
   return rowCount ? null : "Only an uncollected prize can be cancelled.";
 }
 
-export type MonthRow = { name: string; phone: string; area: string; level: LevelId; correct: number | null; totalMs: number | null; tabSwitches: number; sharedNetwork: boolean; finished: boolean };
+export type MonthRow = { name: string; phone: string; area: string; level: LevelId; correct: number | null; totalMs: number | null; tabSwitches: number; sharedNetwork: boolean; finished: boolean; certificateCode: string | null; certificateRevoked: boolean };
 
 /** Every attempt in a month, for the admin: flags many tab switches and networks shared by several accounts. */
 export async function monthAttempts(month: string): Promise<MonthRow[]> {
   const { rows } = await pool.query(
-    `select p.first_name, p.last_initial, p.phone, p.area, a.level, a.correct, a.total_ms, a.tab_switches, a.finished_at,
+    `select p.first_name, p.last_initial, p.phone, p.area, a.level, a.correct, a.total_ms, a.tab_switches, a.finished_at, a.certificate_code, a.certificate_revoked_at,
             (select count(distinct b.user_id) from public.challenge_attempts b where b.ip_hash = a.ip_hash and b.ip_hash <> '' and b.month = a.month) > 2 as shared
        from public.challenge_attempts a join public.challenge_profiles p on p.user_id = a.user_id
       where a.month = $1 order by a.level desc, a.correct desc nulls last, a.total_ms`,
     [month],
   );
-  return rows.map((r) => ({ name: publicName(r.first_name, r.last_initial), phone: r.phone, area: r.area, level: r.level, correct: r.correct, totalMs: r.total_ms, tabSwitches: r.tab_switches, sharedNetwork: r.shared, finished: r.finished_at !== null }));
+  return rows.map((r) => ({ name: publicName(r.first_name, r.last_initial), phone: r.phone, area: r.area, level: r.level, correct: r.correct, totalMs: r.total_ms, tabSwitches: r.tab_switches, sharedNetwork: r.shared, finished: r.finished_at !== null, certificateCode: r.certificate_code, certificateRevoked: r.certificate_revoked_at !== null }));
 }
 
 // ───────── Daily tasks ─────────
