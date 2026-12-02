@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { reelMusicPlan, renderMusic, wav } from "@/lib/youtube/music";
 import { FADE } from "./reel-scenes";
+import { narrationMix } from "../voice/mix";
 
 // Frames → MP4 with ffmpeg: each scene holds with a slow push-in, scenes cross-fade, a gold
 // progress bar runs along the top. H.264 + AAC, 1080×1920, 30 fps: what Instagram and Facebook
@@ -40,8 +41,8 @@ export function filterGraph(seconds: number[], hasMusic: boolean, hasNarration =
   const a = seconds.length;
   parts.push(hasMusic ? `[${a}:a]afade=t=in:d=0.5,afade=t=out:st=${Math.max(0, total - 1.2).toFixed(2)}:d=1.2,volume=0.8[aout]` : `[${a}:a]anull[aout]`);
   if (hasNarration) {
-    // Keep the spoken track intelligible; the original music remains underneath.
-    parts.push("[aout]volume=0.18[bed]", `[${a + 1}:a]aresample=48000,apad[voice]`, "[bed][voice]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[mixed]");
+    // The voice ducks the music (sidechain) so it stays clear; music returns in pauses and the CTA.
+    parts.push(...narrationMix(a + 1));
   }
   return parts.join(";");
 }

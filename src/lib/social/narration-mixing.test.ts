@@ -22,10 +22,11 @@ describe("optional narration mixing", () => {
 
   it.each([true, false])("mixes narration with music or silence (music=%s)", (music) => {
     for (const graph of graphs(music, true)) {
-      expect(graph).toContain("[aout]volume=0.18[bed]");
-      expect(graph).toContain("[3:a]aresample=48000,apad[voice]");
+      expect(graph).toContain("[3:a]aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,apad,asplit=2[voice][key]");
+      // The voice keys a sidechain compressor, so the music really ducks under speech.
+      expect(graph).toMatch(/\[music\]\[key\]sidechaincompress=threshold=[\d.]+:ratio=\d+/);
       expect(graph).toContain("[bed][voice]amix=inputs=2");
-      expect(graph).toContain("alimiter=limit=0.95[mixed]");
+      expect(graph).toMatch(/alimiter=limit=0\.\d+\[mixed\]$/);
     }
   });
 

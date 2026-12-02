@@ -4,6 +4,7 @@
 // - Scenes change with alternating transitions (slide up, white flash, slide left, zoom).
 // - A gold progress bar runs along the top; the music fades in and out.
 import { FADE } from "./shorts-core";
+import { narrationMix } from "../voice/mix";
 
 export const FPS = 30;
 const TRANSITIONS = ["slideup", "fadewhite", "slideleft", "zoomin"] as const;
@@ -39,7 +40,7 @@ export function shortFilterGraph(frames: { scene: number; seconds: number }[], h
   const a = frames.length;
   parts.push(hasMusic ? `[${a}:a]afade=t=in:d=0.3,afade=t=out:st=${Math.max(0, total - 1).toFixed(2)}:d=1,volume=0.85[aout]` : `[${a}:a]anull[aout]`);
   if (hasNarration) {
-    parts.push("[aout]volume=0.18[bed]", `[${a + 1}:a]aresample=48000,apad[voice]`, "[bed][voice]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[mixed]");
+    parts.push(...narrationMix(a + 1));
   }
   return { graph: parts.join(";"), total, transitions };
 }
