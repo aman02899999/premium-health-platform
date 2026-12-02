@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!-- Renders the frames for the home page's scroll-driven dumbbell (see render-dumbbell.cjs). -->
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const SIZE = Number(new URLSearchParams(location.search).get("size") || 960) * 2; // rendered at 2x, scaled down for smooth edges
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(SIZE, SIZE);
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+
+// Logo colours: red, navy, chrome.
+const red = new THREE.MeshPhysicalMaterial({ color: 0xc8202f, metalness: 0.85, roughness: 0.26, clearcoat: 0.9, clearcoatRoughness: 0.12 });
+const navy = new THREE.MeshPhysicalMaterial({ color: 0x04466d, metalness: 0.5, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 });
+const chrome = new THREE.MeshStandardMaterial({ color: 0xe9e9f0, metalness: 1, roughness: 0.1 });
+const glow = new THREE.MeshBasicMaterial({ color: 0xff5a6a, transparent: true, opacity: 0.9 });
+const sky = new THREE.MeshBasicMaterial({ color: 0x7cc0ee, transparent: true, opacity: 0.45 });
+
+const rig = new THREE.Group();
+scene.add(rig);
+const db = new THREE.Group();
+rig.add(db);
+
+const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.3, 48), chrome);
+handle.rotation.z = Math.PI / 2;
+db.add(handle);
+for (let i = -6; i <= 6; i++) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.012, 8, 32), red);
+  ring.rotation.y = Math.PI / 2;
+  ring.position.x = i * 0.07;
+  db.add(ring);
+}
+
+// Each side's parts are kept separately so they can fly apart.
+const sides = [-1, 1].map((side) => {
+  const mk = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.rotation.z = Math.PI / 2; const g = new THREE.Group(); g.add(m); db.add(g); return g; };
+  const collar = mk(new THREE.CylinderGeometry(0.2, 0.2, 0.14, 48), red);
+  const head = mk(new THREE.CylinderGeometry(0.62, 0.62, 0.62, 6), navy);
+  const rimA = mk(new THREE.CylinderGeometry(0.64, 0.64, 0.06, 6), red);
+  const rimB = mk(new THREE.CylinderGeometry(0.64, 0.64, 0.06, 6), red);
+  const cap = mk(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 48), chrome);
+  return { side, collar, head, rimA, rimB, cap };
+});
+
+const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.014, 8, 240), glow);
+const ringB = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.007, 8, 240), sky);
+rig.add(ringA, ringB);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.3);
+key.position.set(3, 4, 5);
+scene.add(key);
+const rim = new THREE.PointLight(0xe8394b, 34, 14);
+rim.position.set(-3, -1, -2);
+scene.add(rim);
+const fill = new THREE.PointLight(0x7cc0ee, 14, 12);
+fill.position.set(3, -2, 2);
+scene.add(fill);
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
+
+// p: 0 → 1 across the whole scroll section.
+// 0–0.2 assembled, turning in; 0.2–0.5 parts fly apart; 0.5–0.7 hold apart, spin; 0.7–0.95 snap back together.
+window.renderAt = (p) => {
+  const e = smooth((p - 0.18) / 0.3) * (1 - smooth((p - 0.68) / 0.26));
+  for (const s of sides) {
+    const x0 = s.side;
+    s.collar.position.set(x0 * (0.72 + 0.35 * e), 0.15 * e, 0);
+    s.head.position.set(x0 * (1.1 + 0.8 * e), -0.1 * e, 0.25 * e * x0);
+    s.rimA.position.set(x0 * (1.1 - 0.31 + 0.5 * e), 0.35 * e, -0.2 * e);
+    s.rimB.position.set(x0 * (1.1 + 0.31 + 1.2 * e), -0.3 * e, 0.3 * e);
+    s.cap.position.set(x0 * (1.44 + 1.6 * e), 0.05 * e, 0);
+    s.head.rotation.x = e * Math.PI * 0.5 * x0;
+    s.rimA.rotation.x = e * Math.PI * 0.8;
+    s.rimB.rotation.x = -e * Math.PI * 0.7;
+  }
+  db.rotation.set(0.38 - p * 0.25 + e * 0.15, -0.7 + p * Math.PI * 2, 0.22 - e * 0.3);
+  db.scale.setScalar(0.92 - e * 0.12);
+  db.position.y = Math.sin(p * Math.PI * 2) * 0.08;
+  ringA.rotation.set(Math.PI / 2 + 0.3 - p * 0.4, 0.25, p * Math.PI * 2);
+  ringB.rotation.set(Math.PI / 2 - 0.25 + p * 0.3, -0.3, -p * Math.PI * 2.4);
+  ringA.scale.setScalar(1 + e * 0.15);
+  ringB.scale.setScalar(1 + e * 0.22);
+  camera.position.set(0, 0.35, 7.6 + e * 2.2);
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL("image/png");
+};
+window.ready = true;
+</script>
+</body>
+</html>

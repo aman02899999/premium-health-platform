@@ -14,6 +14,7 @@ import { PlanGrid } from "@/components/home/PlanGrid";
 import { PlanFinder } from "@/components/home/PlanFinder";
 import { razorpayConfigured } from "@/lib/payments/razorpay";
 import { Gallery3D } from "@/components/home/Gallery3D";
+import { DumbbellStory } from "@/components/home/DumbbellStory";
 import { LeadForm } from "@/components/home/LeadForm";
 import { FaqList, RatingBadge } from "@/components/home/Blocks";
 import { PROGRAM_GUIDES } from "@/lib/content/program-guides";
@@ -158,6 +159,10 @@ export default async function HomePage() {
           </Link>
         </p>
       </section>
+
+      {/* ---------- BUILT PIECE BY PIECE ---------- */}
+      {/* A 3D dumbbell turns, splits apart and snaps back as you scroll (pre-rendered frames, no WebGL). */}
+      <DumbbellStory />
 
       {/* ---------- PROGRAMS ---------- */}
       <section className="cv-auto mx-auto max-w-7xl px-4 py-16 sm:px-6">
