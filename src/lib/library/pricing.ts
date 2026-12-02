@@ -1,6 +1,7 @@
 import { BOOKS, type Book } from "./catalog";
 import { BUNDLES, COMPLETE_LIBRARY_PRICE } from "./bundles";
 import { priceCart, type CartQuote, type PriceTable } from "./cart";
+import { FLAGSHIP_BOOKS } from "./flagship";
 
 // Ways to buy: a single book, a combo/section bundle, a cart of several (multi-book
 // discount), or the complete library. Prices always come from the server-side
@@ -17,7 +18,8 @@ export type LibraryQuote = {
   amountPaise: number;
 };
 
-export const bookBySlug = (slug: string): Book | undefined => BOOKS.find((b) => b.slug === slug);
+/** A library volume or a flagship programme by slug. */
+export const bookBySlug = (slug: string): Book | undefined => BOOKS.find((b) => b.slug === slug) ?? FLAGSHIP_BOOKS.find((b) => b.slug === slug);
 
 /** Combined list price of every book, in rupees — used to show the bundle saving. */
 export const libraryListPrice = () => BOOKS.reduce((sum, b) => sum + b.price, 0);
@@ -25,7 +27,10 @@ export const libraryListPrice = () => BOOKS.reduce((sum, b) => sum + b.price, 0)
 /** The price list the cart is computed from (also sent to the checkout page for display). */
 export function priceTable(): PriceTable {
   return {
-    books: Object.fromEntries(BOOKS.map((b) => [b.slug, { title: b.title, volume: b.volume, price: b.price }])),
+    books: Object.fromEntries([
+      ...BOOKS.map((b) => [b.slug, { title: b.title, volume: b.volume, price: b.price }] as const),
+      ...FLAGSHIP_BOOKS.map((b) => [b.slug, { title: b.title, volume: b.volume, price: b.price, solo: true }] as const),
+    ]),
     bundles: Object.fromEntries(BUNDLES.map((b) => [b.id, { name: b.name, slugs: b.slugs, price: b.price }])),
     complete: { id: COMPLETE_LIBRARY_ID, name: `Complete Premium Library (${BOOKS.length} books)`, slugs: BOOKS.map((b) => b.slug), price: COMPLETE_LIBRARY_PRICE },
   };

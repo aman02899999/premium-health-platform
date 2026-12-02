@@ -59,7 +59,7 @@ export function Checkout({ table, online, whatsappBase }: { table: PriceTable; o
     );
   }
 
-  const looseCount = quote.lines.filter((l) => l.kind === "book" && !l.included).length;
+  const looseCount = quote.lines.filter((l) => l.kind === "book" && !l.included && !l.solo).length;
   const nextTier = [...MULTI_BUY].reverse().find((t) => looseCount < t.min);
   const fullPrice = quote.lines.filter((l) => !l.included).reduce((s, l) => s + l.price, 0);
 
@@ -127,7 +127,7 @@ export function Checkout({ table, online, whatsappBase }: { table: PriceTable; o
               <div className="min-w-0">
                 <p className={`font-semibold ${l.included ? "text-white/45 line-through" : "text-white"}`}>{l.title}</p>
                 <p className="text-xs text-white/45">
-                  {l.kind === "complete" ? "All books" : l.kind === "bundle" ? `${table.bundles[l.id].slugs.length} books · bundle` : "Single book"}
+                  {l.kind === "complete" ? "All books" : l.kind === "bundle" ? `${table.bundles[l.id].slugs.length} books · bundle` : l.solo ? "Flagship programme · not part of multi-book offers" : "Single book"}
                   {l.included && " · already included in your bundle"}
                 </p>
               </div>
