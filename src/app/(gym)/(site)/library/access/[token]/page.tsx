@@ -68,7 +68,7 @@ export default async function AccessPage({ params, searchParams }: Props) {
               </div>
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>
-                  <p className="text-xs text-white/45">Vol. {b.volume} · {b.pages} pages</p>
+                  <p className="text-xs text-white/45">{b.volume >= 100 ? b.label : `Vol. ${b.volume}`} · {b.pages} pages</p>
                   <p className="truncate font-semibold text-white">{b.title}</p>
                 </div>
                 {left > 0 ? (

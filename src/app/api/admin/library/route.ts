@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BOOKS } from "@/lib/library/catalog";
+import { FLAGSHIP_BOOKS, isLibraryProductSlug } from "@/lib/library/flagship";
 import { LIBRARY_BUCKET, bookPath, librarySigningConfigured } from "@/lib/library/storage";
 import { listBookOrders } from "@/lib/library/orders";
 import { razorpayConfigured } from "@/lib/payments/razorpay";
@@ -26,7 +27,7 @@ export async function GET() {
     razorpay: razorpayConfigured(),
     signing: librarySigningConfigured(),
     storageError: error?.message,
-    books: BOOKS.map((b) => ({ volume: b.volume, slug: b.slug, title: b.title, uploaded: uploaded.has(b.slug) })),
+    books: [...BOOKS, ...FLAGSHIP_BOOKS].map((b) => ({ volume: b.volume, slug: b.slug, title: b.title, uploaded: uploaded.has(b.slug) })),
     orders,
     ordersError,
   });
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   const file = form?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "No file" }, { status: 400 });
   const slug = file.name.replace(/\.pdf$/i, "");
-  if (!BOOKS.some((b) => b.slug === slug)) return NextResponse.json({ error: `${file.name} doesn't match any book in the catalogue` }, { status: 400 });
+  if (!isLibraryProductSlug(slug)) return NextResponse.json({ error: `${file.name} doesn't match any book in the catalogue` }, { status: 400 });
   if (file.size > 4 * 1024 * 1024) return NextResponse.json({ error: "File too large (max 4 MB)" }, { status: 413 });
   const bytes = Buffer.from(await file.arrayBuffer());
   if (bytes.subarray(0, 5).toString() !== "%PDF-") return NextResponse.json({ error: `${file.name} isn't a PDF` }, { status: 400 });
