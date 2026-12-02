@@ -10,6 +10,8 @@ import { LINKS, NO_CONSENT_ERROR, campaignDraft, canMarketTo, isLink, isSegment,
 import { TEMPLATES } from "./messages";
 import { dispatch, enqueue } from "./outbox";
 import { campaignVariant } from "./campaign-experiment";
+import { observeExperiment, type Observation } from "./experiment-observation";
+import { evaluateExperiment, type Evaluation } from "./experiment-evaluation";
 
 // Audience and campaigns on the database: imported contacts, who is in each segment, and queuing a
 // campaign through the outbox. Guard rails, all enforced here rather than trusted to the page:
@@ -297,6 +299,7 @@ export type CampaignRow = {
   /** Most common reasons messages didn't arrive, with counts. */
   reasons: { reason: string; n: number }[];
   experiment?: ExperimentResult[];
+  evaluation?: Evaluation;
 };
 
 /**
@@ -306,7 +309,7 @@ export type CampaignRow = {
  * after two campaigns counts for both, so treat it as "influenced", not exact attribution.
  */
 export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
-  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null; experiment: ExperimentResult[] | null }>(
+  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null; experiment: ExperimentResult[] | null; observation_planned: boolean; observation_sealed_at: Date | null; observation_expected: number | null; observation_digest: string | null; current_digest: string | null; observations: Observation[] | null }>(
     `with paid as (
        select 'm' || id as oid, right(regexp_replace(phone, '\\D', '', 'g'), 10) as p, lower(email) as e, amount_paise - refunded_paise as net, paid_at from public.membership_orders where status = 'paid' and paid_at is not null
        union all
@@ -320,7 +323,7 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
      )
      select c.*, to_char(c.next_run, 'YYYY-MM-DD') as next_run_s, coalesce(o.sent, 0)::int as sent, coalesce(o.failed, 0)::int as failed, coalesce(o.pending, 0)::int as pending, coalesce(o.cancelled, 0)::int as cancelled,
             coalesce(o.delivered, 0)::int as delivered, coalesce(o.read, 0)::int as read, coalesce(o.clicked, 0)::int as clicked, coalesce(o.undelivered, 0)::int as undelivered,
-            coalesce(rp.replied, 0)::int as replied, fr.reasons, ex.experiment,
+            coalesce(rp.replied, 0)::int as replied, fr.reasons, ex.experiment, obs.current_digest, obs.observations,
             coalesce(v.buyers, 0)::int as buyers, coalesce(v.revenue, 0)::text as revenue_paise
        from public.campaigns c
        left join lateral (
@@ -353,6 +356,13 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
          ) a
        ) ex on true
        left join lateral (
+         select md5(string_agg(jsonb_build_array(m.id, lower(trim(m.to_address)), m.campaign_variant)::text, ',' order by m.id)) as current_digest,
+           jsonb_agg(jsonb_build_object('address', m.to_address, 'variant', m.campaign_variant, 'status', m.status,
+             'sentAt', m.sent_at, 'firstClickAt', m.first_click_at)) as observations
+         from public.message_outbox m
+         where c.observation_planned and m.dedupe_key like 'campaign:' || c.id || ':%'
+       ) obs on true
+       left join lateral (
          -- A WhatsApp message from the person within 7 days of the campaign message.
          select count(distinct m.to_address) as replied
            from public.message_outbox m
@@ -374,7 +384,20 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
       order by c.created_at desc limit $1`,
     [limit],
   );
-  return rows.map((r) => ({ id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [], ...(r.experiment ? { experiment: r.experiment } : {}) }));
+  const now = new Date();
+  return rows.map((r) => {
+    let evaluation: Evaluation | undefined;
+    if (r.observation_planned) {
+      const observed = observeExperiment(r.observations ?? [], {
+        planned: true, recurring: r.repeat !== "none",
+        sealed: !!r.observation_sealed_at && !!r.observation_digest && r.observation_digest === r.current_digest,
+        expectedRecipients: r.observation_expected ?? 0, now,
+      });
+      evaluation = observed.ready ? evaluateExperiment(observed.a, observed.b, true)
+        : { status: "insufficient", rateA: null, rateB: null, reason: observed.reason };
+    }
+    return { id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [], ...(r.experiment ? { experiment: r.experiment } : {}), ...(evaluation ? { evaluation } : {}) };
+  });
 }
 
 /** Sends the next batch of pending messages (campaigns and everything else waiting in the outbox). */
