@@ -92,6 +92,10 @@ describe("pronunciation", () => {
     expect(hindiNumber(250000)).toBe("दो लाख पचास हज़ार");
     expect(speakable("रोज़ 30 मिनट चलो, ₹1,500 महीना", "hi-IN")).toBe("रोज़ तीस मिनट चलो, एक हज़ार पाँच सौ रुपये महीना");
   });
+
+  it("writes English f-sound loanwords with a nukta so they are not read as p", () => {
+    expect(speakable("फैट लॉस और फिटनेस", "hi-IN")).toBe("फ़ैट लॉस और फ़िटनेस");
+  });
 });
 
 describe("AWS SigV4", () => {

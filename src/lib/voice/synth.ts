@@ -6,7 +6,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { speakable, type VoiceLang } from "./lexicon";
-import { activeProviders, PROVIDERS, type Gender, type SpeechProvider } from "./providers";
+import { wordAccuracy } from "./asr";
+import { activeProviders, PROVIDERS, runCommand, type Gender, type SpeechProvider } from "./providers";
 import { wavSeconds } from "./wav";
 
 // Narration for a video, one line per scene: pronunciation clean-up → cache → provider chain →
@@ -70,6 +71,28 @@ async function usage(env: Env, add = 0): Promise<number> {
 }
 
 /**
+ * One line, checked by speech recognition when TTS_ASR_COMMAND is set (owner rule, 19 Nov 2026).
+ * Up to TTS_ASR_TAKES takes at slightly different speeds; the best take must reach TTS_ASR_MIN
+ * word accuracy (default 0.9) or the whole narration fails and the video goes out music-only.
+ */
+async function speakChecked(provider: SpeechProvider, text: string, o: Required<VoiceOptions>, env: Env): Promise<Buffer> {
+  const asr = env.TTS_ASR_COMMAND;
+  if (!asr) return normalise(await provider.synth({ text, ...o }, env), env);
+  const min = Number(env.TTS_ASR_MIN ?? 0.9);
+  const speeds = [o.speed, o.speed * 0.95, o.speed * 1.05].slice(0, Math.max(1, Number(env.TTS_ASR_TAKES ?? 3)));
+  let best: { wav: Buffer; score: number; heard: string } | null = null;
+  for (const speed of speeds) {
+    const wav = await normalise(await provider.synth({ text, ...o, speed }, env), env);
+    const heard = (await runCommand(`${asr} ${o.lang}`, wav, 300_000)).toString("utf8").trim();
+    const score = wordAccuracy(text, heard, o.lang);
+    if (!best || score > best.score) best = { wav, score, heard };
+    if (score >= min) break;
+  }
+  if (!best || best.score < min) throw new Error(`Speech check failed (${best?.score.toFixed(2)} < ${min}): asked "${text}", heard "${best?.heard}"`);
+  return best.wav;
+}
+
+/**
  * Speaks each non-null line. Lines are synthesised one at a time (two engines at once ran a
  * runner out of memory, 19 Nov). Tries providers in order per run; the first provider that
  * succeeds on the first line is used for every line, so one video never mixes voices.
@@ -95,7 +118,7 @@ export async function narrate(lines: (string | null)[], opts: VoiceOptions, env:
         const cached = !!wav;
         if (!wav) {
           if ((await usage(env)) + text.length > limit) throw new Error(`Daily speech budget reached (${limit} characters)`);
-          const fresh = await normalise(await provider.synth({ text, ...o }, env), env);
+          const fresh = await speakChecked(provider, text, o, env);
           wav = fresh;
           await usage(env, text.length);
           chars += text.length;

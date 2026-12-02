@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -81,4 +81,25 @@ describe("narrate", () => {
   it("reports an error instead of throwing when nothing is switched on", async () => {
     expect(await narrate(["Hi."], { lang: "en-IN" }, await env())).toEqual({ error: expect.stringContaining("TTS_PROVIDERS") });
   });
+
+  it("rejects a voiceover that speech recognition does not hear word for word", async () => {
+    const e = await env();
+    const fake = join(e.TTS_CACHE_DIR, "asr.cjs");
+    // Stands in for faster-whisper: drains the WAV, prints a garbled transcript.
+    await writeFile(fake, 'process.stdin.resume();process.stdin.on("end",()=>console.log("and you need hee paa good days"));');
+    const { p, seen } = engine("a");
+    const r = await narrate(["You need five good days."], { lang: "en-IN" }, { ...e, TTS_ASR_COMMAND: `${process.execPath} ${fake}` }, [p]);
+    expect(r).toEqual({ error: expect.stringContaining("Speech check failed") });
+    expect(seen.map((s) => s.speed)).toEqual([1, 0.95, 1.05]);
+  }, 30_000);
+
+  it("accepts the first take that speech recognition confirms", async () => {
+    const e = await env();
+    const fake = join(e.TTS_CACHE_DIR, "asr.cjs");
+    await writeFile(fake, 'process.stdin.resume();process.stdin.on("end",()=>console.log("You need 5 good days"));');
+    const { p, seen } = engine("a");
+    const r = await narrate(["You need five good days."], { lang: "en-IN" }, { ...e, TTS_ASR_COMMAND: `${process.execPath} ${fake}` }, [p]);
+    expect("error" in r).toBe(false);
+    expect(seen).toHaveLength(1);
+  }, 30_000);
 });

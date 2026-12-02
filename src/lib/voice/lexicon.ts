@@ -37,6 +37,15 @@ const EN_TERMS: [RegExp, string][] = [
   [/\bi\.e\.\s?/gi, "that is, "],
 ];
 
+const HI_LOANWORDS: [RegExp, string][] = [
+  [/फैट/g, "फ़ैट"],
+  [/फिटनेस/g, "फ़िटनेस"],
+  [/फिट(?!नेस)/g, "फ़िट"],
+  [/फूड/g, "फ़ूड"],
+  [/फाइबर/g, "फ़ाइबर"],
+  [/फ्री/g, "फ़्री"],
+];
+
 const HI_ONES = [
   "शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ",
   "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस",
@@ -84,6 +93,9 @@ export function speakable(text: string, lang: VoiceLang): string {
     for (const [re, to] of EN_TERMS) out = out.replace(re, to);
   } else {
     out = out.replace(/(\d)\s?(kg|किलो)\b/gi, "$1 किलो").replace(/(\d)\s?%/g, "$1 प्रतिशत");
+    // English loanwords with an f sound need फ़ (nukta); plain फ is read as an aspirated p
+    // ("फैट" came out as "पैट" in the 2 Dec speech check).
+    for (const [from, to] of HI_LOANWORDS) out = out.replace(from, to);
     out = out.replace(/\d[\d,]*/g, (m) => {
       const n = Number(m.replace(/,/g, ""));
       return Number.isSafeInteger(n) && n < 1_000_000_000 ? hindiNumber(n) : m;

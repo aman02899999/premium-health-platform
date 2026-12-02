@@ -21,7 +21,7 @@ type Env = Record<string, string | undefined>;
 
 const on = (v: string | undefined) => v === "on" || v === "true" || v === "1";
 
-function runCommand(cmd: string, input: string, timeoutMs: number): Promise<Buffer> {
+export function runCommand(cmd: string, input: string | Buffer, timeoutMs: number): Promise<Buffer> {
   // Split on spaces only: TTS_COMMAND is set by the owner/runner, never from user input.
   const [bin, ...args] = cmd.trim().split(/\s+/);
   return new Promise((resolve, reject) => {
