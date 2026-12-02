@@ -8,6 +8,7 @@ import { getContent } from "@/lib/content/store";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { BOOKS, TIERS, coverSrc } from "@/lib/library/catalog";
+import { LEVELS, levelOf } from "@/lib/library/levels";
 import { bundlesWithBook } from "@/lib/library/bundles";
 import { EXCERPTS } from "@/lib/library/excerpts";
 import { COMPLETE_LIBRARY_PRICE, bookBySlug } from "@/lib/library/pricing";
@@ -112,6 +113,9 @@ export default async function BookPage({ params }: Props) {
           <p className="mt-3 text-lg italic text-white/70">{book.subtitle}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <p className="inline-block rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-brand">{book.label}</p>
+            <p className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest ${LEVELS[levelOf(book.tier)].badge}`}>
+              {LEVELS[levelOf(book.tier)].label} · {LEVELS[levelOf(book.tier)].tagline}
+            </p>
             <p className="text-xs uppercase tracking-widest text-white/45">{TIERS[book.tier].label} edition</p>
           </div>
           {reviews.length > 0 && (

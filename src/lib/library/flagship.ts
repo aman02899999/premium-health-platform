@@ -46,6 +46,9 @@ export const DESI_RESET: Book = {
 
 export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET];
 
+/** Each programme's own sales page. */
+export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset" };
+
 /** The coached version of the Desi Reset, sold after a call (payment link from admin, not the cart). */
 export const DESI_RESET_COACHING = {
   name: "Royal Reset 12-Week Coaching",

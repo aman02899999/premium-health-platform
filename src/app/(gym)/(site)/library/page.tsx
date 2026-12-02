@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Download, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Download, ShieldCheck, Sparkles } from "lucide-react";
 import { getContent } from "@/lib/content/store";
 import { pageMeta } from "@/lib/seo";
 import { BOOKS, CATEGORIES, coverSrc } from "@/lib/library/catalog";
 import { BUNDLES } from "@/lib/library/bundles";
+import { FLAGSHIP_BOOKS, FLAGSHIP_PAGE } from "@/lib/library/flagship";
+import { LEVELS, levelOf, type Level } from "@/lib/library/levels";
 import { MULTI_BUY } from "@/lib/library/cart";
 import { COMPLETE_LIBRARY_ID, COMPLETE_LIBRARY_PRICE, libraryListPrice } from "@/lib/library/pricing";
 import { ratingSummaries, type RatingSummary } from "@/lib/library/reviews";
@@ -47,6 +49,67 @@ export default async function LibraryPage() {
         highlight="builds bodies"
         intro={`${BOOKS.length} premium guides on strength, nutrition, yoga, meditation, psychology and health — written for Indian lives. Buy one book, a combo for your goal, or own the whole library.`}
       />
+
+      <section id="levels" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <h2 className="font-display mb-2 text-3xl text-white">Choose your level</h2>
+        <p className="mb-6 text-white/60">Every product carries one of three badges, so you know exactly what you are buying.</p>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {(Object.keys(LEVELS) as Level[]).map((l) => {
+            const items = [...BOOKS, ...FLAGSHIP_BOOKS].filter((b) => levelOf(b.tier) === l);
+            const prices = items.map((b) => b.price);
+            const lo = Math.min(...prices), hi = Math.max(...prices);
+            return (
+              <li key={l} className="glass rounded-2xl p-5">
+                <span className={`inline-block rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest ${LEVELS[l].badge}`}>{LEVELS[l].label}</span>
+                <p className="font-display mt-3 text-xl text-white">{LEVELS[l].tagline}</p>
+                <p className="mt-1 text-sm text-white/65">{LEVELS[l].detail}</p>
+                <p className="mt-3 text-sm text-white/80">
+                  {items.length} {items.length === 1 ? "product" : "products"} · <span className="font-semibold text-white">₹{lo.toLocaleString("en-IN")}{hi > lo ? `–₹${hi.toLocaleString("en-IN")}` : ""}</span>
+                </p>
+                <a href={l === "premium" ? "#premium" : "#books"} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                  See {LEVELS[l].label.toLowerCase()} <ArrowRight className="h-4 w-4" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section id="premium" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <span className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest ${LEVELS.premium.badge}`}>Premium</span>
+          <h2 className="font-display text-3xl text-white">12-week programmes</h2>
+        </div>
+        <ul className="grid gap-5 md:grid-cols-2">
+          {FLAGSHIP_BOOKS.map((b) => (
+            <li key={b.slug} className="glass brand-border grid grid-cols-[120px_1fr] gap-5 rounded-3xl p-5 sm:grid-cols-[160px_1fr]">
+              <Link href={FLAGSHIP_PAGE[b.slug] ?? `/library/${b.slug}`} className="block self-start overflow-hidden rounded-lg shadow-2xl ring-1 ring-white/10">
+                <Image src={coverSrc(b.volume)} alt={`${b.title} cover`} width={160} height={227} className="h-auto w-full" />
+              </Link>
+              <div>
+                <h3 className="font-display text-2xl text-white">{b.title}</h3>
+                <p className="mt-1 text-sm text-white/65">{b.subtitle}</p>
+                <ul className="mt-3 space-y-1 text-sm text-white/80">
+                  {b.benefits.map((x) => (
+                    <li key={x} className="flex gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> {x}</li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-white/60">{b.pages} pages · {b.chapters.length} chapters</p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="font-display text-3xl text-white">₹{b.price.toLocaleString("en-IN")}</span>
+                  <Link href={FLAGSHIP_PAGE[b.slug] ?? `/library/${b.slug}`} className="inline-flex items-center gap-1 rounded-full bg-brand-strong px-5 py-2.5 text-sm font-bold text-white hover:opacity-90">
+                    See what&apos;s inside <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </li>
+          ))}
+          <li className="flex flex-col justify-center rounded-3xl border border-dashed border-white/15 p-6 text-white/60">
+            <p className="font-display text-xl text-white">More programmes are on the way</p>
+            <p className="mt-2 text-sm">New 12-week programmes are added here as they are finished.</p>
+          </li>
+        </ul>
+      </section>
 
       <section id="complete" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="glass brand-border grid gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.1fr_1fr]">
