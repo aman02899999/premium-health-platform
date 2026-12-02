@@ -7,6 +7,8 @@
 //
 // `guide` links to the full form guide on /exercises/<slug> when we have one.
 
+import { poseMedia } from "@/health/data/yoga-pose-media";
+
 export type Move = {
   name: string;
   /** One or two short form cues shown under the demo. */
@@ -15,6 +17,8 @@ export type Move = {
   guide?: string;
   /** A yoga pose: the player links to the yoga library instead of a demo. */
   yoga?: true;
+  /** Slug of the matching pose on /health/yoga/poses; its photo or demo is shown when the move has none. */
+  pose?: string;
 };
 
 export const MOVES = {
@@ -177,27 +181,39 @@ export const MOVES = {
   "cable-curl": { name: "Cable curl", cue: "Elbows still at your sides, curl the handle up, control it down.", demo: true },
 
   // ── Yoga poses (shown with a link to the yoga library) ──────────────
-  "downward-dog": { name: "Downward dog", cue: "Hips up and back, long spine, heels reach towards the floor. Bend the knees if needed.", yoga: true },
-  cobra: { name: "Cobra", cue: "Lie face down, press the hands lightly, lift the chest using the back. Elbows soft.", yoga: true },
+  "downward-dog": { name: "Downward dog", cue: "Hips up and back, long spine, heels reach towards the floor. Bend the knees if needed.", yoga: true, pose: "adho-mukha-svanasana" },
+  cobra: { name: "Cobra", cue: "Lie face down, press the hands lightly, lift the chest using the back. Elbows soft.", yoga: true, pose: "bhujangasana" },
   "pigeon-pose": { name: "Pigeon pose", cue: "Front shin across the mat, back leg long, square the hips. Use a cushion under the hip.", yoga: true },
-  "butterfly-pose": { name: "Butterfly pose", cue: "Soles together, sit tall, let the knees drop gently. Don't press them down.", yoga: true },
-  "bridge-pose": { name: "Bridge pose", cue: "Feet hip-width, lift the hips and roll the shoulders under. Neck stays still.", yoga: true },
-  "triangle-pose": { name: "Triangle pose", cue: "Legs wide, reach forward then down to the shin, top arm up. Long sides of the body.", yoga: true },
-  "warrior-2": { name: "Warrior II", cue: "Front knee over the ankle, back leg straight, arms long, gaze over the front hand.", yoga: true },
+  "butterfly-pose": { name: "Butterfly pose", cue: "Soles together, sit tall, let the knees drop gently. Don't press them down.", yoga: true, pose: "baddha-konasana" },
+  "bridge-pose": { name: "Bridge pose", cue: "Feet hip-width, lift the hips and roll the shoulders under. Neck stays still.", yoga: true, pose: "setu-bandha-sarvangasana" },
+  "triangle-pose": { name: "Triangle pose", cue: "Legs wide, reach forward then down to the shin, top arm up. Long sides of the body.", yoga: true, pose: "trikonasana" },
+  "warrior-2": { name: "Warrior II", cue: "Front knee over the ankle, back leg straight, arms long, gaze over the front hand.", yoga: true, pose: "virabhadrasana-2" },
   "seated-side-stretch": { name: "Seated side stretch", cue: "Sit cross-legged, reach one arm over the head and lean. Both sit bones stay down.", yoga: true },
-  "half-moon": { name: "Half moon", cue: "Balance on one leg and one hand (use a block), lift the back leg level, open the chest.", yoga: true },
-  "low-lunge": { name: "Low lunge", cue: "Back knee down, front knee over the ankle, lift the arms and sink the hips gently.", yoga: true },
-  "standing-forward-fold": { name: "Standing forward fold", cue: "Hinge from the hips, knees soft, let the head hang. Roll up slowly.", yoga: true },
-  "seated-hamstring": { name: "Seated one-leg stretch", cue: "One leg long, other foot to the inner thigh, fold over the long leg.", yoga: true },
+  "half-moon": { name: "Half moon", cue: "Balance on one leg and one hand (use a block), lift the back leg level, open the chest.", yoga: true, pose: "ardha-chandrasana" },
+  "low-lunge": { name: "Low lunge", cue: "Back knee down, front knee over the ankle, lift the arms and sink the hips gently.", yoga: true, pose: "anjaneyasana" },
+  "standing-forward-fold": { name: "Standing forward fold", cue: "Hinge from the hips, knees soft, let the head hang. Roll up slowly.", yoga: true, pose: "uttanasana" },
+  "seated-hamstring": { name: "Seated one-leg stretch", cue: "One leg long, other foot to the inner thigh, fold over the long leg.", yoga: true, pose: "janu-sirsasana" },
   "skandasana": { name: "Side lunge pose", cue: "Wide legs, sit into one knee, other leg straight with toes up. Hands at the chest.", yoga: true },
-  malasana: { name: "Garland squat (Malasana)", cue: "Feet wide, sink low, palms together, elbows gently press the knees open.", yoga: true },
-  "bow-pose": { name: "Bow pose", cue: "Lie face down, hold the ankles, lift the chest and thighs. Skip with back pain.", yoga: true },
-  "crow-pose": { name: "Crow pose", cue: "Hands down, knees on the backs of the arms, lean forward until the feet lift. Cushion in front.", yoga: true },
-  "plow-pose": { name: "Plow pose", cue: "From lying, lift the legs over the head towards the floor. Advanced: learn with a teacher.", yoga: true },
-  "boat-pose": { name: "Boat pose", cue: "Balance on the sit bones, lift the shins, chest tall. Hold the backs of the thighs to start.", yoga: true },
-  "tree-pose": { name: "Tree pose", cue: "Foot on the inner calf or thigh (never the knee), palms together, eyes on one point.", yoga: true },
+  malasana: { name: "Garland squat (Malasana)", cue: "Feet wide, sink low, palms together, elbows gently press the knees open.", yoga: true, pose: "malasana" },
+  "bow-pose": { name: "Bow pose", cue: "Lie face down, hold the ankles, lift the chest and thighs. Skip with back pain.", yoga: true, pose: "dhanurasana" },
+  "crow-pose": { name: "Crow pose", cue: "Hands down, knees on the backs of the arms, lean forward until the feet lift. Cushion in front.", yoga: true, pose: "bakasana" },
+  "plow-pose": { name: "Plow pose", cue: "From lying, lift the legs over the head towards the floor. Advanced: learn with a teacher.", yoga: true, pose: "halasana" },
+  "boat-pose": { name: "Boat pose", cue: "Balance on the sit bones, lift the shins, chest tall. Hold the backs of the thighs to start.", yoga: true, pose: "navasana" },
+  "tree-pose": { name: "Tree pose", cue: "Foot on the inner calf or thigh (never the knee), palms together, eyes on one point.", yoga: true, pose: "vrikshasana" },
 } satisfies Record<string, Move>;
 
 export type MoveId = keyof typeof MOVES;
+
+/** Picture for a move: its own looping demo, else the photo or demo of its yoga pose. */
+export function moveImage(id: MoveId): { src: string; alt: string } | null {
+  const m: Move = MOVES[id];
+  const demo = moveDemoSrc(id);
+  if (demo) return { src: demo, alt: `${m.name}: start and end position, looping` };
+  const pose = poseMedia(m.pose);
+  return pose ? { src: pose.src, alt: pose.alt } : null;
+}
+
+/** Yoga library link for a yoga move: its pose page when we have one, otherwise the library. */
+export const poseHref = (m: Move) => (m.pose ? `/health/yoga/poses/${m.pose}` : "/health/yoga/poses");
 
 export const moveDemoSrc = (id: MoveId) => ("demo" in MOVES[id] && MOVES[id].demo ? `/demos/exercises/${id}.webp` : null);

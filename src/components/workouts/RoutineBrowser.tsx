@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Clock } from "lucide-react";
-import { moveDemoSrc } from "@/lib/fitness/moves";
+import { moveImage } from "@/lib/fitness/moves";
 import { CATEGORY_LABEL, KIT_LABEL, ROUTINES, moveName, routineMinutes, uniqueMoves, type RoutineCategory, type RoutineLevel } from "@/lib/fitness/routines";
 
 const LEVELS: RoutineLevel[] = ["beginner", "intermediate", "advanced"];
@@ -51,7 +51,7 @@ export function RoutineBrowser() {
       <p className="mt-4 text-sm text-white/55">{list.length} workout{list.length === 1 ? "" : "s"}</p>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((r) => {
-          const thumbs = uniqueMoves(r).map(moveDemoSrc).filter((x): x is string => Boolean(x)).slice(0, 3);
+          const thumbs = uniqueMoves(r).map((id) => moveImage(id)?.src).filter((x): x is string => Boolean(x)).slice(0, 3);
           return (
             <Link key={r.slug} href={`/workouts/${r.slug}`} className="glass group flex flex-col overflow-hidden rounded-3xl hover:ring-1 hover:ring-brand/60">
               <div className="grid h-28 grid-cols-3 gap-0.5 bg-black/40">

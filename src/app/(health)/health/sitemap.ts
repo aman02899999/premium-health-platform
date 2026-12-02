@@ -13,6 +13,7 @@ import { POSTS } from "@/health/data/posts-index.generated";
 import { postPath } from "@/health/lib/post-types";
 import { approvedDiseaseSlugs } from "@/health/lib/disease-reviews";
 import { DIGITAL_PRODUCTS, BUSINESS_LISTINGS } from "@/health/lib/monetization/config";
+import { YOGA_POSES } from "@/health/data/yoga-poses";
 
 const STATIC_ROUTES = [
   "", "/health/diseases", "/health/solutions", "/health/herbs", "/health/medicines", "/health/nutrition", "/health/diet", "/health/recipes",
@@ -21,7 +22,7 @@ const STATIC_ROUTES = [
   "/health/mens-health", "/health/child-health", "/health/mental-wellness", "/health/about", "/health/contact",
   "/health/privacy", "/health/terms", "/health/disclaimer", "/health/affiliate-disclosure",
   // Unique India pages — SEO important
-  "/health/thali-builder", "/health/millet-swap", "/health/india-risk", "/health/yoga-timer", "/health/meditation", "/health/ritucharya",
+  "/health/thali-builder", "/health/millet-swap", "/health/india-risk", "/health/yoga-timer", "/health/meditation", "/health/yoga/poses", "/health/ritucharya",
   "/health/herb-interaction", "/health/barcode-scanner", "/health/child-growth", "/health/health-qa",
   "/health/live-advisory", "/health/dosha-meals", "/health/fasting-planner", "/health/hinglish-search",
   "/health/nutrition-tracker", "/health/workout-builder", "/health/food-database", "/health/health-search",
@@ -74,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   push("/health/diseases", DISEASES.map((d) => d.slug).filter((s) => diseaseIndexable(s) || approved.has(s)), 0.85, "weekly");
   // Short reference pages stay out until expanded (content-quality.ts THIN_SECTIONS).
   push("/health/herbs", HERBS.map((h) => h.slug), 0.75, "monthly");
+  push("/health/yoga/poses", YOGA_POSES.map((p) => p.slug), 0.7, "monthly");
   push("/health/medicines", MEDICINES.map((m) => m.slug).filter((x) => referenceIndexable("medicines", x)), 0.75, "monthly");
   push("/health/nutrition", FOODS.map((f) => f.slug).filter((x) => referenceIndexable("nutrition", x)), 0.7, "monthly");
   push("/health/lab-tests", LAB_TESTS.map((l) => l.slug).filter((x) => referenceIndexable("lab-tests", x)), 0.7, "monthly");

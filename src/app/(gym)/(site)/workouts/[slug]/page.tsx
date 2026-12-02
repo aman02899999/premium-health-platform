@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ChevronRight, Clock } from "lucide-react";
 import { getContent } from "@/lib/content/store";
-import { MOVES } from "@/lib/fitness/moves";
+import { MOVES, poseHref } from "@/lib/fitness/moves";
 import { CATEGORY_LABEL, KIT_LABEL, ROUTINES, doseLabel, getRoutine, routineMinutes } from "@/lib/fitness/routines";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -90,7 +90,7 @@ export default async function RoutinePage({ params }: Props) {
                     </Link>
                   )}
                   {"yoga" in m && m.yoga === true && (
-                    <Link href="/health/yoga" className="mt-1 inline-block text-xs text-sky underline">
+                    <Link href={poseHref(m)} className="mt-1 inline-block text-xs text-sky underline">
                       Yoga library
                     </Link>
                   )}

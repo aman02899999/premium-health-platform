@@ -38,7 +38,7 @@ export default function YogaPage() {
       <UniquePageSEO
         breadcrumbs={[{ name: "Home", item: "/health" }, { name: "Yoga India", item: "/health/yoga" }]}
         faqs={[
-          { q: "Which yoga best for diabetes?", a: "Morning 20 for Blood Sugar: warm-up walk + standing flow + Anulom-Vilom + 10 min post-meal walks — lowers HbA1c ~0.5% with diet + medicines. Educational." },
+          { q: "Which yoga is good for diabetes?", a: "Try the Morning 20 plan: a warm-up walk, a gentle standing flow, Anulom-Vilom breathing and 10-minute walks after meals. Regular activity can support blood sugar control alongside diet and medicines. Keep taking your medicines and check with your doctor." },
           { q: "Can I do yoga daily?", a: "Yes — 15-30 min daily safe for most. Avoid inversions if uncontrolled BP. See /yoga-timer for 4-2-4 breathing + Surya counter + safety modifications." },
         ]}
         howTo={{ name: "How to start yoga", steps: ["Pick plan: blood sugar, back rescue, BP-friendly, senior, PCOS, sleep", "Follow 20 min sequence: warm-up + flow + breathing + cool-down", "Track streak, modify for knees/heart/pregnancy", "Save plan in premium, get weekly progression + timer"] }}
@@ -47,6 +47,7 @@ export default function YogaPage() {
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-200">Yoga India</p>
         <h1 className="font-display mt-1 flex items-center gap-2 text-3xl font-black md:text-4xl"><Activity className="h-7 w-7" /> Yoga & Fitness — Indian Plans for Sugar, BP, Back & Sleep</h1>
         <p className="mt-2 max-w-2xl text-sm text-violet-100/90">Practical Indian movement plans — yoga, walking and strength — with safety modifications. Movement supports sugar, BP, sleep and mood; it complements medicines, never replaces them without supervision.</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold"><Link href="/health/yoga/poses" className="rounded-full bg-white px-3 py-1.5 text-violet-900">Open the pose library →</Link><Link href="/workouts/everyday-yoga" className="rounded-full bg-white/15 px-3 py-1.5 hover:bg-white/25">Follow a yoga flow</Link></div>
       </div>
       <div className="mt-4"><InfoNote text="Uncontrolled BP (>160/100), chest pain, severe breathlessness, acute disc prolapse, recent surgery or high-risk pregnancy: get medical clearance before starting. Stop and seek care for chest pain, fainting or severe joint pain." /></div>
 
@@ -61,7 +62,7 @@ export default function YogaPage() {
               </article>
             ))}
           </div>
-          <p className="mt-6 text-sm">Go deeper: <Link href="/health/diseases/type-2-diabetes" className="font-bold text-emerald-700 underline">diabetes + exercise</Link> · <Link href="/health/diseases/back-pain" className="font-bold text-emerald-700 underline">back pain</Link> · <Link href="/health/blog/yoga-blood-sugar-beginners" className="font-bold text-emerald-700 underline">yoga for sugar guide</Link> · <Link href="/health/yoga-timer" className="font-bold text-emerald-700 underline">yoga timer →</Link> · <Link href="/health/meditation" className="font-bold text-emerald-700 underline">meditation library →</Link> · <Link href="/health/workout-builder" className="font-bold text-emerald-700 underline">workout builder →</Link></p>
+          <p className="mt-6 text-sm">Go deeper: <Link href="/health/diseases/type-2-diabetes" className="font-bold text-emerald-700 underline">diabetes + exercise</Link> · <Link href="/health/diseases/back-pain" className="font-bold text-emerald-700 underline">back pain</Link> · <Link href="/health/blog/yoga-blood-sugar-beginners" className="font-bold text-emerald-700 underline">yoga for sugar guide</Link> · <Link href="/health/yoga/poses" className="font-bold text-emerald-700 underline">pose library (60 asanas) →</Link> · <Link href="/health/yoga-timer" className="font-bold text-emerald-700 underline">yoga timer →</Link> · <Link href="/health/meditation" className="font-bold text-emerald-700 underline">meditation library →</Link> · <Link href="/health/workout-builder" className="font-bold text-emerald-700 underline">workout builder →</Link></p>
           <div className="mt-6 space-y-4">
             <AffiliateProducts limit={4} title="Yoga Mat + Blocks — Affiliate" />
             <LatestArticles limit={4} />

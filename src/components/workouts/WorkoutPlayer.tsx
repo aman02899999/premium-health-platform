@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { MOVES, moveDemoSrc, type MoveId } from "@/lib/fitness/moves";
+import { MOVES, moveImage, poseHref, type Move, type MoveId } from "@/lib/fitness/moves";
 import { doseLabel, routineMinutes, type Routine, type Step } from "@/lib/fitness/routines";
 import { addLog, localDate, mergeLogs, type Effort, type WorkoutLogEntry } from "@/lib/fitness/workout-log";
 import { useStored } from "@/components/hub/useStored";
@@ -53,10 +53,10 @@ function beep(freq = 880, ms = 160) {
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 
 export function MoveDemo({ id, size = "lg" }: { id: MoveId; size?: "sm" | "lg" }) {
-  const src = moveDemoSrc(id);
   const move = MOVES[id];
+  const pic = moveImage(id);
   const box = size === "lg" ? "aspect-[4/3] w-full rounded-2xl" : "h-16 w-20 shrink-0 rounded-xl";
-  if (src) return <img src={src} alt={`${move.name}: start and end position, looping`} className={`${box} bg-black/40 object-cover`} loading={size === "lg" ? "eager" : "lazy"} />;
+  if (pic) return <img src={pic.src} alt={pic.alt} className={`${box} bg-black/40 object-cover`} loading={size === "lg" ? "eager" : "lazy"} />;
   return (
     <div className={`${box} flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-navy to-black/60 p-2 text-center`}>
       <span className={size === "lg" ? "font-display text-2xl text-white" : "text-[10px] font-semibold leading-tight text-white/80"}>{move.name}</span>
@@ -223,7 +223,7 @@ export function WorkoutPlayer({ routine }: { routine: Routine }) {
           )}
           {move && <p className="mt-3 text-sm leading-relaxed text-white/75">{move.cue}</p>}
           {move && "yoga" in move && move.yoga === true && (
-            <Link href="/health/yoga" className="mt-2 text-xs text-sky underline">
+            <Link href={poseHref(move as Move)} className="mt-2 text-xs text-sky underline">
               See this pose in the yoga library
             </Link>
           )}

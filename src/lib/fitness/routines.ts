@@ -342,7 +342,7 @@ export const ROUTINES: Routine[] = [
   {
     slug: "everyday-yoga",
     title: "Everyday yoga 8",
-    summary: "Eight poses for strength, balance and calm. Fifteen minutes a day is a good habit.",
+    summary: "Eight poses for strength, balance and calm. Short enough to do every day.",
     category: "yoga", level: "beginner", kit: ["none"], rounds: 1, rest: 5, roundRest: 0,
     steps: [s("cobra", 20), s("bridge-pose", 20), r("cat-cow", 8), s("downward-dog", 30), s("boat-pose", 15), s("childs-pose", 30), s("seated-forward-bend", 30), s("tree-pose", 20, true)],
   },
