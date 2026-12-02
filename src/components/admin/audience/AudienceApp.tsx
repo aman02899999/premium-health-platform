@@ -338,6 +338,15 @@ function ExperimentBoard({ campaigns }: { campaigns: CampaignRow[] }) {
                 </div>
               ))}
             </div>
+            {c.evaluation && (
+              <div className="mt-3 rounded-xl border border-white/10 bg-white/5 p-3" aria-label="Fixed observation evaluation">
+                <p className="text-xs font-semibold uppercase tracking-wide text-white/65">Fixed seven-day evaluation</p>
+                <p className="mt-1 font-semibold">{c.evaluation.status === "favours-A" ? "Evidence favours variant A" : c.evaluation.status === "favours-B" ? "Evidence favours variant B" : c.evaluation.status === "inconclusive" ? "Inconclusive" : "Evaluation not ready"}</p>
+                <p className="mt-1 text-xs text-white/75">{c.evaluation.reason}</p>
+                {c.evaluation.rateA !== null && c.evaluation.rateB !== null && <p className="mt-1 text-sm tabular-nums">A: {(c.evaluation.rateA * 100).toFixed(1)}% · B: {(c.evaluation.rateB * 100).toFixed(1)}%</p>}
+                <p className="mt-2 text-xs text-white/60">A click-rate screening result, not proof of sales lift. No messages, campaign settings or budgets are changed automatically.</p>
+              </div>
+            )}
             <p className="mt-2 text-xs text-white/60">Descriptive results only. Seven-day unique-address clicks count the first recorded click within seven days of a sent message; recent sends may not have completed that window. Recurring sends give recipients multiple opportunities to click. A higher observed rate does not establish a statistical winner or higher sales. Failed includes provider failures after sending, so categories can overlap.</p>
           </article>
         ))}
