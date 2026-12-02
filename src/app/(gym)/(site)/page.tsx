@@ -35,6 +35,8 @@ import { isDbConfigured } from "@/health/db";
 import { approvedReviews } from "@/lib/reviews/store";
 import { ReviewCard } from "@/components/reviews/ReviewCard";
 import { SocialVideos } from "@/components/social/SocialVideos";
+import { QuickLinks } from "@/components/home/QuickLinks";
+import { resolveQuickLinks } from "@/lib/quick-links";
 
 export const revalidate = 21600; // 6h: ISR writes are capped on Vercel Hobby (see src/lib/isr-budget.test.ts)
 
@@ -62,6 +64,7 @@ export default async function HomePage() {
   const plans = applyOffer(c.plans, todayIST(), c.offers);
   const faqs = faqsWithOffer(c.faqs, plans);
   const offer = heroOffer(plans);
+  const quickTiles = resolveQuickLinks(c.quickLinks, plans);
   // The admin's hero photo if one is set (Admin → Home → Hero), else the founder at the rack.
   const heroImage = c.hero.image || DEFAULT_HERO_IMAGE;
   const founder = c.trainers.find((t) => /founder/i.test(t.role))?.name ?? "Aman Sharma";
@@ -131,6 +134,10 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* ---------- QUICK ACCESS ---------- */}
+      {/* One tap to each paid feature (Admin → Home & Hero → Quick-access buttons). */}
+      <QuickLinks tiles={quickTiles} />
 
       {/* ---------- VIDEOS ---------- */}
       {/* YouTube + Instagram, playable on the page. Pictures until tapped, so the page stays fast. */}

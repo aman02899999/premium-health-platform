@@ -61,6 +61,8 @@ describe("special-day posts", () => {
     expect(specialReel("2026-11-28", "midday")?.id).toBe("reel-desi-habit-badam");
     expect(specialReel("2026-11-27", "evening")?.id).toBe("reel-lab-khoon-ka-safar");
     expect(specialReel("2026-11-17", "evening")).toBeNull(); // older tips Reels stay on midday
+    expect(specialReel("2026-11-30", "evening")?.id).toBe("reel-knowledge-challenge");
+    expect(specialReel("2026-11-29", "evening")?.id).toBe("reel-lab-cbc");
     for (const r of [gym!, diet!]) expect(r.collaborators).toEqual(["__rubi_i_love_u"]);
     // Prices as in offers.ts / DIET_PLANS; the two ₹49 offers stay apart.
     expect(gym!.instagram).toContain("Female's Special: ₹7,000 mein 6 months");
@@ -163,7 +165,27 @@ describe("special-day posts", () => {
     expect(specialReel("2026-11-29", "evening")?.id).toBe("reel-lab-cbc");
     expect(specialReel("2026-12-01", "evening")?.id).toBe("reel-lab-sugar-test");
     expect(specialReel("2026-12-03", "evening")?.id).toBe("reel-lab-lipid-profile");
+    expect(specialReel("2026-12-05", "evening")?.id).toBe("reel-lab-thyroid");
+    expect(specialReel("2026-12-07", "evening")?.id).toBe("reel-lab-vitamin-d-b12");
+    expect(specialReel("2026-12-09", "evening")?.id).toBe("reel-lab-liver-lft");
+    expect(specialReel("2026-12-11", "evening")?.id).toBe("reel-lab-kidney-kft");
+    expect(specialReel("2026-12-13", "evening")?.id).toBe("reel-lab-iron-ferritin");
+    expect(specialReel("2026-12-15", "evening")?.id).toBe("reel-lab-urine-test");
+    expect(specialReel("2026-12-17", "evening")?.id).toBe("reel-lab-crp-uric-acid");
+    expect(specialReel("2026-12-19", "evening")?.id).toBe("reel-lab-full-report");
     expect(specialReel("2026-11-29", "midday")?.id).toBe("reel-desi-habit-paani");
     expect(specialReel("2026-11-28", "evening")?.id).toBe("reel-egg-andar-ka-safar"); // egg Reel fills the gap
+  });
+
+  it("Steroid Ka Sach: 12 midday Reels every second day from 13 Dec, education only, no product at the end", () => {
+    const sp = SPECIAL_REELS.filter((r) => r.id.startsWith("reel-steroid-"));
+    expect(sp.map((r) => r.date)).toEqual(["2026-12-13", "2026-12-15", "2026-12-17", "2026-12-19", "2026-12-21", "2026-12-23", "2026-12-25", "2026-12-27", "2026-12-29", "2026-12-31", "2027-01-02", "2027-01-04"]);
+    for (const r of sp) {
+      expect(specialReel(r.date, "midday")?.id, r.date).toBe(r.id);
+      expect(r.instagram, r.id).toMatch(/Koi dose, cycle, brand ya source hum nahi batate/);
+      expect(r.instagram, r.id).toMatch(/doctor/i);
+      expect(r.instagram, r.id).toContain("88518 30081");
+      expect(r.instagram, r.id).not.toMatch(/\d+\s?(mg|mcg|iu|ml)\b|buy now|order now/i);
+    }
   });
 });

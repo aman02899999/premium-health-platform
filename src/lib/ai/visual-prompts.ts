@@ -310,6 +310,147 @@ export const PARA_VIDEO_PROMPTS: VisualPrompt[] = [
   A("para-overdose-anim", "3D medical animation: the last few green spheres disappear and a growing swarm of spiky red molecules spreads over blue liver cells, red light cracks forming, not gory.", "Paracetamol Reel: when the shield runs out"),
 ];
 
+// "hormones": "Steroid aur Peptide Ka Sach" education series (EP 1-4 first: what a steroid is, the
+// class map, natural limits, heart). Education only: no syringes, needles, vials, pills being taken,
+// powders or bodies-as-results. Molecules, anatomy and doctors instead. Same no-text, no-faces rules.
+export const HORMONES_IMAGE_PROMPTS: VisualPrompt[] = [
+  A("four-ring-molecule", "Cinematic 3D render of a glowing molecular model made of four connected carbon rings floating in dark space, gold and teal light, floating particles.", "Hormone series hook: the four-ring family"),
+  A("two-paths-molecules", "3D render of two similar glowing molecules floating apart in dark space, one lit cool blue on the left and one lit warm red on the right, a thin line of light dividing them.", "Hormone series EP1: two different families"),
+  A("adrenal-gland-glow", "3D medical visualisation of a kidney with the small adrenal gland on top glowing soft gold, dark background.", "Hormone series EP1: cortisol from the adrenal gland"),
+  A("inflamed-joint-calm", "3D medical visualisation of a knee joint with a red glowing area of inflammation fading to a calm blue, dark background.", "Hormone series EP1: corticosteroids calm swelling"),
+  A("inhaler-tablet-strip", "Photograph of an asthma inhaler and a sealed blister strip of white tablets beside a stethoscope on a clean white doctor's desk, soft daylight, no readable text.", "Hormone series EP1: medicines doctors prescribe"),
+  A("hormone-receptor-cell", "3D medical visualisation of glowing hormone molecules entering a muscle cell and docking onto receptors inside the nucleus, dark background.", "Hormone series EP1: how a hormone signals"),
+  A("muscle-fibre-glow", "3D medical render of red skeletal muscle fibres bundled together with soft gold rim light, dark background.", "Hormone series: muscle tissue"),
+  A("blood-test-morning", "Photograph of a phlebotomist's gloved hands placing a small bandage on a person's inner elbow at a blood test, morning light, face not visible.", "Hormone series EP1: morning blood test confirms low hormone"),
+  A("doctor-explaining-chart", "Photograph of a doctor's hands pointing with a pen at an abstract chart on a tablet screen on a desk, a patient's hands across the table, faces not visible, no readable text.", "Hormone series: talk to a doctor"),
+  A("gym-silhouette-dark", "Moody photograph of a gym at night: a lone person seen from behind in silhouette standing in front of a loaded barbell rack, dramatic back light, face not visible.", "Hormone series: the gym shortcut question"),
+  A("class-map-hologram", "3D render of a glowing holographic tree diagram with branching nodes floating above a dark lab bench, teal and gold light, no readable text or numbers.", "Hormone series EP2: the class map"),
+  A("liver-amber-glow", "3D medical visualisation of a human liver glowing amber with a few darker stressed patches, dark background.", "Hormone series: liver strain"),
+  A("heart-wall-thick", "3D medical cross-section of a heart showing a thickened left ventricle wall, educational, not gory, dark background, teal light.", "Hormone series EP4: heart muscle thickens"),
+  A("brain-mood-glow", "3D medical render of a human brain glowing with flickering red and blue areas, dark background.", "Hormone series: mood and dependence"),
+  A("hpg-axis-glow", "3D medical visualisation of a translucent human figure with a glowing line of light running from the brain down to the lower abdomen, a small glowing gland at the base of the brain, dark background.", "Hormone series: the body's hormone control loop"),
+  A("scale-balance-dark", "Cinematic photograph of an old brass balance scale on a black table in dramatic side light, one pan slightly lower, dust in the light.", "Hormone series: risk versus reward"),
+  A("myth-shatter-glass", "Cinematic photograph of a pane of glass shattering into pieces against a black background, frozen in mid-air, gold rim light.", "Hormone series: myth busted"),
+  A("lab-research-mice", "Photograph of a clean research laboratory bench with a microscope, petri dishes and a notebook, cool light, no animals visible, no readable text.", "Hormone series: lab-only evidence"),
+  A("desi-protein-plate", "Top-down photograph on a dark table of Indian protein foods: paneer cubes, a bowl of dal, boiled eggs, chana, curd and soya chunks.", "Hormone series: food, training and sleep do the work"),
+  A("sleep-recovery-dark", "Photograph of a tidy dim bedroom at night with moonlight through a window and a pair of gym shoes by the bed, calm mood.", "Hormone series: recovery"),
+];
+
+export const HORMONES_VIDEO_PROMPTS: VisualPrompt[] = [
+  A("four-ring-orbit-anim", "Cinematic 3D animation: the camera slowly orbits a glowing molecular model made of four connected carbon rings in dark space, gold and teal light sweeping across it.", "Hormone series hook"),
+  A("molecules-split-anim", "3D animation: one glowing molecule in dark space splits into two similar molecules that drift apart, one turning cool blue and the other warm red.", "Hormone series EP1: two families"),
+  A("inflammation-calm-anim", "3D medical animation of a knee joint where a red glowing area of inflammation slowly fades and cools to calm blue.", "Hormone series EP1: corticosteroid action"),
+  A("receptor-dock-anim", "3D medical animation: glowing gold hormone molecules drift into a muscle cell, pass into the nucleus and dock onto receptors, which light up one by one. Slow push-in.", "Hormone series EP1: hormone signal"),
+  A("muscle-fibre-anim", "3D medical animation of red skeletal muscle fibres contracting and relaxing with soft gold rim light, dark background.", "Hormone series: muscle"),
+  A("hpg-loop-anim", "3D medical animation of a translucent human figure: a pulse of light travels from a small gland at the base of the brain down to the lower abdomen and back up in a loop, then the loop dims and goes dark.", "Hormone series: natural hormone shuts down"),
+  A("heart-strain-anim", "3D animation of a glowing anatomical heart beating in dark space, its glow shifting from teal to warning red as the beat becomes strained.", "Hormone series EP4: heart"),
+  A("liver-stress-anim", "3D medical animation of a human liver slowly rotating while amber stress patches spread across its surface, dark background.", "Hormone series: liver"),
+  A("class-tree-grow-anim", "3D animation of a glowing holographic tree diagram growing branch by branch above a dark lab bench, teal and gold light, no readable text.", "Hormone series EP2: class map"),
+  A("glass-shatter-anim", "Slow-motion cinematic animation of a pane of glass shattering against a black background, gold rim light catching the pieces.", "Hormone series: myth busted"),
+];
+
+// "labseries2": "Lab Ke Andar" EP 5-7 (thyroid, vitamin D and B12, liver test). Same no-text, no-faces rules.
+export const LABSERIES2_IMAGE_PROMPTS: VisualPrompt[] = [
+  A("thyroid-butterfly-neck", "3D anatomical render of a glowing butterfly-shaped thyroid gland in front of a transparent human neck, dark background, teal and gold light.", "Lab series EP5 hook: thyroid"),
+  A("pituitary-signal", "3D medical visualisation of a small glowing pituitary gland at the base of a transparent brain sending a beam of light down toward the neck, dark background.", "Lab series EP5: TSH signal"),
+  A("metabolism-dial", "3D render of a glowing analogue speed dial floating in a dark lab, needle in the middle, abstract flame and snowflake icons at each end, no numbers or text.", "Lab series EP5: metabolism speed"),
+  A("tired-blanket-cold", "Moody photograph of a person wrapped in a blanket on a sofa holding a warm cup, face turned away, dim winter light.", "Lab series EP5: slow thyroid signs"),
+  A("racing-heart-sweat", "Dark cinematic photograph of a hand pressed on a chest with a faint glowing heartbeat line overlay, no face visible.", "Lab series EP5: fast thyroid signs"),
+  A("iodised-salt-bowl", "Close-up photograph of a small bowl of white salt and a wooden spoon on a dark kitchen counter, warm side light, no packaging or labels.", "Lab series EP5: iodine"),
+  A("hair-gummies-jar", "Photograph of an unlabelled jar of chewable vitamin gummies spilling onto a dark table next to a blood test tube, soft light, no text.", "Lab series EP5: biotin can change test results"),
+  A("sunlight-skin-rays", "3D medical visualisation of sunlight rays touching skin layers in cross-section, glowing golden vitamin D molecules forming inside, dark background.", "Lab series EP6 hook: vitamin D from sun"),
+  A("bone-calcium-glow", "3D anatomical render of a human thigh bone with glowing calcium particles flowing into it, teal light, dark background.", "Lab series EP6: vitamin D and bones"),
+  A("office-indoors-dim", "Photograph of an empty office desk with a laptop under cool artificial light, window blinds closed, sunlight blocked outside.", "Lab series EP6: indoor life"),
+  A("vitamin-d-sachets", "Photograph of a few plain unlabelled white powder sachets and a glass of milk on a dark table, soft light, no text.", "Lab series EP6: do not self-dose"),
+  A("b12-foods-desi", "Top-down photograph on a dark table of Indian vegetarian and non-veg B12 foods: a bowl of curd, paneer cubes, a glass of milk, boiled eggs and a piece of fish.", "Lab series EP6: B12 foods"),
+  A("nerve-tingle-hand", "3D medical visualisation of a transparent hand with glowing nerve lines, small flickering sparks at the fingertips, dark background.", "Lab series EP6: B12 and nerves"),
+  A("liver-factory-glow", "3D anatomical render of a glowing human liver in dark space, tiny light particles moving through it like a busy factory, teal and gold light.", "Lab series EP7 hook: liver"),
+  A("liver-cells-leak", "3D medical visualisation of liver cells, a few of them cracked and leaking small glowing enzyme particles into a nearby blood vessel.", "Lab series EP7: ALT and AST"),
+  A("bilirubin-yellow-vial", "Photograph of a test tube of deep yellow serum in a rack in a dark lab, warm back light, no labels.", "Lab series EP7: bilirubin"),
+  A("fatty-liver-droplets", "3D medical visualisation of liver tissue filled with round pale yellow fat droplets, educational, not gory, dark background.", "Lab series EP7: fatty liver"),
+  A("unlabelled-pills-tub", "Photograph of a plain unlabelled black supplement tub with loose capsules spilling out on a dark gym bench, moody light, no text.", "Lab series EP7: unknown supplements"),
+];
+
+export const LABSERIES2_VIDEO_PROMPTS: VisualPrompt[] = [
+  A("thyroid-glow-anim", "3D anatomical animation: a butterfly-shaped thyroid gland in a transparent neck slowly lights up and pulses, small hormone particles drifting out into blood vessels.", "Lab series EP5 hook"),
+  A("pituitary-signal-anim", "3D medical animation: a glowing pituitary gland at the base of a transparent brain sends pulses of light down to the thyroid gland in the neck, which glows brighter in reply.", "Lab series EP5: TSH"),
+  A("metabolism-dial-anim", "3D animation of a glowing speed dial in a dark lab, the needle swinging slowly from left to right and back, no numbers or text.", "Lab series EP5: metabolism"),
+  A("sun-vitd-skin-anim", "3D medical animation: golden sunlight rays reach a cross-section of skin and small glowing vitamin D molecules form and drift down into blood vessels.", "Lab series EP6 hook"),
+  A("bone-calcium-anim", "3D anatomical animation: glowing calcium particles stream from a blood vessel into a human bone, which grows slightly brighter and denser.", "Lab series EP6: bones"),
+  A("nerve-signal-anim", "3D medical animation of a nerve fibre with a glowing signal pulse travelling along it; the protective sheath around it shimmers as the pulse passes.", "Lab series EP6: B12 and nerves"),
+  A("liver-factory-anim", "3D anatomical animation of a glowing liver in dark space with streams of light particles flowing in and out through its blood vessels, slow orbit.", "Lab series EP7 hook"),
+  A("enzyme-leak-anim", "3D medical animation: a few liver cells crack open and small glowing enzyme particles leak out and flow into a blood vessel.", "Lab series EP7: ALT and AST"),
+  A("fat-droplets-anim", "3D medical animation: pale yellow fat droplets slowly grow and fill the spaces inside liver tissue, educational, not gory.", "Lab series EP7: fatty liver"),
+];
+
+// "labseries3": "Lab Ke Andar" EP 8-12 (kidney test, iron and ferritin, urine test, CRP and uric acid, reading a full report).
+export const LABSERIES3_IMAGE_PROMPTS: VisualPrompt[] = [
+  A("kidney-pair-glow", "3D anatomical render of two glowing human kidneys with their blood vessels in dark space, teal and gold light.", "Lab series EP8 hook: kidneys"),
+  A("nephron-closeup", "3D medical visualisation of a single kidney filter unit (nephron) with tiny glowing particles being filtered out of a blood vessel, dark background.", "Lab series EP8: kidney filter"),
+  A("muscle-creatinine", "3D medical visualisation of red muscle fibres releasing small glowing waste particles into a nearby blood vessel, dark background.", "Lab series EP8: creatinine comes from muscle"),
+  A("bp-cuff-glucometer", "Moody photograph of a blood pressure cuff and a plain glucose meter on a dark table, soft side light, no screens showing numbers, no text.", "Lab series EP8: BP and sugar harm kidneys"),
+  A("water-bottle-gym", "Photograph of a plain steel water bottle on a gym bench next to a towel, warm evening light, no logos.", "Lab series EP8: water before the test"),
+  A("painkiller-strip-plain", "Photograph of a plain silver blister strip of white pills on a dark table, soft light, no text.", "Lab series EP8: frequent painkillers and kidneys"),
+  A("iron-foods-chana-saag", "Top-down photograph on a dark table of Indian iron-rich foods: a bowl of black chana, rajma, green leafy saag, boiled eggs and a few dates.", "Lab series EP9: iron foods"),
+  A("lemon-chana-plate", "Photograph of a plate of chana chaat with a halved lemon being squeezed over it, warm light, dark background.", "Lab series EP9: vitamin C helps iron"),
+  A("tea-with-meal", "Photograph of a cup of Indian milk tea placed beside a thali, warm light, dark table, no faces.", "Lab series EP9: tea with meals"),
+  A("pale-tired-hands", "Close-up photograph of two pale hands resting on a table, nails slightly pale, soft cool light, no face.", "Lab series EP9: pale skin in anaemia"),
+  A("ferritin-warehouse", "3D medical visualisation of glowing iron particles stored inside round protein cages like a small warehouse, dark background, orange light.", "Lab series EP9: ferritin is stored iron"),
+  A("urine-cup-lab", "Photograph of a clean closed sample cup with pale yellow liquid on a lab counter, cool light, no labels or text.", "Lab series EP10 hook: urine test"),
+  A("dipstick-strip", "Close-up photograph of a white urine test strip with small coloured pads next to a sample cup, lab light, no printed text.", "Lab series EP10: dipstick"),
+  A("microscope-lab-dark", "Photograph of a lab microscope in a dark lab with a glowing slide under the lens, teal light.", "Lab series EP10: microscope check"),
+  A("inflamed-joint-red", "3D anatomical render of a big toe joint glowing red and warm from inside, transparent foot, dark background, educational.", "Lab series EP11: gout"),
+  A("uric-crystal-needles", "3D medical visualisation of sharp needle-shaped white crystals inside a joint space, dark background, cold light.", "Lab series EP11: uric acid crystals"),
+  A("sugary-drinks-table", "Photograph of a few unlabelled glass bottles of sweet coloured soft drinks on a dark table, moody light, no logos.", "Lab series EP11: sugary drinks and uric acid"),
+  A("trend-chart-hologram", "3D render of a glowing holographic line chart with a gently rising and falling line floating above a desk, no numbers or text, dark background.", "Lab series EP12: compare reports over time"),
+];
+
+export const LABSERIES3_VIDEO_PROMPTS: VisualPrompt[] = [
+  A("nephron-filter-anim", "3D medical animation: blood flows through a kidney filter unit, waste particles drop out into a tube while blood cells stay in the vessel, teal light.", "Lab series EP8: kidney filter"),
+  A("creatinine-release-anim", "3D medical animation: muscle fibres contract and small glowing waste particles drift out of them into a blood vessel and travel away.", "Lab series EP8: creatinine"),
+  A("kidney-flow-anim", "3D anatomical animation of two glowing kidneys with blood streaming in and out of them, slow orbit, dark background.", "Lab series EP8 hook"),
+  A("iron-carry-anim", "3D medical animation: red blood cells pick up glowing iron particles and carry them through a blood vessel.", "Lab series EP9: iron and haemoglobin"),
+  A("ferritin-store-anim", "3D medical animation: glowing iron particles are packed into round protein cages that slowly fill up and glow brighter.", "Lab series EP9: ferritin"),
+  A("dipstick-color-anim", "Close-up animation of a white urine test strip being dipped, its small pads slowly changing colour one by one, lab light, no text.", "Lab series EP10: dipstick"),
+  A("urine-crystals-anim", "Microscope-style animation: small crystals and cells drift slowly across a glowing circular field of view, cool light.", "Lab series EP10: microscope"),
+  A("inflammation-cells-anim", "3D medical animation: white blood cells rush to a glowing red spot in a tissue while small signal particles spread out into the blood.", "Lab series EP11: inflammation and CRP"),
+  A("uric-crystals-joint-anim", "3D medical animation: sharp white needle crystals slowly form inside a transparent toe joint, which starts to glow red.", "Lab series EP11: gout"),
+  A("report-trend-anim", "3D animation of a glowing holographic line chart drawing itself across a dark desk, a second line appearing beside it to compare, no numbers or text.", "Lab series EP12: trends"),
+];
+
+// "hormones2": "Steroid aur Peptide Ka Sach" EP 3 and 5-12 (natural limits, liver, fertility, mind,
+// fake products, SARMs, peptides, GH, seeing a doctor). Same rules as "hormones": no syringes, needles,
+// vials, pills being taken or bodies-as-results.
+export const HORMONES2_IMAGE_PROMPTS: VisualPrompt[] = [
+  A("ceiling-chart-hologram", "3D render of a glowing holographic bar chart rising toward a bright horizontal ceiling line that the bars cannot pass, dark lab, gold light, no readable text or numbers.", "Hormone series EP3: natural ceiling"),
+  A("calendar-pages-fly", "Cinematic photograph of paper calendar pages flying through the air in a dark room, gold rim light, no readable dates.", "Hormone series EP3: time and patience"),
+  A("liver-cyst-section", "3D medical cross-section of a liver with a few small dark red blood-filled pockets inside the tissue, educational, not gory, dark background.", "Hormone series EP5: liver damage"),
+  A("sperm-microscope", "Scientific microscope view of human sperm cells swimming on a dark blue background, educational.", "Hormone series EP6: fertility"),
+  A("gauge-needle-low", "Cinematic close-up of a glowing analogue gauge with its pointer resting at the low end, dark background, red light, no numbers.", "Hormone series EP6: own hormone stays low"),
+  A("alone-dark-room", "Moody photograph of a young man sitting alone on the edge of a bed in a dark room with his head in his hands, silhouette, face not visible.", "Hormone series EP7: low mood"),
+  A("cracked-mirror-gym", "Photograph of a cracked mirror on a dark gym wall reflecting dumbbells, moody light, no person visible.", "Hormone series EP7: body image"),
+  A("dirty-workbench", "Photograph of a grimy, cluttered workbench in a dark makeshift workshop with stained glassware and dusty unlabelled bottles, a single bare bulb.", "Hormone series EP8: unregulated products"),
+  A("bacteria-micro", "3D medical visualisation of rod-shaped bacteria and round virus particles floating in dark fluid, green and purple light.", "Hormone series EP8: infection risk"),
+  A("molecule-warning-red", "3D render of an unfamiliar glowing molecule floating in dark space with a pulsing red warning glow around it.", "Hormone series EP9: unapproved compounds"),
+  A("amino-chain-beads", "3D render of a short chain of glowing coloured beads linked together like a necklace, floating in dark space, representing amino acids in a peptide.", "Hormone series EP10: what a peptide is"),
+  A("rat-lab-cage-empty", "Photograph of an empty clean laboratory animal cage on a steel shelf in a research lab, cool light, no animals.", "Hormone series EP10: animal-only evidence"),
+  A("physio-knee-hands", "Photograph of a physiotherapist's hands guiding a patient's knee through a gentle bend on a treatment table, faces not visible, daylight.", "Hormone series EP10: injuries need a physio"),
+  A("growth-plate-xray", "3D medical render of a glowing translucent human hand skeleton like an X-ray, dark blue background.", "Hormone series EP11: growth hormone and bones"),
+  A("doctor-handshake", "Photograph of a doctor and a young man shaking hands across a clinic desk, both faces out of frame, warm reassuring light.", "Hormone series EP12: talk to a doctor"),
+  A("sunrise-run-track", "Photograph of a running track at sunrise in an Indian city park, empty, golden light, long shadows.", "Hormone series EP12: the natural path"),
+];
+
+export const HORMONES2_VIDEO_PROMPTS: VisualPrompt[] = [
+  A("ceiling-bars-anim", "3D animation of glowing holographic bars rising and stopping at a bright horizontal ceiling line, dark lab, gold light, no numbers or text.", "Hormone series EP3: natural ceiling"),
+  A("liver-darken-anim", "3D medical animation of a liver slowly rotating as small dark red pockets appear inside its glowing tissue, educational, not gory.", "Hormone series EP5: liver"),
+  A("gauge-drop-anim", "Cinematic animation of a glowing analogue gauge whose pointer slowly falls from the middle to the low end, red light, no numbers.", "Hormone series EP6: hormone falls"),
+  A("brain-flicker-anim", "3D animation of a human brain in dark space with flickering red and blue areas pulsing irregularly.", "Hormone series EP7: mood"),
+  A("bacteria-swarm-anim", "3D medical animation: rod-shaped bacteria and round virus particles drift and multiply in dark fluid, green and purple light.", "Hormone series EP8: infection"),
+  A("amino-chain-fold-anim", "3D animation: a chain of glowing coloured beads floats in dark space and slowly folds into a compact shape.", "Hormone series EP10: peptide"),
+  A("pituitary-pulse-anim", "3D medical animation of a small glowing gland at the base of a transparent brain releasing gentle pulses of golden light into the bloodstream.", "Hormone series EP11: growth hormone"),
+  A("sunrise-track-anim", "Cinematic slow push-in along an empty running track at sunrise, golden light, long shadows.", "Hormone series EP12: the natural path"),
+];
+
 const SETS: Record<string, { image: VisualPrompt[]; video: VisualPrompt[] }> = {
   anatomy: { image: ANATOMY_IMAGE_PROMPTS, video: ANATOMY_VIDEO_PROMPTS },
   habits: { image: HABITS_IMAGE_PROMPTS, video: HABITS_VIDEO_PROMPTS },
@@ -318,6 +459,10 @@ const SETS: Record<string, { image: VisualPrompt[]; video: VisualPrompt[] }> = {
   egg: { image: EGG_IMAGE_PROMPTS, video: EGG_VIDEO_PROMPTS },
   bloodlab: { image: BLOODLAB_IMAGE_PROMPTS, video: BLOODLAB_VIDEO_PROMPTS },
   labseries: { image: LABSERIES_IMAGE_PROMPTS, video: LABSERIES_VIDEO_PROMPTS },
+  hormones: { image: HORMONES_IMAGE_PROMPTS, video: HORMONES_VIDEO_PROMPTS },
+  hormones2: { image: HORMONES2_IMAGE_PROMPTS, video: HORMONES2_VIDEO_PROMPTS },
+  labseries2: { image: LABSERIES2_IMAGE_PROMPTS, video: LABSERIES2_VIDEO_PROMPTS },
+  labseries3: { image: LABSERIES3_IMAGE_PROMPTS, video: LABSERIES3_VIDEO_PROMPTS },
   paracetamol: { image: PARA_IMAGE_PROMPTS, video: PARA_VIDEO_PROMPTS },
 };
 

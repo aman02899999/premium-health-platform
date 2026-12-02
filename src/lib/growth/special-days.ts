@@ -168,6 +168,51 @@ ${RUBI_TAGS_DIET}`,
 
 export const SPECIAL_REELS: SpecialReel[] = [
   ...RUBI_REELS,
+  // Royal Knowledge Challenge promo (thread "Royal Knowledge Challenge"), 29 Nov 2026. AI-generated
+  // presenter (owner picked option 3); owner said "post instagram reels" after the functionality check.
+  // 29 Nov evening is lab EP 2, so 30 Nov evening. Prize worth from src/lib/challenge/prizes.ts.
+  {
+    id: "reel-knowledge-challenge",
+    date: "2026-11-30",
+    slot: "evening",
+    kind: "promo",
+    video: "/social/reels/knowledge-challenge-promo.mp4",
+    theme: "Royal Knowledge Challenge: free fitness quiz",
+    instagram: `Fitness ka kitna gyaan hai aapko? 🏆
+
+Royal Knowledge Challenge khelo, bilkul free:
+✅ 20 sawaal, har baar alag
+✅ Pass karo, certificate + badge pao
+✅ Har mahine ke topper ko 3 months free gym (worth ₹5,000)
+✅ Aur bhi prizes: 1-month membership, diet plan, gym pass
+
+👉 Khelne ke liye: link in bio, ya royalfitnesclub.in/challenge
+Gym prizes Royal Fitness Club, Sector 93 Noida par milte hain. Noida/NCR se bahar ho toh gym prize ki jagah 1-month online diet plan.
+
+Is video ki presenter AI se banayi gayi hai, real person nahi.
+📞 Sawaal ho toh call ya WhatsApp 88518 30081
+
+${SIGN_OFF}
+
+#RoyalFitnessClub #FitnessQuiz #KnowledgeChallenge #NoidaGym #Sector93Noida #FitnessKnowledge #GymInNoida`,
+    facebook: `Fitness ka kitna gyaan hai aapko? 🏆
+
+Royal Knowledge Challenge khelo, bilkul free:
+✅ 20 sawaal, har baar alag
+✅ Pass karo, certificate + badge pao
+✅ Har mahine ke topper ko 3 months free gym (worth ₹5,000)
+✅ Aur bhi prizes: 1-month membership, diet plan, gym pass
+
+👉 Khelo: https://www.royalfitnesclub.in/challenge?utm_source=facebook&utm_medium=social&utm_campaign=knowledge-challenge
+Gym prizes Royal Fitness Club, Sector 93 Noida par milte hain. Noida/NCR se bahar ho toh gym prize ki jagah 1-month online diet plan.
+
+Is video ki presenter AI se banayi gayi hai, real person nahi.
+📞 Sawaal ho toh call ya WhatsApp 88518 30081
+
+${SIGN_OFF}
+
+#RoyalFitnessClub #FitnessQuiz #KnowledgeChallenge #NoidaGym #Sector93Noida #FitnessKnowledge`,
+  },
   tipsReel({
     id: "reel-fat-loss-myths",
     date: "2026-11-10",
@@ -677,6 +722,408 @@ Sources: ICMR-INDIAB, PLoS One 2014; Nordestgaard et al., Eur Heart J 2016; Amer
 Visuals aur voice AI se banaye gaye hain.
 ${EDU}`,
       tags: "#LipidProfile #Cholesterol #HeartHealth #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },  // Steroid Ka Sach (owner, 27 Nov 2026): one episode every second day at midday, 13 Dec to 4 Jan.
+  // Education only (no doses, cycles, brands or sources); the end card is the free trial, never a product.
+  {
+    ...tipsReel({
+      id: "reel-steroid-1-do-steroid",
+      date: "2026-12-13",
+      video: "/social/reels/sp1-do-steroid.mp4",
+      theme: "Doctor Ka Steroid vs Gym Ka Steroid: Ek Hi Cheez? 🧪",
+      body: `Doctor Ka Steroid vs Gym Ka Steroid: Ek Hi Cheez? 🧪
+
+Corticosteroid sujan aur allergy shaant karta hai, muscle nahi banata. Anabolic steroid testosterone ki lab copy hai. Doctor ki di hui steroid dawa kabhi achanak band mat karo.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 1
+Sources: NHS; NIDA; Bhasin et al., JCEM 2018; Pope et al., Endocrine Reviews 2014.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #Steroids #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-2-poori-list",
+      date: "2026-12-15",
+      video: "/social/reels/sp2-poori-list.mp4",
+      theme: "Gym Ke 9 'Course': Poori List Aur Har Ek Ka Risk 📋",
+      body: `Gym Ke 9 'Course': Poori List Aur Har Ek Ka Risk 📋
+
+Testosterone, nandrolone family, DHT jaise steroid, oral goliyan, SARMs, peptide dawayein, research peptides, GH boosters aur baaki gym drugs: har class ka risk, bina kisi dose ya brand ke.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 2
+Sources: NIDA; Pope et al., Endocrine Reviews 2014; NHS; Van Wagoner et al., JAMA 2017.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #Steroids #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-3-natty-limit",
+      date: "2026-12-17",
+      video: "/social/reels/sp3-natty-limit.mp4",
+      theme: "Natural Body Ki Asli Limit Kya Hai? FFMI Ka Sach 📏",
+      body: `Natural Body Ki Asli Limit Kya Hai? FFMI Ka Sach 📏
+
+1995 ki study mein 157 bodybuilders ka fat free mass index (FFMI) naapa gaya. Ye koi test nahi hai, kisi ko photo dekhkar fake mat bolo. Natural body saalon mein banti hai.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 3
+Sources: Kouri et al., Clin J Sport Med 1995; Pope et al., Endocrine Reviews 2014.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #NattyOrNot #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-4-dil",
+      date: "2026-12-19",
+      video: "/social/reels/sp4-dil.mp4",
+      theme: "Steroid Aur Dil: Andar Kya Hota Hai? ❤️",
+      body: `Steroid Aur Dil: Andar Kya Hota Hai? ❤️
+
+Circulation 2017 study: purane users mein dil ki pump karne ki taakat kam aur naliyon mein plaque zyada. Seene mein dard ya saans phoole toh turant doctor.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 4
+Sources: Baggish et al., Circulation 2017; Pope et al., Endocrine Reviews 2014.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #HeartHealth #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-5-liver-tablet",
+      date: "2026-12-21",
+      video: "/social/reels/sp5-liver-tablet.mp4",
+      theme: "Steroid Ki Goli Injection Se Safe Hai? Liver Ka Sach 🫀",
+      body: `Steroid Ki Goli Injection Se Safe Hai? Liver Ka Sach 🫀
+
+Muh se li jaane waali steroid goliyan liver par bhaari padti hain: peeliya aur kuch case reports mein tumour bhi. Aankh ya skin peeli ho toh turant doctor aur liver test.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 5
+Sources: NHS; Pope et al., Endocrine Reviews 2014; Horwitz et al., J Intern Med 2019.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #LiverHealth #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-6-hormone-wapas",
+      date: "2026-12-23",
+      video: "/social/reels/sp6-hormone-wapas.mp4",
+      theme: "Cycle Khatam, Hormone Wapas Normal? 🔄",
+      body: `Cycle Khatam, Hormone Wapas Normal? 🔄
+
+Denmark ki study: chhodne ke lagbhag dhaai saal baad bhi purane users mein se lagbhag 27 percent ka testosterone normal se neeche. Hormone aur sperm ki jaanch karao, doctor se ilaaj lo.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 6
+Sources: Rasmussen et al., PLoS One 2016; Pope et al., Endocrine Reviews 2014.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #Testosterone #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-7-dimaag",
+      date: "2026-12-25",
+      video: "/social/reels/sp7-dimaag.mp4",
+      theme: "Roid Rage Aur Steroid Ki Lat: Sach Kya Hai? 🧠",
+      body: `Roid Rage Aur Steroid Ki Lat: Sach Kya Hai? 🧠
+
+Gussa, mood swings aur lagbhag teen mein se ek user mein dependence. Muscle dysmorphia kya hai. Khud ko nuksaan ke khayal aayein toh ise emergency samjho aur turant madad lo.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 7
+Sources: NHS; Pope et al., Endocrine Reviews 2014.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #MentalHealth #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-8-nakli",
+      date: "2026-12-27",
+      video: "/social/reels/sp8-nakli.mp4",
+      theme: "Black Market Steroid: Label Par Kuch, Andar Kuch ⚠️",
+      body: `Black Market Steroid: Label Par Kuch, Andar Kuch ⚠️
+
+2022 review: lab tests mein average 36 percent nakli aur 37 percent ghatiya. Share ki gayi sui se hepatitis B, C aur HIV. Kabhi inject kiya hai toh test karao.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 8
+Sources: Magnolini et al., BMC Public Health 2022; NHS.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #FakeSteroids #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-9-sarms",
+      date: "2026-12-29",
+      video: "/social/reels/sp9-sarms.mp4",
+      theme: "SARMs Safe Hain? Naya Naam, Purana Khatra 💊",
+      body: `SARMs Safe Hain? Naya Naam, Purana Khatra 💊
+
+SARMs kahin bhi dawa ke roop mein manzoor nahi. JAMA 2017: online kharide 44 products mein sirf 52 percent mein SARM mila. Liver injury ke case report bhi.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 9
+Sources: Van Wagoner et al., JAMA 2017; US FDA; Pope et al., Endocrine Reviews 2014.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #SARMs #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-10-peptides",
+      date: "2026-12-31",
+      video: "/social/reels/sp10-peptides.mp4",
+      theme: "BPC 157 'Healing Peptide': Saboot Kya Kehta Hai? 🔬",
+      body: `BPC 157 'Healing Peptide': Saboot Kya Kehta Hai? 🔬
+
+2025 review: BPC 157 par 36 studies, 35 jaanwaron ya lab dish par, sirf ek insaanon par. Sport mein banned. Chot ho toh sports doctor ya physiotherapist.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 10
+Sources: BPC-157 in orthopaedic sports medicine: a systematic review, HSS Journal 2025; WADA Prohibited List 2026.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #Peptides #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-11-gh",
+      date: "2027-01-02",
+      video: "/social/reels/sp11-gh.mp4",
+      theme: "Growth Hormone Aur 'GH Pill' MK 677: Sach 📈",
+      body: `Growth Hormone Aur 'GH Pill' MK 677: Sach 📈
+
+Badon mein height nahi badhti, extra GH se taakat ka saboot kamzor. Zyada GH se sugar aur BP. MK 677 ne trial mein blood sugar badhaaya. Sport mein banned.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 11
+Sources: Growth hormone, Mol Cell Endocrinol 2017; Nass et al., Ann Intern Med 2008; WADA Prohibited List 2026.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #GrowthHormone #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  {
+    ...tipsReel({
+      id: "reel-steroid-12-ab-kya-karein",
+      date: "2027-01-04",
+      video: "/social/reels/sp12-ab-kya-karein.mp4",
+      theme: "Steroid Le Chuke Ho? Ab Kya Karein 🩺",
+      body: `Steroid Le Chuke Ho? Ab Kya Karein 🩺
+
+Doctor ko sach batao, basic jaanch karao (BP, lipid, liver, kidney, blood count, hormone), dawa khud se shuru ya band mat karo, mood down ho toh mental health support lo.
+
+Sirf education. Koi dose, cycle, brand ya source hum nahi batate. Steroid ya hormone le chuke ho toh doctor se khul kar baat karo aur jaanch karao.
+
+Steroid Ka Sach · EP 12
+Sources: Bhasin et al., JCEM 2018; NHS; Pope et al., Endocrine Reviews 2014.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#SteroidKaSach #FitnessMyths #GymTruth #SteroidHelp #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "midday",
+  },
+  // Lab Ke Andar EP 5-7 (same thread): every 2 days in the evening slot.
+  {
+    ...tipsReel({
+      id: "reel-lab-thyroid",
+      date: "2026-12-05",
+      video: "/social/reels/lab-thyroid.mp4",
+      theme: "Thyroid Report: TSH Ulta Kyun Chalta Hai? 🦋",
+      body: `Thyroid Report: TSH Ulta Kyun Chalta Hai? 🦋
+
+Thyroid T4 aur T3 banaati hai, aur dimaag TSH se order deta hai. Ulta khel yaad rakho: thyroid sust ho toh TSH badhta hai, tez ho toh TSH girta hai. Bharat ke 8 shehron ki study mein lagbhag har dasvein vayask ko sust thyroid mila, aurton mein kai guna zyada.
+
+Gym waalon ke liye: baal aur skin ke kai supplements mein biotin hota hai, jo thyroid test ka number galat dikha sakta hai. Lab aur doctor ko zaroor batao. Fat ghataane ke liye thyroid ki goli kabhi mat lo, aur chal rahi dawa khud se band ya kam mat karo. Report doctor ko dikhao.
+
+Lab Ke Andar · EP 5
+Sources: Unnikrishnan et al., Indian J Endocrinol Metab 2013; US FDA biotin safety communication (2019); NIDDK, hypothyroidism and hyperthyroidism; MedlinePlus, TSH test.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#Thyroid #TSH #ThyroidTest #BloodTest #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },
+  {
+    ...tipsReel({
+      id: "reel-lab-vitamin-d-b12",
+      date: "2026-12-07",
+      video: "/social/reels/lab-vitamin-d-b12.mp4",
+      theme: "Vitamin D Aur B12 Ki Report Kaise Padhein? ☀️",
+      body: `Vitamin D Aur B12 Ki Report Kaise Padhein? ☀️
+
+Vitamin D zyaadatar dhoop se banta hai aur calcium sokhne mein madad karta hai. Test ka naam 25 hydroxy vitamin D hai, aur aam taur par 20 ng/mL se kam ko kami maana jaata hai. B12 nason aur laal khoon ke cells ke liye zaroori hai, aur doodh, dahi, paneer, ande, machhli aur meat mein milta hai.
+
+Badi dose ke sachet khud se baar baar mat lo: zyada vitamin D se khoon mein calcium badhta hai, jo kidney ko nuksaan kar sakta hai. Sugar ki dawa metformin ya lambe samay tak acidity ki dawa se B12 kam ho sakta hai, doctor se baat karo. Dose aur tareeka doctor tay karega.
+
+Lab Ke Andar · EP 6
+Sources: NIH Office of Dietary Supplements, vitamin D and vitamin B12 fact sheets; Institute of Medicine, Dietary Reference Intakes for Calcium and Vitamin D (2011); Aparna et al., J Family Med Prim Care 2018.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#VitaminD #VitaminB12 #BloodTest #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },
+  {
+    ...tipsReel({
+      id: "reel-lab-liver-lft",
+      date: "2026-12-09",
+      video: "/social/reels/lab-liver-lft.mp4",
+      theme: "LFT Report: Liver Ke Test Kaise Padhein? 🧪",
+      body: `LFT Report: Liver Ke Test Kaise Padhein? 🧪
+
+ALT aur AST liver ke cells ke andar rehte hain; cells ko chot lage toh ye khoon mein badh jaate hain. Bilirubin badhe toh piliya ho sakta hai, aur albumin batata hai ki liver kitna achha kaam kar raha hai. Ek bade review mein Bharat ke lagbhag 39% vayaskon mein fatty liver mila, aur enzymes normal hon phir bhi fatty liver ho sakta hai.
+
+Gym waalon ke liye: heavy workout se ALT aur AST kuch din badh sakte hain, test se pehle doctor ko routine batao. Bina label waale supplements ya steroids liver ko seedha nuksaan kar sakte hain. Koi dawa ya kaadha khud se shuru mat karo, report doctor ko dikhao.
+
+Lab Ke Andar · EP 7
+Sources: MedlinePlus, liver function tests; Shalimar et al., J Clin Exp Hepatol 2022; AASLD practice guidance on fatty liver disease (2023); Pettersson et al. 2008, Br J Clin Pharmacol; NIH LiverTox.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#LFT #LiverHealth #FattyLiver #BloodTest #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },
+  {
+    ...tipsReel({
+      id: "reel-lab-kidney-kft",
+      date: "2026-12-11",
+      video: "/social/reels/lab-kidney-kft.mp4",
+      theme: "KFT Report: Kidney Ke Test Kaise Padhein? 🧪",
+      body: `KFT Report: Kidney Ke Test Kaise Padhein? 🧪
+
+Do mutthi jitni kidney roz lagbhag 140 litre khoon saaf karti hain. Report mein creatinine muscle se banne waala kachra hai, aur isi se eGFR nikalta hai, yaani kidney ki safaai ki speed. eGFR 3 mahine tak 60 se neeche rahe, toh doctor ise kidney ki bimari maante hain.
+
+Gym waalon ke liye: zyada muscle, heavy workout aur creatine supplement se creatinine thoda badh sakta hai, bina kidney kharaab hue. Isliye test se pehle doctor ko batao. Bharat mein kidney ki bimari ki sabse badi wajah sugar aur high BP hain. Dard ki goli baar baar khud se lena bhi kidney ko nuksaan kar sakta hai. Report doctor ko dikhao.
+
+Lab Ke Andar · EP 8
+Sources: NIDDK, your kidneys and how they work; KDIGO CKD guideline 2012; MedlinePlus, creatinine and BUN tests; Kreider et al., ISSN creatine position stand 2017; Rajapurkar et al., BMC Nephrology 2012; National Kidney Foundation, painkillers and kidneys.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#KidneyHealth #KFT #Creatinine #BloodTest #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },
+  {
+    ...tipsReel({
+      id: "reel-lab-iron-ferritin",
+      date: "2026-12-13",
+      video: "/social/reels/lab-iron-ferritin.mp4",
+      theme: "Iron Aur Ferritin: Thakaan Ki Chhupi Wajah? 🧪",
+      body: `Iron Aur Ferritin: Thakaan Ki Chhupi Wajah? 🧪
+
+Haemoglobin theek ho phir bhi thakaan ho sakti hai, kyunki iron ka store pehle khaali hota hai. Ferritin isi store ka number hai. WHO ke hisaab se swasth vayaskon mein ferritin 15 µg/L se kam ho toh iron store khaali maana jaata hai.
+
+Par bukhaar, infection ya sujan mein ferritin upar chala jaata hai, chaahe iron kam ho. Isliye doctor ise CRP ke saath dekhte hain. Chana, rajma, hari sabzi aur ande iron dete hain; nimbu saath ho toh achha, chai khaane ke turant baad nahi. Iron ki goli khud se shuru mat karo, zyada iron bhi nuksaan karta hai. Report doctor ko dikhao.
+
+Lab Ke Andar · EP 9
+Sources: WHO guideline on ferritin concentrations (2020); MedlinePlus, iron tests; NIH Office of Dietary Supplements, iron fact sheet.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#Iron #Ferritin #Anaemia #BloodTest #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },
+  {
+    ...tipsReel({
+      id: "reel-lab-urine-test",
+      date: "2026-12-15",
+      video: "/social/reels/lab-urine-test.mp4",
+      theme: "Urine Test Report Kaise Padhein? 🧪",
+      body: `Urine Test Report Kaise Padhein? 🧪
+
+Ek chhoti si shishi peshaab, aur lab teen tarah se jaanch karti hai: aankh se rang dekh kar, strip se, aur microscope se. Strip sugar, protein, khoon aur infection ke nishaan dikhaati hai. Microscope mein pus cells zyada hon toh aksar infection ka shak hota hai.
+
+Sahi sample ke liye subah ka pehla peshaab lo, pehle thodi dhaar chhod do, phir beech ki dhaar shishi mein. Periods ke dinon mein test ho toh lab ko batao. Gym alert: bahut heavy workout ke baad peshaab cola jaisa gehra ho aur muscles mein tez dard ho, toh turant doctor ke paas jao. Antibiotic khud se mat lo.
+
+Lab Ke Andar · EP 10
+Sources: MedlinePlus, urinalysis; MedlinePlus, protein in urine and glucose in urine; MedlinePlus, rhabdomyolysis.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#UrineTest #Urinalysis #BloodTest #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },
+  {
+    ...tipsReel({
+      id: "reel-lab-crp-uric-acid",
+      date: "2026-12-17",
+      video: "/social/reels/lab-crp-uric-acid.mp4",
+      theme: "CRP Aur Uric Acid Report Kaise Padhein? 🧪",
+      body: `CRP Aur Uric Acid Report Kaise Padhein? 🧪
+
+CRP liver banaata hai jab shareer mein sujan ya infection ho. Ye batata hai ki aag hai, par kahan hai ye nahi batata. Bukhaar, chot ya ek din pehle bahut heavy workout se bhi CRP badh sakta hai.
+
+Uric acid zyada ho toh jodon mein suee jaise crystals ban sakte hain, jise gout kehte hain. Sharaab, khaas kar beer, meethe drinks aur bahut zyada red meat ise badhaate hain. Uric acid thoda zyada ho par dard na ho, toh har baar dawa ki zaroorat nahi hoti; ye faisla doctor karega. Jodon mein achaanak tez dard aur sujan ho toh khud se painkiller mat lo, doctor ko dikhao.
+
+Lab Ke Andar · EP 11
+Sources: MedlinePlus, CRP test and uric acid test; Pearson et al., AHA/CDC statement, Circulation 2003; Kasapis & Thompson, JACC 2005; NIAMS, gout; American College of Rheumatology gout guideline 2020.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#CRP #UricAcid #Gout #BloodTest #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
+    }),
+    slot: "evening",
+  },
+  {
+    ...tipsReel({
+      id: "reel-lab-full-report",
+      date: "2026-12-19",
+      video: "/social/reels/lab-full-report.mp4",
+      theme: "Blood Report Kaise Padhein: Range, Trend Aur Doctor 🧪",
+      body: `Blood Report Kaise Padhein: Range, Trend Aur Doctor 🧪
+
+Har number ke saath ek range likhi hoti hai, aur ye range har lab mein alag hoti hai. Range swasth logon ke beech ke 95% se banti hai, isliye har 20 mein se ek swasth insaan bhi range se bahar aa sakta hai. Bahar matlab bimaar nahi.
+
+Khaali pet, paani, neend aur workout, sab report badal sakte hain. Biotin jaise supplements kuch test bigaad sakte hain, isliye doctor ko poori list batao. Ek report se zyada, purani report ke saath trend dekhna kaam ka hai. Report khud samajhne ke liye hai, ilaaj khud karne ke liye nahi. Lab Ke Andar series yahin poori hoti hai.
+
+Lab Ke Andar · EP 12
+Sources: MedlinePlus, how to understand your lab results; US FDA safety communication on biotin (2019).
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+      tags: "#BloodTest #LabReport #HealthCheckup #LabKeAndar #RoyalFitnessClub #NoidaGym #Sector93Noida",
     }),
     slot: "evening",
   },
