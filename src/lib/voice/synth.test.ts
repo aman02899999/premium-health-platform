@@ -78,6 +78,34 @@ describe("narrate", () => {
     expect(await readFile(join(e.TTS_CACHE_DIR, usage), "utf8")).toBe("6");
   }, 30_000);
 
+  it("counts failed provider attempts before falling back and cannot exceed the local budget", async () => {
+    const e = await env({ TTS_DAILY_CHAR_LIMIT: "5" });
+    const bad = engine("bad", "fail");
+    const good = engine("good");
+    const r = await narrate(["Hello"], { lang: "en-IN" }, e, [bad.p, good.p]);
+    expect(r).toEqual({ error: expect.stringContaining("Daily speech budget reached") });
+    expect(bad.seen).toHaveLength(1);
+    expect(good.seen).toHaveLength(0);
+  });
+
+  it("serializes concurrent budget reservations within a process", async () => {
+    const e = await env({ TTS_DAILY_CHAR_LIMIT: "5" });
+    const { p, seen } = engine("a", "fail");
+    await Promise.all([
+      narrate(["Hello"], { lang: "en-IN" }, e, [p]),
+      narrate(["World"], { lang: "en-IN" }, e, [p]),
+    ]);
+    expect(seen).toHaveLength(1);
+  });
+
+  it("fails closed for invalid budget configuration", async () => {
+    const { p, seen } = engine("a");
+    for (const limit of ["NaN", "Infinity", "-1", "1.5"]) {
+      expect(await narrate(["Hello"], { lang: "en-IN" }, await env({ TTS_DAILY_CHAR_LIMIT: limit }), [p])).toEqual({ error: "Invalid TTS_DAILY_CHAR_LIMIT" });
+    }
+    expect(seen).toHaveLength(0);
+  });
+
   it("reports an error instead of throwing when nothing is switched on", async () => {
     expect(await narrate(["Hi."], { lang: "en-IN" }, await env())).toEqual({ error: expect.stringContaining("TTS_PROVIDERS") });
   });
