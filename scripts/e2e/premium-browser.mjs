@@ -97,11 +97,14 @@ try {
     height:image.getBoundingClientRect().height,
     ratio:image.naturalWidth/image.naturalHeight,
     viewport:document.documentElement.clientWidth,
+    top:image.getBoundingClientRect().top,
+    headerBottom:document.querySelector("header").getBoundingClientRect().bottom,
     bottom:image.getBoundingClientRect().bottom,
     headingTop:image.closest("section").querySelector("h1").getBoundingClientRect().top,
    }));
    assert.equal(photo.width,photo.viewport,"Mobile hero should span the viewport");
    assert.ok(Math.abs(photo.height-photo.width/photo.ratio)<1,"Mobile hero should retain the full image ratio");
+   assert.ok(photo.top>=photo.headerBottom-1,"Mobile header should not cover the hero image");
    assert.ok(photo.headingTop>=photo.bottom,"Mobile headline should sit below the image");
   }
   if(screenshotDir){

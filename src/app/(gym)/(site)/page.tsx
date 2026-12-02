@@ -86,7 +86,7 @@ export default async function HomePage() {
 
       {/* ---------- HERO ---------- */}
       {/* The lightweight hero image loads independently of the interactive studio. */}
-      <section aria-label="Royal Fitness Club" className="relative isolate min-h-[100svh] overflow-hidden bg-[#080f1a]">
+      <section data-home-hero aria-label="Royal Fitness Club" className="relative isolate min-h-[100svh] overflow-hidden bg-[#080f1a]">
         <div className={`relative max-lg:[&>img]:h-auto lg:absolute lg:inset-y-0 lg:right-0 lg:-z-20 ${conceptHero ? "lg:w-full" : "lg:w-[66%]"}`}>
           <SmartImage src={heroImage} alt={founderHero ? `${founder}, founder and head coach, training at ${b.name}` : ""} priority sizes={conceptHero ? "100vw" : "(min-width: 1024px) 66vw, 100vw"} className={`rfc-cinematic-photo ${conceptHero ? "lg:object-right" : "object-[center_25%] saturate-[.85] contrast-[1.08]"}`} />
         </div>

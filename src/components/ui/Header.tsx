@@ -71,7 +71,7 @@ export function Header({ name, phoneHref, announcement, storeOpen }: { name: str
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <header className="fixed inset-x-0 top-0 z-50 max-lg:[&:has(+main>[data-home-hero])]:sticky">
       {announcement && (
         <div
           className={`announce-bar overflow-hidden border-b border-[#e5c78b]/20 bg-gradient-to-r from-[#111c2a] via-[#3e3324] to-[#111c2a] text-center text-xs font-semibold text-white transition-all duration-300 ${
