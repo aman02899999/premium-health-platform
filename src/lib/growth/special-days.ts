@@ -405,6 +405,28 @@ Visuals aur voice AI se banaye gaye hain.
 ${EDU}`,
     tags: "#Anda #Egg #Protein #FitnessFacts #RoyalFitnessClub #NoidaGym #Sector93Noida",
   }),
+  // Paracetamol 3D Reel "BODY KE ANDAR · EP 2" (same thread as the egg Reel). Owner said "Post it" 2 Dec;
+  // 30 Nov had passed and odd-date evenings are the lab series, so 2 Dec evening.
+  tipsReel({
+    id: "reel-paracetamol-goli-andar",
+    date: "2026-12-02",
+    slot: "evening",
+    video: "/social/reels/paracetamol-goli-andar.mp4",
+    theme: "Paracetamol ki goli andar jaakar kya karti hai",
+    body: `Bukhaar mein Dolo 650 jaisi paracetamol ki goli kha li... par andar jaakar ye karti kya hai? 💊🧠
+
+👉 Chhoti aant se khoon mein, phir dimaag ke "thermostat" tak
+👉 Liver ise saaf karta hai, aur glutathione naam ka bodyguard zehreele by-product (NAPQI) ko bekaar karta hai
+👉 Zyada dose par ye bodyguard khatam ho jaata hai, aur liver ko nuksaan ho sakta hai
+👉 Sardi-zukaam ki kai dawaon mein bhi paracetamol hota hai, double dose se bacho
+
+Dose hamesha label ya doctor ki salah ke hisaab se. Galti se zyada kha li toh turant doctor ya emergency jao, chahe theek lag raha ho.
+
+Sources: NHS, Paracetamol for adults; StatPearls (NCBI): Acetaminophen, and Acetaminophen Toxicity.
+Visuals aur voice AI se banaye gaye hain.
+${EDU}`,
+    tags: "#Paracetamol #Dolo650 #BodyKeAndar #HealthEducation #LiverHealth #RoyalFitnessClub #NoidaGym",
+  }),
   tipsReel({
     id: "reel-desi-habit-walk",
     date: "2026-11-27",
