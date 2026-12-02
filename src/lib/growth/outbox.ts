@@ -38,9 +38,9 @@ export async function enqueue(drafts: Draft[]): Promise<number> {
   let added = 0;
   for (const d of drafts) {
     const { rowCount } = await pool.query(
-      `insert into public.message_outbox (channel, to_address, to_name, kind, body, template, params, dedupe_key, subject, attachment, link_code, link_url)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) on conflict (dedupe_key) do nothing`,
-      [d.channel, d.to, d.toName.slice(0, 80), d.kind, d.body.slice(0, 6000), d.template, JSON.stringify(d.params), d.dedupeKey, d.subject?.slice(0, 200) ?? null, d.attachment ?? null, d.link?.code ?? null, d.link?.url.slice(0, 1000) ?? null],
+      `insert into public.message_outbox (channel, to_address, to_name, kind, body, template, params, dedupe_key, subject, attachment, link_code, link_url, campaign_variant)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) on conflict (dedupe_key) do nothing`,
+      [d.channel, d.to, d.toName.slice(0, 80), d.kind, d.body.slice(0, 6000), d.template, JSON.stringify(d.params), d.dedupeKey, d.subject?.slice(0, 200) ?? null, d.attachment ?? null, d.link?.code ?? null, d.link?.url.slice(0, 1000) ?? null, d.campaignVariant ?? null],
     );
     added += rowCount ?? 0;
   }
