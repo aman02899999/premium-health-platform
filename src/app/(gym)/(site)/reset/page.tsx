@@ -27,20 +27,21 @@ const STATS = [
 const PARTS = [
   { icon: BookOpenText, name: "Understand", chapters: DESI_RESET.chapters.slice(0, 3), note: "Indian waist cut-offs, how fat loss works, your starting numbers and the blood tests to ask your doctor about." },
   { icon: Soup, name: "Eat", chapters: DESI_RESET.chapters.slice(3, 8), note: "The Desi Plate, protein from dal, paneer, soya and eggs, calorie swaps, steady blood sugar, and a full week of meals." },
-  { icon: Dumbbell, name: "Move", chapters: DESI_RESET.chapters.slice(8, 11), note: "Three phases of strength training with gym and home versions, a step plan, and sleep and stress basics." },
-  { icon: ClipboardList, name: "Track", chapters: DESI_RESET.chapters.slice(11), note: "A weekly check-in sheet, a plateau fixer, red flags that mean see a doctor, myths, and life after Week 12." },
+  { icon: Dumbbell, name: "Move", chapters: DESI_RESET.chapters.slice(8, 12), note: "Three phases of strength training with gym and home versions, a page for each of the 20 exercises with start and finish drawings and a muscle map, a step plan, and sleep and stress basics." },
+  { icon: ClipboardList, name: "Track", chapters: DESI_RESET.chapters.slice(12), note: "A week-by-week results roadmap with checkpoints at Weeks 4, 8 and 12, a scorecard, a plateau fixer, red flags that mean see a doctor, myths, and life after Week 12." },
 ];
 
 const PAGES = [
   { src: "/reset/page-1.webp", alt: "Contents page of The 12-Week Desi Reset" },
   { src: "/reset/page-2.webp", alt: "Chapter 1 page with a chart of abdominal obesity in India" },
   { src: "/reset/page-3.webp", alt: "The Desi Plate Method chapter opening" },
-  { src: "/reset/page-4.webp", alt: "Training plan page with RPE table and Phase 1 workouts" },
-  { src: "/reset/page-5.webp", alt: "The 12-week tracker sheet" },
+  { src: "/reset/page-4.webp", alt: "Muscle map of the main muscle groups on a 3D anatomical model" },
+  { src: "/reset/page-5.webp", alt: "Goblet squat page with start and finish drawings and the muscles it works" },
+  { src: "/reset/page-6.webp", alt: "The 12-week results roadmap with three checkpoints" },
 ];
 
 const FAQS = [
-  { q: "What exactly do I get for ₹999?", a: `A ${DESI_RESET.pages}-page PDF workbook: 15 chapters, 16 charts and illustrations, a 7-day desi meal plan, a 12-week strength plan with gym and home versions, trackers, a glossary and 25 cited sources. You download it straight after paying, from a link that stays active for a year.` },
+  { q: "What exactly do I get for ₹999?", a: `A ${DESI_RESET.pages}-page PDF workbook: 17 chapters, a 7-day desi meal plan, a 12-week strength plan with gym and home versions, an illustrated page for each of the 20 exercises (start and finish drawings plus a real-anatomy muscle map), a results roadmap with checkpoints, trackers, a glossary and 25 cited sources. You download it straight after paying, from a link that stays active for a year.` },
   { q: "I'm vegetarian. Will this work for me?", a: "Yes. The meal plan is vegetarian by default, with egg and non-veg swaps. The protein chapter shows how to reach your target with dal, paneer, soya, curd and other everyday foods." },
   { q: "Do I need a gym?", a: "No. Every exercise has a home version that uses a chair, a backpack, a towel or water buckets. If you train at a gym, use the gym versions." },
   { q: "I have diabetes or take medicine. Can I follow it?", a: "Show the plan to your doctor first. Eating less and walking more can change how much medicine you need, especially for diabetes and blood pressure, and only your doctor can adjust that. The book explains which signs mean you should stop and get help." },
@@ -54,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const c = await getContent();
   return pageMeta(c, {
     title: "The 12-Week Desi Reset: Belly Fat & Blood Sugar Plan (PDF)",
-    description: `A ${DESI_RESET.pages}-page plan to lose belly fat, protect your blood sugar and get stronger, built for Indian food and Indian bodies. Desi meal plan, gym + home workouts, trackers, 25 cited sources. ${rupees(DESI_RESET.price)}.`,
+    description: `A ${DESI_RESET.pages}-page plan to lose belly fat, protect your blood sugar and get stronger, built for Indian food and Indian bodies. Desi meal plan, gym + home workouts with 20 illustrated moves, results roadmap, 25 cited sources. ${rupees(DESI_RESET.price)}.`,
     path: "/reset",
   });
 }
@@ -85,7 +86,7 @@ export default async function ResetPage() {
             </h1>
             <p className="mt-4 text-lg text-white/75">Lose belly fat, protect your blood sugar and get stronger, with a plan built around Indian food, Indian bodies and Indian family life.</p>
             <ul className="mt-6 space-y-2 text-white/80">
-              {["Ghar ka khana, not imported diet food: a 7-day desi meal plan", "12-week strength plan for the gym or your living room", "Weekly tracker and a plateau fixer for when the scale stops moving", `${DESI_RESET.pages} pages · 16 charts · glossary · 25 cited sources`].map((x) => (
+              {["Ghar ka khana, not imported diet food: a 7-day desi meal plan", "12-week strength plan with 20 illustrated moves and muscle maps", "Results roadmap with checkpoints at Weeks 4, 8 and 12", `${DESI_RESET.pages} pages · 38 figures · glossary · 25 cited sources`].map((x) => (
                 <li key={x} className="flex gap-2">
                   <Check className="mt-1 h-4 w-4 flex-none text-emerald-400" aria-hidden /> {x}
                 </li>
@@ -166,6 +167,9 @@ export default async function ResetPage() {
             <Image key={p.src} src={p.src} alt={p.alt} width={280} height={397} className="w-48 flex-none snap-start rounded-lg bg-white shadow-lg sm:w-56" />
           ))}
         </div>
+        <p className="mt-2 text-xs text-white/45">
+          Exercise drawings: Everkinetic, <a href="https://creativecommons.org/licenses/by-sa/4.0/" className="underline" rel="license noopener" target="_blank">CC BY-SA 4.0</a>. Muscle maps rendered from Z-Anatomy / BodyParts3D, CC BY-SA 4.0.
+        </p>
       </section>
 
       {/* Fit */}

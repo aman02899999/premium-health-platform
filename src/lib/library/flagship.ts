@@ -14,12 +14,12 @@ export const DESI_RESET: Book = {
   label: "Flagship Programme",
   benefits: [
     "A desi plate system and 7 days of Indian meals",
-    "A 12-week strength plan for the gym or home",
-    "Trackers, a plateau fixer and 25 cited sources",
+    "A 12-week strength plan with 20 illustrated moves",
+    "A results roadmap, trackers and 25 cited sources",
   ],
   tier: "programme",
   price: 999,
-  pages: 69,
+  pages: 98,
   chapters: [
     "Why Your Waist Matters More Than Your Weight",
     "How Fat Loss Actually Works",
@@ -30,15 +30,17 @@ export const DESI_RESET: Book = {
     "Eating for Steady Blood Sugar",
     "Seven Days of Desi Meals",
     "The 12-Week Training Plan",
+    "The Exercise Library: 20 Moves, Muscle by Muscle",
     "Steps: The Fat Loss Habit Nobody Talks About",
     "Sleep, Stress and Fat Loss",
+    "Your 12-Week Results Roadmap",
     "The 12-Week Tracker",
     "Safety First: When to See a Doctor",
     "Myths That Keep Indians Stuck",
     "After Week 12: Keep It for Life",
   ],
   blurb:
-    "About 40% of Indian women and 12% of Indian men carry too much fat around the waist, and 136 million Indians have prediabetes. This 69-page workbook is the system Royal Fitness Club uses to tackle both: a desi plate method, protein from everyday Indian food, a 12-week strength plan with gym and home versions, daily walking, sleep, and a weekly tracker that tells you what to change when progress stalls.",
+    "About 40% of Indian women and 12% of Indian men carry too much fat around the waist, and 136 million Indians have prediabetes. This 98-page workbook is the system Royal Fitness Club uses to tackle both: a desi plate method, protein from everyday Indian food, a 12-week strength plan with gym and home versions, an illustrated page for each of its 20 exercises with real-anatomy muscle maps, a results roadmap with three checkpoints, and a weekly tracker that tells you what to change when progress stalls.",
   sensitive: true,
 };
 
