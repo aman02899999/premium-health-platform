@@ -175,6 +175,8 @@ describe("special-day posts", () => {
     expect(specialReel("2026-12-19", "evening")?.id).toBe("reel-lab-full-report");
     expect(specialReel("2026-11-29", "midday")?.id).toBe("reel-desi-habit-paani");
     expect(specialReel("2026-11-28", "evening")?.id).toBe("reel-egg-andar-ka-safar"); // egg Reel fills the gap
+    expect(specialReel("2026-12-02", "evening")?.id).toBe("reel-paracetamol-goli-andar");
+    expect(specialReel("2026-12-02", "midday")?.id).toBe("reel-supp-mass-gainer");
   });
 
   it("Steroid Ka Sach: 12 midday Reels every second day from 13 Dec, education only, no product at the end", () => {
