@@ -307,6 +307,25 @@ export async function dispatch(
           continue;
         }
       }
+      // A queued lead sequence can become stale between scheduling and dispatch.
+      // Check the originating lead again; receipts and unrelated campaigns are unaffected.
+      if (m.channel === "email" && /^nurture-(membership|pt|diet)-\d+:/.test(m.dedupe_key)) {
+        const { rowCount } = await client.query(
+          `select 1 from public.leads l where l.id::text = split_part($1, ':', 2)
+             and l.marketing_consent_at is not null and l.status in ('new', 'contacted')
+             and lower(trim(l.email)) = lower(trim($2))
+             and not exists (select 1 from public.diet_orders o where o.status = 'paid'
+               and (o.phone = right(regexp_replace(l.phone, '\\D', '', 'g'), 10) or lower(o.email) = lower(l.email)))
+             and not (l.interest <> 'diet' and exists (select 1 from public.members m
+               where m.phone = right(regexp_replace(l.phone, '\\D', '', 'g'), 10) or lower(m.email) = lower(l.email)))`,
+          [m.dedupe_key, m.to_address],
+        );
+        if (!rowCount) {
+          await client.query(`update public.message_outbox set status = 'cancelled', last_error = 'Lead sequence no longer eligible' where id = $1`, [m.id]);
+          await client.query("commit");
+          continue;
+        }
+      }
       const r = await sendOne(m).catch((err: Error): SendResult => ({ ok: false, error: err.message.slice(0, 300), retry: true }));
       if (r.ok) {
         // The provider's message id matches later delivery, read and click reports to this row.
