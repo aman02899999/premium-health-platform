@@ -302,6 +302,45 @@ function Composer({ data, segment, setSegment, onDone }: { data: Data; segment: 
   );
 }
 
+function ExperimentBoard({ campaigns }: { campaigns: CampaignRow[] }) {
+  const experiments = campaigns.filter(c => c.experiment && c.experiment.length > 0);
+  if (!experiments.length) return null;
+  return (
+    <section className={card} aria-labelledby="experiment-results-title">
+      <h2 id="experiment-results-title" className="font-display text-lg">A/B experiment results</h2>
+      <p className="mt-1 text-xs text-white/65">Message-level results across all recorded runs. Click and delivery rates use sent messages as their denominator. Repeated sends to the same address are not independent observations.</p>
+      <div className="mt-3 grid gap-3">
+        {experiments.map(c => (
+          <article key={c.id} className="rounded-xl border border-white/10 p-3">
+            <h3 className="font-semibold">{c.name}</h3>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              {c.experiment?.map(v => (
+                <div key={v.variant} className="rounded-lg bg-white/5 p-3">
+                  <h4 className="text-sm font-semibold">Variant {v.variant}</h4>
+                  <dl className="mt-2 space-y-1.5 text-sm">
+                    <div className="flex justify-between gap-2"><dt>Queued total</dt><dd>{v.queued}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Sent</dt><dd>{v.sent}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Delivered</dt><dd>{rate(v.delivered, v.sent)}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Clicked</dt><dd>{rate(v.clicked, v.sent)}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Failed / bounced</dt><dd>{v.failed}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Pending</dt><dd>{v.pending}</dd></div>
+                    <div className="flex justify-between gap-2"><dt>Cancelled</dt><dd>{v.cancelled}</dd></div>
+                  </dl>
+                  {v.sent > 0 && <div className="mt-3">
+                    <p className="text-xs text-white/65">Click rate</p>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true"><div className={v.variant === "A" ? "h-full bg-emerald-400" : "h-full bg-sky-400"} style={{width: `${Math.min(100, Math.max(0, v.clicked / v.sent * 100))}%`}} /></div>
+                  </div>}
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-white/60">Descriptive results only. A higher observed click rate does not establish a statistical winner or higher sales. Failed includes provider failures after sending, so categories can overlap.</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Admin: the marketing audience (members, ex-members, imported contacts, leads) and campaigns to it. */
 export function AudienceApp() {
   const [data, setData] = useState<Data | null>(null);
@@ -403,6 +442,7 @@ export function AudienceApp() {
               <b>Meta ads</b> downloads a customer list for Ads Manager → Audiences → Create audience → Custom audience → Customer list. Show ads on Instagram and Facebook to these people, or to a lookalike audience of people like them.
             </p>
             <Composer data={data} segment={segment} setSegment={setSegment} onDone={load} />
+            <ExperimentBoard campaigns={data.campaigns} />
             <ImportCard onDone={load} />
             <section className={card}>
               <div className="flex flex-wrap items-center gap-2">
