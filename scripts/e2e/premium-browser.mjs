@@ -55,6 +55,21 @@ try {
   const rules=await robots.text();
   assert.match(rules,/Disallow:\s*\/admin/);
   assert.match(rules,/Disallow:\s*\/api\//);
+  const blockedPrefixes = Array.from(rules.matchAll(/^Disallow:\s*(\/\S*)$/gm), match => match[1]);
+  for (const loc of locs) {
+   const {pathname}=new URL(loc);
+   const blocked=blockedPrefixes.find(prefix=>pathname.startsWith(prefix));
+   assert.equal(blocked,undefined,`Sitemap lists ${pathname}, blocked by robots.txt rule ${blocked}`);
+  }
+  for (const entry of [home,hindi]){
+   const pathname=new URL(entry.loc).pathname;
+   const response=await page.goto(base+pathname,{waitUntil:"domcontentloaded"});
+   assert.equal(response?.status(),200,pathname);
+   assert.equal(new URL(page.url()).pathname,pathname);
+   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),entry.loc);
+   const robotsMeta=await page.locator('meta[name="robots"]').getAttribute("content");
+   assert.doesNotMatch(robotsMeta ?? "",/\bnoindex\b/i,pathname);
+  }
   assert.ok(rules.includes("Sitemap: "+new URL("/sitemap.xml",home.loc).href));
   assert.ok(rules.includes("Sitemap: "+new URL("/health/sitemap.xml",home.loc).href));
   console.log("Both XML sitemaps, reciprocal language alternates and crawler rules OK");
