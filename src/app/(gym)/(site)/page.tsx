@@ -14,6 +14,7 @@ import { PlanGrid } from "@/components/home/PlanGrid";
 import { PlanFinder } from "@/components/home/PlanFinder";
 import { razorpayConfigured } from "@/lib/payments/razorpay";
 import { Gallery3D } from "@/components/home/Gallery3D";
+import { DepthStory } from "@/components/home/DepthStory";
 import { LeadForm } from "@/components/home/LeadForm";
 import { FaqList, RatingBadge } from "@/components/home/Blocks";
 import { PROGRAM_GUIDES } from "@/lib/content/program-guides";
@@ -80,7 +81,7 @@ export default async function HomePage() {
       {/* Spotlight hero: the founder on the real gym floor, plus one CSS-3D offer card. No WebGL here,
           so phones paint the photo straight away (the old three.js dumbbell is no longer loaded on home). */}
       <section className="relative isolate min-h-[100svh] overflow-hidden">
-        <div className="absolute inset-x-0 top-0 -z-20 h-[62svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[58%]">
+        <div className="hero-depth-img absolute inset-x-0 top-0 -z-20 h-[62svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[58%]">
           <SmartImage src={heroImage} alt={`${founder}, founder and head coach, training at ${b.name}`} priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-[center_25%]" />
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--color-ink)_38%,rgba(6,17,28,.55)_62%,rgba(6,17,28,.15)_100%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_0%,var(--color-ink)_40%,rgba(6,17,28,.7)_56%,rgba(6,17,28,.1)_80%,rgba(6,17,28,.35)_100%)]" />
@@ -88,7 +89,7 @@ export default async function HomePage() {
         <span aria-hidden className="hero-93 pointer-events-none absolute -z-10 hidden select-none lg:block">93</span>
 
         <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-4 pb-16 pt-[44svh] sm:px-6 lg:justify-center lg:pb-24 lg:pt-40">
-          <div className="max-w-2xl">
+          <div className="hero-depth-copy max-w-2xl">
             <Reveal>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-black/40 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-brand backdrop-blur">
                 <MapPin className="h-3.5 w-3.5" /> {c.hero.eyebrow}
@@ -158,6 +159,10 @@ export default async function HomePage() {
           </Link>
         </p>
       </section>
+
+      {/* ---------- SCROLL THROUGH THE CLUB ---------- */}
+      {/* Real photos fly forward in 3D as you scroll. Pure CSS; a plain list without motion support. */}
+      <DepthStory />
 
       {/* ---------- PROGRAMS ---------- */}
       <section className="cv-auto mx-auto max-w-7xl px-4 py-16 sm:px-6">
