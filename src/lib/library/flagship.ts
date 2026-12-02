@@ -103,3 +103,12 @@ export const isFlagshipSlug = (slug: string) => FLAGSHIP_BOOKS.some((b) => b.slu
 
 /** Any PDF the shop sells: a library volume or a flagship programme. */
 export const isLibraryProductSlug = (slug: string) => isFlagshipSlug(slug) || BOOKS.some((b) => b.slug === slug);
+
+/** The coached version of Desi Muscle 16, sold after a call (payment link from admin, not the cart). */
+export const DESI_MUSCLE_COACHING = {
+  name: "Royal Muscle 16-Week Coaching",
+  price: 9999,
+  /** Book buyers get the book's price off. */
+  bookBuyerPrice: 9999 - DESI_MUSCLE_16.price,
+  weeks: 16,
+} as const;
