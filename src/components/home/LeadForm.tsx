@@ -95,7 +95,7 @@ export function LeadForm({ whatsapp, gymName, source = "website", hours = [], ad
   }
 
   return (
-    <form onSubmit={onSubmit} className="glass brand-border space-y-4 rounded-3xl p-6 sm:p-8">
+    <form onSubmit={onSubmit} data-funnel="lead" className="glass brand-border space-y-4 rounded-3xl p-6 sm:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block text-sm text-white/75">Your name *</span>

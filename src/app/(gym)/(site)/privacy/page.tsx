@@ -29,6 +29,7 @@ export default async function PrivacyPage() {
           <li>If you review a book: your rating, review text, the name you choose to show, and your city and country.</li>
           <li>Your WhatsApp messages to our business number, so we can reply and keep a record of the chat.</li>
           <li>Standard server logs (IP address, browser type) needed to run the site securely.</li>
+          <li>Anonymous visit counts: how many visits opened the prices, tapped Call or WhatsApp, or started the trial form each day. Only the daily totals are kept, with no cookie, name, number or address, so we can&apos;t tell who did what.</li>
         </ul>
         <p>
           Our calculators run entirely in your browser — the numbers you enter are never sent to us. If you use the Health Hub without signing in, your
