@@ -96,6 +96,9 @@ export const DESI_RESET_COACHING = {
   price: 7999,
   /** Book buyers get the book's price off. */
   bookBuyerPrice: 7999 - DESI_RESET.price,
+  /** In the gym in Sector 93: coaching plus gym membership for the whole programme. */
+  inGymPrice: 9999,
+  inGymBookBuyerPrice: 9999 - DESI_RESET.price,
   weeks: 12,
 } as const;
 
@@ -103,3 +106,15 @@ export const isFlagshipSlug = (slug: string) => FLAGSHIP_BOOKS.some((b) => b.slu
 
 /** Any PDF the shop sells: a library volume or a flagship programme. */
 export const isLibraryProductSlug = (slug: string) => isFlagshipSlug(slug) || BOOKS.some((b) => b.slug === slug);
+
+/** The coached version of Desi Muscle 16, sold after a call (payment link from admin, not the cart). */
+export const DESI_MUSCLE_COACHING = {
+  name: "Royal Muscle 16-Week Coaching",
+  price: 9999,
+  /** Book buyers get the book's price off. */
+  bookBuyerPrice: 9999 - DESI_MUSCLE_16.price,
+  /** In the gym in Sector 93: coaching plus gym membership for the whole programme. */
+  inGymPrice: 12999,
+  inGymBookBuyerPrice: 12999 - DESI_MUSCLE_16.price,
+  weeks: 16,
+} as const;

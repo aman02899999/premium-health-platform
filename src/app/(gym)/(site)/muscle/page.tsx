@@ -6,12 +6,12 @@ import { getContent } from "@/lib/content/store";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta } from "@/lib/seo";
 import { telHref, whatsappHref } from "@/lib/site";
 import { coverSrc } from "@/lib/library/catalog";
-import { DESI_MUSCLE_16 as BOOK } from "@/lib/library/flagship";
+import { DESI_MUSCLE_16 as BOOK, DESI_MUSCLE_COACHING as COACHING } from "@/lib/library/flagship";
 import { AddToCart } from "@/components/library/AddToCart";
 import { Book3D } from "@/components/library/Book3D";
 
-// Sales page for the Desi Muscle 16 programme PDF (₹999), bought through the library cart.
-// Coaching is offered by conversation only: no coaching price has been set for this programme.
+// Sales page for the Desi Muscle 16 programme PDF (₹999) and its coached version. The PDF is bought
+// through the library cart; coaching starts with a conversation and a payment link from the admin.
 
 export const revalidate = 86400; // 1 day: ISR writes are capped (see src/lib/isr-budget.test.ts)
 
@@ -47,6 +47,7 @@ const FAQS = [
   { q: "Do I need a mass gainer or supplements?", a: "No. A homemade shake of milk, banana, oats and peanut butter does the same job for much less money. The supplements chapter explains the few that have good evidence, what is a waste of money, and why you should never touch steroids or SARMs." },
   { q: "How much weight will I gain?", a: "We don't promise a number, because bodies differ. The book aims for a steady 0.25–0.5% of body weight a week, shows what a good and an excellent 16-week result usually look like, and tells you what to change at each checkpoint if you're behind." },
   { q: "I'm under 18, or I have a health condition. Can I follow it?", a: "Talk to your doctor first. Some thinness comes from thyroid problems, diabetes, TB, worms or digestive problems, and the book lists the warning signs. If you're under 18, don't use creatine, gainers or any muscle supplement without a doctor's advice." },
+  { q: "What's different in the coaching programme?", a: `The coaching is built on the same book, plus a personal plan, a weekly check-in, form checks and adjustments from Coach Aman Sharma and the Royal Fitness Club team for ${COACHING.weeks} weeks. Online it costs ${rupees(COACHING.price)}. In the gym in Sector 93 it costs ${rupees(COACHING.inGymPrice)}, which includes your gym membership for the whole programme. If you've bought the book, we take the ${rupees(BOOK.price)} off either price. Message or call us to start.` },
   { q: "Has a doctor reviewed it?", a: "Not yet. It is written from the published research listed in its Sources section, and its medical review is pending. Everyone who buys gets the reviewed edition free when it's ready." },
   { q: "Can I get a refund?", a: "It's a digital download, so we can't refund it once it has been downloaded. If the file is damaged or won't open, we'll send a working copy or refund you. Full details are in our refund policy." },
 ];
@@ -62,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MusclePage() {
   const c = await getContent();
-  const coachMsg = `Hi ${c.business.name}, I've seen Desi Muscle 16 and I'd like to know about coaching to gain muscle.`;
+  const coachMsg = `Hi ${c.business.name}, I'd like to know about the Desi Muscle 16 coaching programme.`;
   const jsonLd = [
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
@@ -203,11 +204,27 @@ export default async function MusclePage() {
         <div className="glass brand-border grid gap-8 rounded-3xl p-6 sm:p-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Want a coach in your corner?</p>
-            <h2 className="font-display mt-3 text-3xl text-white sm:text-4xl">Train it with Royal Fitness Club</h2>
-            <p className="mt-3 text-white/70">Coach Aman Sharma and the team can run this plan with you: in the gym in Sector 93, Noida, or online from anywhere. We set your calories and protein, check your form and adjust the plan as you grow.</p>
+            <h2 className="font-display mt-3 text-3xl text-white sm:text-4xl">{COACHING.name}</h2>
+            <p className="mt-3 text-white/70">The same plan, run with you for {COACHING.weeks} weeks by Coach Aman Sharma and the Royal Fitness Club team. In the gym in Sector 93, Noida, or online from anywhere.</p>
+            <ul className="mt-5 space-y-2 text-white/80">
+              {["The Desi Muscle 16 PDF, included", "Your calorie, protein and meal plan for your food, budget and appetite", "Your training plan set for your level, injuries and equipment", "A weekly check-in: we look at your weight, tape and lifts and adjust the plan", "Form checks on your main lifts"].map((x) => (
+                <li key={x} className="flex gap-2">
+                  <Check className="mt-1 h-4 w-4 flex-none text-emerald-400" aria-hidden /> {x}
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="flex flex-col justify-center rounded-2xl bg-white/5 p-6">
-            <p className="text-sm text-white/80">Tell us your weight, height, food habits and where you train. We&apos;ll tell you honestly whether the book alone is enough or coaching would help.</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/50">Online, from anywhere</p>
+            <p className="font-display mt-1 text-4xl text-white">{rupees(COACHING.price)}</p>
+            <p className="mt-1 text-sm text-white/60">for {COACHING.weeks} weeks</p>
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">In the gym, Sector 93</p>
+            <p className="font-display mt-1 text-3xl text-white">{rupees(COACHING.inGymPrice)}</p>
+            <p className="mt-1 text-sm text-white/60">includes your gym membership for all {COACHING.weeks} weeks</p>
+            <p className="mt-4 text-sm text-white/80">
+              Bought the book? We take the {rupees(BOOK.price)} off: you pay <strong className="text-white">{rupees(COACHING.bookBuyerPrice)}</strong> online or <strong className="text-white">{rupees(COACHING.inGymBookBuyerPrice)}</strong> in the gym.
+            </p>
+            <p className="mt-3 text-xs text-white/50">We start with a short call to check the programme suits you. If it does, we send you a secure payment link.</p>
             <div className="mt-5 flex flex-col gap-2">
               <a href={whatsappHref(c.business, coachMsg)} target="_blank" rel="noopener noreferrer" className="btn-brand flex items-center justify-center gap-2 rounded-full px-5 py-3 font-bold">
                 Ask on WhatsApp

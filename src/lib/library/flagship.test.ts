@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "./catalog";
-import { DESI_MUSCLE_16, DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, FLAGSHIP_PAGE, isLibraryProductSlug } from "./flagship";
+import { DESI_MUSCLE_16, DESI_MUSCLE_COACHING, DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, FLAGSHIP_PAGE, isLibraryProductSlug } from "./flagship";
 import { levelOf } from "./levels";
 import { priceCart } from "./cart";
 import { COMPLETE_LIBRARY_ID, COMPLETE_LIBRARY_PRICE, bookBySlug, priceTable, quoteCart } from "./pricing";
@@ -79,5 +79,22 @@ describe("Desi Muscle 16 flagship", () => {
     expect(priceCart([m, reset], t)!.discountRate).toBe(0);
     expect(priceCart([m, reset], t)!.total).toBe(1998);
     expect(priceCart([m, a], t)!.discountRate).toBe(0);
+  });
+
+  it("prices its 16-week coaching honestly, at or below the Reset's weekly rate", () => {
+    expect(DESI_MUSCLE_COACHING.price).toBe(9999);
+    expect(DESI_MUSCLE_COACHING.weeks).toBe(16);
+    expect(DESI_MUSCLE_COACHING.bookBuyerPrice).toBe(DESI_MUSCLE_COACHING.price - DESI_MUSCLE_16.price);
+    expect(DESI_MUSCLE_COACHING.price / DESI_MUSCLE_COACHING.weeks).toBeLessThanOrEqual(DESI_RESET_COACHING.price / DESI_RESET_COACHING.weeks);
+  });
+
+  it("charges more in the gym, where membership is included, and takes the book's price off both", () => {
+    for (const [c, book] of [[DESI_RESET_COACHING, DESI_RESET], [DESI_MUSCLE_COACHING, DESI_MUSCLE_16]] as const) {
+      expect(c.inGymPrice).toBeGreaterThan(c.price);
+      expect(c.bookBuyerPrice).toBe(c.price - book.price);
+      expect(c.inGymBookBuyerPrice).toBe(c.inGymPrice - book.price);
+    }
+    expect(DESI_RESET_COACHING.inGymPrice).toBe(9999);
+    expect(DESI_MUSCLE_COACHING.inGymPrice).toBe(12999);
   });
 });
