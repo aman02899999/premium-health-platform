@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, Flag, Gift, Loader2, Plus, Trophy, X } from "lucide-react";
+import { ArrowLeft, Award, Check, Flag, Gift, Loader2, Plus, Trophy, X } from "lucide-react";
 
 type LevelId = "beginner" | "intermediate" | "advance";
 type Q = { id: string; level: LevelId; topic: string; prompt: string; options: string[]; answer: number; why: string; source: string; custom: boolean; state: "waiting" | "approved" | "retired" | "changed" };
-type Attempt = { name: string; phone: string; area: string; level: LevelId; correct: number | null; totalMs: number | null; tabSwitches: number; sharedNetwork: boolean; finished: boolean };
+type Attempt = { name: string; phone: string; area: string; level: LevelId; correct: number | null; totalMs: number | null; tabSwitches: number; sharedNetwork: boolean; finished: boolean; certificateCode: string | null; certificateRevoked: boolean };
 type Prize = { claimCode: string; prize: string; status: string; level: LevelId; correct: number; name: string; phone: string; area: string; redeemedAt: string | null; redeemedBy: string; note: string };
 type Month = { month: string; current: string; finalised: boolean; attempts: Attempt[]; prizes: Prize[] };
 
@@ -72,11 +72,46 @@ function Desk({ onDone }: { onDone: () => void }) {
   );
 }
 
+function CertDesk({ code, setCode, onDone }: { code: string; setCode: (c: string) => void; onDone: () => void }) {
+  const [note, setNote] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function go(action: "revoke" | "restore") {
+    if (action === "revoke" && !confirm(`Cancel certificate ${code}? Its verify page will say "not valid" until you restore it.`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      await call("/api/admin/challenge", { action, code, note });
+      setMsg({ ok: true, text: action === "revoke" ? "Certificate cancelled. The QR page now says not valid." : "Certificate restored." });
+      setNote("");
+      onDone();
+    } catch (e) {
+      setMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className={card}>
+      <h2 className="flex items-center gap-2 font-display text-lg text-white"><Award className="h-5 w-5 text-amber-300" /> Certificates</h2>
+      <p className="mt-1 text-sm text-white/60">Caught copying or a shared account? Cancel the certificate: nothing is deleted, its QR page shows &ldquo;not valid&rdquo;, and it stops counting as a pass. You can restore it later.</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-[12rem_1fr_auto_auto]">
+        <input className={`${input} font-mono uppercase`} placeholder="RFC-1A2B3C4D" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().trim())} />
+        <input className={input} placeholder="Why (needed to cancel)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <button disabled={busy || !code || !note.trim()} onClick={() => go("revoke")} className="rounded-lg px-4 py-2 text-sm font-semibold text-red-200 ring-1 ring-red-400/40 disabled:opacity-50">Cancel certificate</button>
+        <button disabled={busy || !code} onClick={() => go("restore")} className="rounded-lg px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 disabled:opacity-50">Restore</button>
+      </div>
+      {msg && <p className={`mt-2 text-sm ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.text}</p>}
+    </div>
+  );
+}
+
 function MonthView() {
   const [month, setMonth] = useState<string | null>(null);
   const [data, setData] = useState<Month | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [certCode, setCertCode] = useState("");
   const load = useCallback((m: string | null) => call<Month>(`/api/admin/challenge${m ? `?month=${m}` : ""}`).then((d) => (setData(d), setError("")), (e) => setError((e as Error).message)), []);
   useEffect(() => {
     load(month);
@@ -85,6 +120,7 @@ function MonthView() {
   return (
     <div className="space-y-4">
       <Desk onDone={() => load(month)} />
+      <CertDesk code={certCode} setCode={setCertCode} onDone={() => load(month)} />
       <div className={card}>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="mr-auto font-display text-lg text-white">Month</h2>
@@ -142,7 +178,7 @@ function MonthView() {
             <h3 className="font-semibold text-white">Attempts ({data.attempts.length})</h3>
             <p className="text-xs text-white/50">Flag = 3+ tab switches (kept out of prizes) or a network used by 3+ accounts (check before handing over a prize).</p>
             <table className="mt-2 w-full min-w-[40rem] text-left text-sm">
-              <thead className="text-white/50"><tr><th className="py-2">Player</th><th>Mobile</th><th>Level</th><th>Score</th><th>Time</th><th>Flags</th></tr></thead>
+              <thead className="text-white/50"><tr><th className="py-2">Player</th><th>Mobile</th><th>Level</th><th>Score</th><th>Time</th><th>Certificate</th><th>Flags</th></tr></thead>
               <tbody>
                 {data.attempts.map((a, i) => (
                   <tr key={i} className="border-t border-white/10 text-white/85">
@@ -151,6 +187,14 @@ function MonthView() {
                     <td>{NAMES[a.level]}</td>
                     <td>{a.finished && a.correct !== null ? `${Math.round((a.correct / 20) * 100)}%` : "playing"}</td>
                     <td>{a.totalMs ? `${Math.round(a.totalMs / 1000)}s` : ""}</td>
+                    <td>
+                      {a.certificateCode && (
+                        <button type="button" onClick={() => setCertCode(a.certificateCode!)} className={`font-mono text-xs ${a.certificateRevoked ? "text-red-300 line-through" : "text-sky hover:text-white"}`} title="Put this number in the Certificates box">
+                          {a.certificateCode}
+                        </button>
+                      )}
+                      {a.certificateRevoked && <span className="ml-1 text-xs text-red-300">cancelled</span>}
+                    </td>
                     <td className="text-amber-200">{a.tabSwitches >= 3 && <span className="mr-2 inline-flex items-center gap-1"><Flag className="h-3 w-3" />{a.tabSwitches} switches</span>}{a.sharedNetwork && <span className="inline-flex items-center gap-1"><Flag className="h-3 w-3" />shared network</span>}</td>
                   </tr>
                 ))}

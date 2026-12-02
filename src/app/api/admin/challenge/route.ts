@@ -4,7 +4,7 @@ import { isDbConfigured } from "@/health/db";
 import { checkQuestion } from "@/lib/challenge/bank";
 import { isLevel, monthOf } from "@/lib/challenge/levels";
 import { finaliseAndNotify, previousMonth } from "@/lib/challenge/automation";
-import { addQuestion, adminQuestions, isFinalised, monthAttempts, prizesFor, redeemPrize, reviewQuestions, voidPrize } from "@/lib/challenge/store";
+import { addQuestion, adminQuestions, isFinalised, monthAttempts, prizesFor, redeemPrize, restoreCertificate, revokeCertificate, reviewQuestions, voidPrize } from "@/lib/challenge/store";
 
 // Knowledge Challenge admin.
 // GET ?view=questions                          every question with its review state
@@ -13,6 +13,7 @@ import { addQuestion, adminQuestions, isFinalised, monthAttempts, prizesFor, red
 // POST { action: "add", level, topic, prompt, options, answer, why, source }      (owner, manager)
 // POST { action: "finalise", month }           hand out a finished month's prizes now (owner, manager)
 // POST { action: "redeem" | "void", code, note }  prize desk                      (any admin)
+// POST { action: "revoke", code, note } | { action: "restore", code }  cancel or restore a certificate (owner, manager)
 export const dynamic = "force-dynamic";
 const MANAGE = new Set(["owner", "manager"]);
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -62,6 +63,13 @@ export async function POST(req: Request) {
   }
 
   if (!MANAGE.has(g.role)) return json({ error: "Only owners and managers can do this." }, 403);
+
+  if (b.action === "revoke" || b.action === "restore") {
+    const code = str(b.code, 20);
+    if (b.action === "revoke" && !str(b.note, 500)) return json({ error: "Write why it is being cancelled. The player can ask about it." }, 400);
+    const err = b.action === "revoke" ? await revokeCertificate(code, by, str(b.note, 500)) : await restoreCertificate(code, by);
+    return err ? json({ error: err }, 400) : json({ ok: true });
+  }
 
   if (b.action === "review") {
     const ids = Array.isArray(b.ids) ? b.ids.filter((x): x is string => typeof x === "string" && /^[a-z]\d{3,4}$/.test(x)).slice(0, 500) : [];
