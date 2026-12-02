@@ -170,12 +170,10 @@ export const SPECIAL_REELS: SpecialReel[] = [
   ...RUBI_REELS,
   // Royal Knowledge Challenge promo (thread "Royal Knowledge Challenge"), 29 Nov 2026. AI-generated
   // presenter (owner picked option 3); owner said "post instagram reels" after the functionality check.
-  // Was 30 Nov evening; moved to 2 Dec evening (first free evening after the 1 Dec deploy) because
-  // GitHub Actions minutes ran out on 29 Nov and the owner chose to wait for the reset.
-  // Prize worth from src/lib/challenge/prizes.ts.
+  // 29 Nov evening is lab EP 2, so 30 Nov evening. Prize worth from src/lib/challenge/prizes.ts.
   {
     id: "reel-knowledge-challenge",
-    date: "2026-12-02",
+    date: "2026-11-30",
     slot: "evening",
     kind: "promo",
     video: "/social/reels/knowledge-challenge-promo.mp4",
