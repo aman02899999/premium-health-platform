@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Award, Check, Copy, Dumbbell, Flame, Gift, Loader2, Lock, Medal, Share2, Timer, Trophy, Users } from "lucide-react";
+import { Award, Check, Copy, Download, Dumbbell, Flame, Gift, Loader2, Lock, Medal, Share2, Timer, Trophy, Users } from "lucide-react";
+import { certificateFileName, certificateImageUrl } from "@/lib/challenge/certificate-download";
 import { SignInOptions } from "@/components/auth/AuthButtons";
 import { REF_KEY } from "./RefCapture";
 
@@ -299,9 +300,14 @@ function ResultView({ r, me, onBack }: { r: Result; me: Me | null; onBack: () =>
         </p>
         {passedIt && <p className="mt-2 text-xs text-white/55">Prizes are worked out after the month ends. Winners get an email with a claim code.</p>}
         {r.certificateCode && (
-          <Link prefetch={false} href={`/challenge/certificate/${r.certificateCode}`} className="btn-brand mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 font-semibold">
-            <Award className="h-5 w-5" aria-hidden /> Get your certificate
-          </Link>
+          <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link prefetch={false} href={`/challenge/certificate/${r.certificateCode}`} className="btn-brand inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 font-semibold">
+              <Award className="h-5 w-5" aria-hidden /> See your certificate
+            </Link>
+            <a href={certificateImageUrl(r.certificateCode, true)} download={certificateFileName(r.certificateCode)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 font-semibold text-ink">
+              <Download className="h-5 w-5" aria-hidden /> Download certificate
+            </a>
+          </div>
         )}
       </div>
 
@@ -408,6 +414,11 @@ function Profile({ me, onEdit }: { me: Me; onEdit: () => void }) {
                 <span className="flex items-center gap-3">
                   <span className="tabular-nums font-semibold text-white">{x.pct}%</span>
                   {x.certificateCode && <Link prefetch={false} href={`/challenge/certificate/${x.certificateCode}`} className="text-sky hover:text-white">Certificate</Link>}
+                  {x.certificateCode && (
+                    <a href={certificateImageUrl(x.certificateCode, true)} download={certificateFileName(x.certificateCode)} className="inline-flex items-center gap-1 text-sky hover:text-white" aria-label={`Download ${NAMES[x.level]} certificate`}>
+                      <Download className="h-4 w-4" aria-hidden /> Download
+                    </a>
+                  )}
                 </span>
               </li>
             ))}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Download, Share2 } from "lucide-react";
+import { certificateFileName, certificateImageUrl } from "@/lib/challenge/certificate-download";
 import { isDbConfigured } from "@/health/db";
 import { SITE_URL } from "@/lib/site";
 import { levelName, monthLabel } from "@/lib/challenge/levels";
@@ -15,7 +16,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
   const { code } = await params;
   const cert = isDbConfigured ? await certificate(code) : null;
   if (!cert) notFound();
-  const image = `/api/challenge/certificate/${cert.code}`;
+  const image = certificateImageUrl(cert.code);
   const share = `Maine Royal Knowledge Challenge ka ${levelName(cert.level)} level pass kiya! Aap bhi try karo: ${SITE_URL}/challenge`;
   return (
     <section className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 sm:pt-36">
@@ -33,7 +34,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
         </picture>
       </a>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        <a href={image} download={`royal-certificate-${cert.code}.png`} className="btn-brand inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl font-semibold">
+        <a href={certificateImageUrl(cert.code, true)} download={certificateFileName(cert.code)} className="btn-brand inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl font-semibold">
           <Download className="h-5 w-5" aria-hidden /> Download
         </a>
         <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] font-semibold text-black">
