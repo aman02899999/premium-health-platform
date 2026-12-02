@@ -17,6 +17,8 @@ import {
   FAST_PROTOCOLS,
   idrs,
   waistToHeight,
+  ffmi,
+  bulkCut,
   type ActivityIdrs,
   type FamilyHistory,
   type ActivityId,
@@ -730,6 +732,99 @@ function DietScoreCalc() {
   );
 }
 
+function FfmiCalc() {
+  const [sex, setSex] = useState<Sex>("male");
+  const [w, setW] = useState(75);
+  const [h, setH] = useState(172);
+  const [bf, setBf] = useState(18);
+  const r = ffmi(sex, w, h, bf);
+  return (
+    <Layout
+      inputs={
+        <>
+          <Toggle label="Sex" value={sex} onChange={setSex} options={SEX_OPTS} />
+          <Slider label="Weight" value={w} onChange={setW} min={30} max={200} unit="kg" />
+          <Slider label="Height" value={h} onChange={setH} min={120} max={220} unit="cm" />
+          <Slider label="Body fat" value={bf} onChange={setBf} min={3} max={50} step={0.5} unit="%" />
+          <p className="text-xs text-white/55">
+            Don&apos;t know your body fat? <Link href="/tools/body-fat-calculator" className="text-brand underline">Estimate it here</Link>.
+          </p>
+        </>
+      }
+      result={
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Big value={r.normalized} label="FFMI (height-adjusted)" />
+            <Big value={r.category} label="Category" tone="white" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 text-center text-sm">
+            <div className="rounded-xl bg-black/35 p-3 ring-1 ring-white/10">
+              <div className="font-bold text-white">{r.leanMass} kg</div>
+              <div className="text-xs text-white/55">Lean body mass</div>
+            </div>
+            <div className="rounded-xl bg-black/35 p-3 ring-1 ring-white/10">
+              <div className="font-bold text-white">{r.ffmi}</div>
+              <div className="text-xs text-white/55">Raw FFMI</div>
+            </div>
+          </div>
+        </>
+      }
+    />
+  );
+}
+
+function BulkCutCalc() {
+  const [sex, setSex] = useState<Sex>("male");
+  const [age, setAge] = useState(28);
+  const [w, setW] = useState(75);
+  const [h, setH] = useState(172);
+  const [act, setAct] = useState<ActivityId>("moderate");
+  const r = bulkCut(tdee(sex, w, h, age, act).maintain);
+  return (
+    <Layout
+      inputs={
+        <>
+          <Toggle label="Sex" value={sex} onChange={setSex} options={SEX_OPTS} />
+          <Slider label="Age" value={age} onChange={setAge} min={18} max={80} unit="yrs" />
+          <Slider label="Weight" value={w} onChange={setW} min={30} max={200} unit="kg" />
+          <Slider label="Height" value={h} onChange={setH} min={120} max={220} unit="cm" />
+          <ActivitySelect value={act} onChange={setAct} />
+        </>
+      }
+      result={
+        <>
+          <Big value={r.maintenance.toLocaleString("en-IN")} unit="kcal" label="Maintenance (TDEE)" tone="white" />
+          <div className="grid grid-cols-3 gap-3 text-center text-sm">
+            {[
+              { l: "Lean bulk", v: r.leanBulk },
+              { l: "Cut", v: r.cut },
+              { l: "Hard cut", v: r.aggressiveCut },
+            ].map((x) => (
+              <div key={x.l} className="rounded-xl bg-black/35 p-3 ring-1 ring-white/10">
+                <div className="font-bold text-white">{x.v.toLocaleString("en-IN")}</div>
+                <div className="text-xs text-white/55">{x.l}</div>
+              </div>
+            ))}
+          </div>
+          {r.reverse.length > 0 && (
+            <div className="rounded-xl bg-black/35 p-3 text-sm ring-1 ring-white/10">
+              <div className="mb-2 text-xs font-bold uppercase tracking-widest text-brand">Reverse diet after your cut</div>
+              <ul className="space-y-1 text-white/80">
+                {r.reverse.map((s) => (
+                  <li key={s.week} className="flex justify-between">
+                    <span>Week {s.week}</span>
+                    <span className="font-bold text-white">{s.calories.toLocaleString("en-IN")} kcal</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      }
+    />
+  );
+}
+
 function Layout({ inputs, result }: { inputs: ReactNode; result: ReactNode }) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -755,6 +850,8 @@ const MAP: Record<CalculatorKey, () => ReactNode> = {
   fasting: FastingCalc,
   protein: ProteinCalc,
   "diet-score": DietScoreCalc,
+  ffmi: FfmiCalc,
+  "bulk-cut": BulkCutCalc,
 };
 
 export function Calculator({ calcKey, embedded = false }: { calcKey: string; embedded?: boolean }) {
