@@ -45,6 +45,27 @@ describe.skipIf(!url)("growth automation on a real database", () => {
   };
   const NOW = new Date("2026-10-08T06:00:00Z"); // 11:30 IST
 
+  it("measures matched net online customer value, repeat orders, and refunds", async () => {
+    const { customerValue } = await import("./customer-value");
+    await order("value_first", { phone: "9876543210" });
+    await order("value_repeat", { phone: "9876543210" });
+    await order("value_other", { phone: "9811111111" });
+    await order("value_full_refund", { phone: "9822222222" });
+    await order("value_unpaid", { phone: "9833333333", status: "created" });
+    await pool.query("update public.membership_orders set refunded_paise = 50000 where razorpay_order_id = 'value_repeat'");
+    await pool.query("update public.membership_orders set refunded_paise = amount_paise where razorpay_order_id = 'value_full_refund'");
+    expect(await customerValue()).toEqual({
+      buyers: 2, repeatBuyers: 1, orders: 3, netPaise: 550000,
+      averageBuyerPaise: 275000, repeatNetPaise: 350000,
+      excludedOrders: 0, excludedNetPaise: 0,
+    });
+  });
+
+  it("returns zero customer value metrics when no membership payments are recorded", async () => {
+    const { customerValue } = await import("./customer-value");
+    expect(Object.values(await customerValue()).every(n => n === 0)).toBe(true);
+  });
+
   it("a paid order creates a member exactly once, even when applied twice or concurrently", async () => {
     await order("order_A");
     const [a, b] = await Promise.all([m.applyPaidOrder("order_A", NOW), m.applyPaidOrder("order_A", NOW)]);
