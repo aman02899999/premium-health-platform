@@ -226,6 +226,27 @@ describe.skipIf(!url)("audience and campaigns on a real database", () => {
     expect(r).toMatchObject({ ok: true, audience: 2, queued: 1, skipped: { optedOut: 1 } });
   });
 
+  it("attributes each positive-net order once to its latest eligible variant", async () => {
+    const { rows } = await pool.query<{ id: string }>(
+      `insert into public.campaigns (name, segment, channel, offer, link, variant_offer)
+       values ('Variant revenue', 'leads', 'whatsapp', 'Join us', 'membership', 'Meet your coach') returning id`
+    );
+    const id = rows[0].id;
+    for (const [address, variant, days] of [["919000000301","A",9],["919000000301","A",3],["919000000302","B",2]] as const) {
+      await pool.query(`insert into public.message_outbox (channel,to_address,kind,body,dedupe_key,status,sent_at,campaign_variant)
+        values ('whatsapp',$1,'offer-broadcast','Offer',$2,'sent',now()-make_interval(days=>$3),$4)`, [address,`campaign:${id}:run-${days}:${address}`,days,variant]);
+    }
+    await pool.query(`insert into public.payment_requests (token,name,phone,purpose,amount_paise,refunded_paise,status,paid_at,expires_at)
+      values ('variantSaleToken01','A','9000000301','Membership',200000,50000,'paid',now()-interval '1 day',now()+interval '7 days'),
+       ('variantSaleToken02','B','9000000302','Membership',300000,0,'paid',now()-interval '1 day',now()+interval '7 days'),
+       ('variantSaleToken03','B','9000000302','Membership',100000,100000,'paid',now()-interval '1 day',now()+interval '7 days'),
+       ('variantSaleToken04','A','9000000301','Membership',500000,0,'paid',now()-interval '20 days',now()+interval '7 days')`);
+    const campaign = (await cm.listCampaigns()).find(c => c.id === id);
+    expect(campaign?.experiment?.find(v => v.variant === "A")).toMatchObject({buyers:1,orders:1,revenuePaise:150000});
+    expect(campaign?.experiment?.find(v => v.variant === "B")).toMatchObject({buyers:1,orders:1,revenuePaise:300000});
+    expect(campaign?.revenue).toBe(4500);
+  });
+
   it("counts purchases after later recurring sends once per order, not just after the first send", async () => {
     const { rows } = await pool.query<{ id: string }>(
       `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat)
