@@ -47,7 +47,7 @@ const FAQS = [
   { q: "Do I need a mass gainer or supplements?", a: "No. A homemade shake of milk, banana, oats and peanut butter does the same job for much less money. The supplements chapter explains the few that have good evidence, what is a waste of money, and why you should never touch steroids or SARMs." },
   { q: "How much weight will I gain?", a: "We don't promise a number, because bodies differ. The book aims for a steady 0.25–0.5% of body weight a week, shows what a good and an excellent 16-week result usually look like, and tells you what to change at each checkpoint if you're behind." },
   { q: "I'm under 18, or I have a health condition. Can I follow it?", a: "Talk to your doctor first. Some thinness comes from thyroid problems, diabetes, TB, worms or digestive problems, and the book lists the warning signs. If you're under 18, don't use creatine, gainers or any muscle supplement without a doctor's advice." },
-  { q: "What's different in the coaching programme?", a: `The coaching is built on the same book, plus a personal plan, a weekly check-in, form checks and adjustments from Coach Aman Sharma and the Royal Fitness Club team for ${COACHING.weeks} weeks. It costs ${rupees(COACHING.price)}, or ${rupees(COACHING.bookBuyerPrice)} if you've bought the book. Message or call us to start.` },
+  { q: "What's different in the coaching programme?", a: `The coaching is built on the same book, plus a personal plan, a weekly check-in, form checks and adjustments from Coach Aman Sharma and the Royal Fitness Club team for ${COACHING.weeks} weeks. Online it costs ${rupees(COACHING.price)}. In the gym in Sector 93 it costs ${rupees(COACHING.inGymPrice)}, which includes your gym membership for the whole programme. If you've bought the book, we take the ${rupees(BOOK.price)} off either price. Message or call us to start.` },
   { q: "Has a doctor reviewed it?", a: "Not yet. It is written from the published research listed in its Sources section, and its medical review is pending. Everyone who buys gets the reviewed edition free when it's ready." },
   { q: "Can I get a refund?", a: "It's a digital download, so we can't refund it once it has been downloaded. If the file is damaged or won't open, we'll send a working copy or refund you. Full details are in our refund policy." },
 ];
@@ -215,10 +215,14 @@ export default async function MusclePage() {
             </ul>
           </div>
           <div className="flex flex-col justify-center rounded-2xl bg-white/5 p-6">
-            <p className="font-display text-4xl text-white">{rupees(COACHING.price)}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/50">Online, from anywhere</p>
+            <p className="font-display mt-1 text-4xl text-white">{rupees(COACHING.price)}</p>
             <p className="mt-1 text-sm text-white/60">for {COACHING.weeks} weeks</p>
-            <p className="mt-3 text-sm text-white/80">
-              Bought the book? You pay <strong className="text-white">{rupees(COACHING.bookBuyerPrice)}</strong>. We take the {rupees(BOOK.price)} off.
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">In the gym, Sector 93</p>
+            <p className="font-display mt-1 text-3xl text-white">{rupees(COACHING.inGymPrice)}</p>
+            <p className="mt-1 text-sm text-white/60">includes your gym membership for all {COACHING.weeks} weeks</p>
+            <p className="mt-4 text-sm text-white/80">
+              Bought the book? We take the {rupees(BOOK.price)} off: you pay <strong className="text-white">{rupees(COACHING.bookBuyerPrice)}</strong> online or <strong className="text-white">{rupees(COACHING.inGymBookBuyerPrice)}</strong> in the gym.
             </p>
             <p className="mt-3 text-xs text-white/50">We start with a short call to check the programme suits you. If it does, we send you a secure payment link.</p>
             <div className="mt-5 flex flex-col gap-2">

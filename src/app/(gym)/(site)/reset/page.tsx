@@ -10,7 +10,7 @@ import { DESI_RESET, DESI_RESET_COACHING } from "@/lib/library/flagship";
 import { AddToCart } from "@/components/library/AddToCart";
 import { Book3D } from "@/components/library/Book3D";
 
-// Sales page for the flagship PDF (₹999) and its coached version (₹7,999). The PDF is bought through
+// Sales page for the flagship PDF (₹999) and its coached version (₹7,999 online, ₹9,999 in the gym). The PDF is bought through
 // the library cart; coaching starts with a conversation and a payment link from the admin.
 
 export const revalidate = 86400; // 1 day: ISR writes are capped (see src/lib/isr-budget.test.ts)
@@ -47,7 +47,7 @@ const FAQS = [
   { q: "I have diabetes or take medicine. Can I follow it?", a: "Show the plan to your doctor first. Eating less and walking more can change how much medicine you need, especially for diabetes and blood pressure, and only your doctor can adjust that. The book explains which signs mean you should stop and get help." },
   { q: "How much weight will I lose?", a: "We don't promise a number, because bodies differ. The book explains why a steady pace of about 0.5–1% of body weight a week is realistic for most people, and how to track your waist, not just the scale." },
   { q: "Has a doctor reviewed it?", a: "Not yet. It is written from the published research listed in its Sources section, and its medical review is pending. Everyone who buys gets the reviewed edition free when it's ready." },
-  { q: "What's different in the coaching programme?", a: `The coaching is built on the same book, plus a personal plan, a weekly check-in and adjustments from Coach Aman Sharma and the Royal Fitness Club team for 12 weeks. It costs ${rupees(DESI_RESET_COACHING.price)}, or ${rupees(DESI_RESET_COACHING.bookBuyerPrice)} if you've bought the book. Message or call us to start.` },
+  { q: "What's different in the coaching programme?", a: `The coaching is built on the same book, plus a personal plan, a weekly check-in and adjustments from Coach Aman Sharma and the Royal Fitness Club team for 12 weeks. Online it costs ${rupees(DESI_RESET_COACHING.price)}. In the gym in Sector 93 it costs ${rupees(DESI_RESET_COACHING.inGymPrice)}, which includes your gym membership for the whole programme. If you've bought the book, we take the ${rupees(DESI_RESET.price)} off either price. Message or call us to start.` },
   { q: "Can I get a refund?", a: "It's a digital download, so we can't refund it once it has been downloaded. If the file is damaged or won't open, we'll send a working copy or refund you. Full details are in our refund policy." },
 ];
 
@@ -212,10 +212,14 @@ export default async function ResetPage() {
             </ul>
           </div>
           <div className="flex flex-col justify-center rounded-2xl bg-white/5 p-6">
-            <p className="font-display text-4xl text-white">{rupees(DESI_RESET_COACHING.price)}</p>
-            <p className="mt-1 text-sm text-white/60">for 12 weeks</p>
-            <p className="mt-3 text-sm text-white/80">
-              Bought the book? You pay <strong className="text-white">{rupees(DESI_RESET_COACHING.bookBuyerPrice)}</strong>. We take the {rupees(DESI_RESET.price)} off.
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/50">Online, from anywhere</p>
+            <p className="font-display mt-1 text-4xl text-white">{rupees(DESI_RESET_COACHING.price)}</p>
+            <p className="mt-1 text-sm text-white/60">for {DESI_RESET_COACHING.weeks} weeks</p>
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">In the gym, Sector 93</p>
+            <p className="font-display mt-1 text-3xl text-white">{rupees(DESI_RESET_COACHING.inGymPrice)}</p>
+            <p className="mt-1 text-sm text-white/60">includes your gym membership for all {DESI_RESET_COACHING.weeks} weeks</p>
+            <p className="mt-4 text-sm text-white/80">
+              Bought the book? We take the {rupees(DESI_RESET.price)} off: you pay <strong className="text-white">{rupees(DESI_RESET_COACHING.bookBuyerPrice)}</strong> online or <strong className="text-white">{rupees(DESI_RESET_COACHING.inGymBookBuyerPrice)}</strong> in the gym.
             </p>
             <p className="mt-3 text-xs text-white/50">We start with a short call to check the programme suits you. If it does, we send you a secure payment link.</p>
             <div className="mt-5 flex flex-col gap-2">
