@@ -13,6 +13,7 @@ import type { SocialStatus } from "@/lib/social/automation";
 import type { KitText } from "@/lib/social/app-kit";
 import { Social } from "./Social";
 import { CallList } from "./CallList";
+import type { CustomerValue } from "@/lib/growth/customer-value";
 import { retentionSummary } from "@/lib/growth/retention";
 import { NotificationBell } from "@/components/admin/NotificationBell";
 
@@ -24,7 +25,7 @@ type DietOrder = { id: string; createdAt: string; name: string; phone: string; e
 type Reward = { id: string; createdAt: string; referrer: string; referrerCode: string; referred: string; days: number };
 type Unapplied = { razorpayOrderId: string; name: string; phone: string; planName: string; duration: string; paidAt: string };
 type UniqueProspects = { prospects: number; repeatEnquiries: number; joined: number; excludedEnquiries: number };
-type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; uniqueProspects?: UniqueProspects | null; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; paused?: boolean; why: string }[] } };
+type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; uniqueProspects?: UniqueProspects | null; customerValue?: CustomerValue | null; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; paused?: boolean; why: string }[] } };
 type Tab = "today" | "marketing" | "social" | "messages" | "members" | "leads" | "diet" | "referrals";
 
 const KIND: Record<string, string> = {
@@ -243,6 +244,37 @@ function SystemCard({ system }: { system: NonNullable<Data["system"]> }) {
   );
 }
 
+function CustomerValueBoard({ value }: { value?: CustomerValue | null }) {
+  const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+  const share = (n: number, d: number) => d > 0 ? `${Math.round(100 * n / d)}%` : "—";
+  const metrics = value ? [
+    { label: "Matched net online revenue", value: money(value.netPaise) },
+    { label: "Paying customers (mobile)", value: value.buyers.toLocaleString("en-IN") },
+    { label: "Net-positive orders", value: value.orders.toLocaleString("en-IN") },
+    { label: "Average recorded customer value", value: value.buyers ? money(value.averageBuyerPaise) : "—" },
+    { label: "Repeat buyers", value: value.repeatBuyers.toLocaleString("en-IN") },
+    { label: "Repeat buyer share", value: share(value.repeatBuyers, value.buyers) },
+    { label: "Repeat buyer revenue", value: money(value.repeatNetPaise) },
+    { label: "Repeat buyer revenue share", value: share(value.repeatNetPaise, value.netPaise) },
+  ] : [];
+  return (
+    <section aria-labelledby="customer-value-title" className="rounded-2xl bg-white/[.03] p-4 ring-1 ring-white/10">
+      <h2 id="customer-value-title" className="font-display text-lg">Recorded customer value</h2>
+      <p className="mt-1 text-xs text-white/65">All recorded online membership collections, grouped by normalized Indian mobile and net of recorded refunds.</p>
+      {value ? <>
+        <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {metrics.map(m => <div key={m.label} className="min-w-0 rounded-xl bg-white/[.05] p-3 ring-1 ring-white/10">
+            <dt className="text-xs text-white/65">{m.label}</dt>
+            <dd className="mt-1 break-words text-xl font-semibold tabular-nums text-white">{m.value}</dd>
+          </div>)}
+        </dl>
+        <p className="mt-3 text-xs text-white/65">Excluded unmatched net-positive orders: {value.excludedOrders.toLocaleString("en-IN")} ({money(value.excludedNetPaise)}). Repeat buyers have more than one net-positive order; this is not necessarily a renewal.</p>
+      </> : <p className="mt-3 text-sm text-white/65">Customer value data is unavailable. Try refreshing later.</p>}
+      <p className="mt-2 text-xs text-white/60">Historical collections only, not predicted lifetime value, profit or total gym revenue. Desk payments and other products are excluded; shared phone numbers can represent multiple people.</p>
+    </section>
+  );
+}
+
 function RetentionBoard({ members, today }: { members: Member[]; today: string }) {
   const summary = retentionSummary(members, today);
   const metrics = [
@@ -290,6 +322,7 @@ function Today({ data, stats, go, act }: { data: Data; stats: Stats; go: (t: Tab
       <CallList />
 
       <RetentionBoard members={data.members} today={data.today} />
+      <CustomerValueBoard value={data.customerValue} />
 
       {data.unapplied.length > 0 && (
         <div className="rounded-2xl bg-red-500/10 p-4 text-sm ring-1 ring-red-400/30">
