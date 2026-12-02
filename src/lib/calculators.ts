@@ -176,6 +176,37 @@ export function fastingWindow(firstMeal: string, fastHours: number) {
   };
 }
 
+// ---------- FFMI (fat-free mass index; Kouri et al., Clin J Sport Med 1995) ----------
+export function ffmi(sex: Sex, weightKg: number, heightCm: number, bodyFatPct: number) {
+  const m = heightCm / 100;
+  const lean = weightKg * (1 - bodyFatPct / 100);
+  const raw = lean / (m * m);
+  const normalized = raw + 6.1 * (1.8 - m);
+  const bands: [number, string][] =
+    sex === "male"
+      ? [[18, "Below average"], [20, "Average"], [22, "Above average"], [23, "Excellent"], [25, "Superior"], [Infinity, "Very high (rare without drugs)"]]
+      : [[15, "Below average"], [17, "Average"], [19, "Above average"], [21, "Excellent"], [Infinity, "Very high"]];
+  const n = round(normalized);
+  const category = (bands.find(([max]) => n < max) ?? bands[bands.length - 1])[1];
+  return { leanMass: round(lean), ffmi: round(raw), normalized: n, category };
+}
+
+// ---------- Bulk / cut / reverse-diet targets from maintenance calories ----------
+const MIN_KCAL = 1200;
+export function bulkCut(maintenance: number) {
+  const floor = (n: number) => Math.max(MIN_KCAL, Math.round(n));
+  const cut = floor(maintenance * 0.8);
+  const reverse: { week: number; calories: number }[] = [];
+  for (let kcal = cut + 100, week = 1; kcal <= maintenance; kcal += 100, week++) reverse.push({ week, calories: kcal });
+  return {
+    maintenance,
+    leanBulk: Math.round(maintenance * 1.1),
+    cut,
+    aggressiveCut: floor(maintenance * 0.75),
+    reverse,
+  };
+}
+
 // ---------- Registry used by pages, sitemap and blog shortcodes ----------
 export type CalculatorMeta = {
   slug: string;
@@ -187,7 +218,7 @@ export type CalculatorMeta = {
   faqs: { q: string; a: string }[];
 };
 
-export type CalculatorKey = "bmi" | "tdee" | "body-fat" | "one-rep-max" | "macro" | "ideal-weight" | "water" | "heart-rate" | "idrs" | "whtr" | "fasting" | "protein" | "diet-score";
+export type CalculatorKey = "bmi" | "tdee" | "body-fat" | "one-rep-max" | "macro" | "ideal-weight" | "water" | "heart-rate" | "idrs" | "whtr" | "fasting" | "protein" | "diet-score" | "ffmi" | "bulk-cut";
 
 export const CALCULATORS: CalculatorMeta[] = [
   {
@@ -339,6 +370,33 @@ export const CALCULATORS: CalculatorMeta[] = [
     faqs: [
       { q: "What is the desi diet score based on?", a: "Eight everyday habits taken from the ICMR-NIN Dietary Guidelines for Indians (2024): vegetables, protein at meals, added sugar, fried snacks, whole grains, water, home cooking and an early dinner." },
       { q: "Is this a medical test?", a: "No. It is a habit check to show you the easiest thing to fix next. If you have diabetes, high BP or another condition, follow your doctor's diet advice." },
+    ],
+  },
+  {
+    slug: "ffmi-calculator",
+    key: "ffmi",
+    title: "FFMI Calculator (Muscle Index)",
+    short: "How much muscle you carry for your height",
+    description: "Free FFMI calculator: find your lean body mass and fat-free mass index, adjusted for height, to see how much muscle you carry.",
+    icon: "Dumbbell",
+    faqs: [
+      { q: "What is FFMI?", a: "Fat-free mass index is your lean body mass (everything except fat) divided by height squared. Unlike BMI, it tells muscle apart from fat, so it suits people who lift." },
+      { q: "What is a good FFMI?", a: "For men, around 18–20 is average and 20–22 is above average for people who train. A 1995 study of male lifters (Kouri et al.) found that drug-free lifters rarely went past about 25." },
+      { q: "How accurate is it?", a: "It is only as good as your body-fat number. Use the same method each time, such as our body-fat calculator, and watch the trend rather than one reading." },
+    ],
+  },
+  {
+    slug: "bulk-cut-calculator",
+    key: "bulk-cut",
+    title: "Bulk & Cut Calorie Calculator",
+    short: "Lean bulk, cut and reverse-diet calories",
+    description: "Get your lean bulk, fat-loss cut and week-by-week reverse diet calories from your maintenance (TDEE). Free and instant.",
+    icon: "Flame",
+    faqs: [
+      { q: "How many calories for a lean bulk?", a: "About 10% above maintenance. Aim to gain roughly 0.25–0.5 kg a month, so most of the gain is muscle rather than fat." },
+      { q: "How big should a cut be?", a: "Around 20% below maintenance is a sustainable start. We never go below 1,200 kcal. Eat enough protein (about 1.6–2.2 g per kg) and keep lifting to hold on to muscle." },
+      { q: "What is a reverse diet?", a: "After a cut, you add about 100 kcal a week until you're back at maintenance. It helps you find your new maintenance without a sudden jump in weight." },
+      { q: "Is this safe for everyone?", a: "Not for pregnancy, teenagers still growing, or anyone with diabetes, kidney disease or an eating disorder history. Ask your doctor first." },
     ],
   },
 ];
