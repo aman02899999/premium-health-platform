@@ -9,6 +9,7 @@ import { allContacts, contactFacets } from "@/lib/admin/contacts";
 import { LINKS, NO_CONSENT_ERROR, campaignDraft, canMarketTo, isLink, isSegment, offerText, type CampaignInput, type Contact, type LinkId, type Recipient, type SegmentId, SEGMENTS } from "./audience";
 import { TEMPLATES } from "./messages";
 import { dispatch, enqueue } from "./outbox";
+import { campaignVariant } from "./campaign-experiment";
 
 // Audience and campaigns on the database: imported contacts, who is in each segment, and queuing a
 // campaign through the outbox. Guard rails, all enforced here rather than trusted to the page:
@@ -152,7 +153,7 @@ export async function segmentCounts(today: string): Promise<{ id: string; label:
 }
 
 export type Repeat = "none" | "weekly" | "monthly";
-export type CampaignRequest = { name: string; segment: string; channel: string; offer: string; link: string; subject?: string; repeat?: string };
+export type CampaignRequest = { name: string; segment: string; channel: string; offer: string; link: string; subject?: string; repeat?: string; variantOffer?: string; variantSubject?: string };
 export type CampaignResult = { ok: true; id: string; audience: number; queued: number; skipped: { optedOut: number; recent: number; missing: number } } | { ok: false; error: string };
 
 export const SHOP_CLOSED_ERROR = "The supplement store is switched off (Coming soon), so a campaign can't link to it. Switch it on in Admin → Supplements store → Settings first.";
@@ -168,13 +169,15 @@ export function validateCampaign(b: CampaignRequest): string | null {
   if (offer.length < 5) return "Write the offer (at least a few words).";
   if (b.channel === "whatsapp" && /https?:\/\//i.test(offer)) return "Leave links out of the offer text: the message adds the button link itself.";
   if (b.channel === "email" && !b.subject?.trim()) return "Write an email subject.";
+  if (b.variantOffer !== undefined && (offerText(b.variantOffer).length < 5 || b.variantOffer.trim().length > 160 || (b.channel === "whatsapp" && /https?:\/\//i.test(b.variantOffer)))) return "Write a valid alternative offer (5–160 characters; no links for WhatsApp).";
+  if (b.variantSubject !== undefined && (b.channel !== "email" || !b.variantSubject.trim() || b.variantSubject.trim().length > 120)) return "Alternative subject must be an email subject of 1–120 characters.";
   if (b.repeat && !["none", "weekly", "monthly"].includes(b.repeat)) return "Pick how often it repeats.";
   return null;
 }
 
 export const nextRun = (repeat: Repeat, today: string) => (repeat === "weekly" ? addDays(today, 7) : repeat === "monthly" ? addMonths(today, 1) : null);
 
-type Stored = { id: string; name: string; segment: string; channel: "whatsapp" | "email"; offer: string; link: string; subject: string };
+type Stored = { id: string; name: string; segment: string; channel: "whatsapp" | "email"; offer: string; link: string; subject: string; variant_offer?: string | null; variant_subject?: string | null };
 type RunCounts = { audience: number; queued: number; skipped: { optedOut: number; recent: number; missing: number } };
 
 /**
@@ -219,7 +222,12 @@ async function queueRun(c: Stored, run: string | null, today: string): Promise<R
   const input: CampaignInput = { id: run ? `${c.id}:${run}` : c.id, name: c.name, channel: c.channel, offer: c.offer, link: c.link as LinkId, subject: c.subject };
   const drafts = reachable
     .filter((_, i) => !out.has(addresses[i]) && !rec.has(addresses[i].toLowerCase()))
-    .map((r) => campaignDraft(input, r, biz))
+    .map((r) => {
+      const address = c.channel === "whatsapp" ? `91${r.phone}` : r.email!;
+      const variant = c.variant_offer || c.variant_subject ? campaignVariant(c.id, address) : null;
+      const draft = campaignDraft(variant === "B" ? { ...input, offer: c.variant_offer ?? input.offer, subject: c.variant_subject ?? input.subject } : input, r, biz);
+      return draft ? { ...draft, campaignVariant: variant } : null;
+    })
     .filter((d) => d !== null);
   const queued = await enqueue(drafts);
   const optedOutN = reachable.filter((_, i) => out.has(addresses[i])).length;
@@ -235,11 +243,11 @@ export async function createCampaign(b: CampaignRequest, by: string, today: stri
   const repeat = (b.repeat ?? "none") as Repeat;
   const offer = channel === "whatsapp" ? offerText(b.offer) : b.offer.trim().slice(0, 1000);
   const { rows } = await pool.query<{ id: string }>(
-    `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat, next_run) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
-    [by.slice(0, 200), b.name.trim(), b.segment, channel, offer.slice(0, 160), b.link, (b.subject ?? "").trim().slice(0, 120), repeat, nextRun(repeat, today)],
+    `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat, next_run, variant_offer, variant_subject) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id`,
+    [by.slice(0, 200), b.name.trim(), b.segment, channel, offer.slice(0, 160), b.link, (b.subject ?? "").trim().slice(0, 120), repeat, nextRun(repeat, today), b.variantOffer === undefined ? null : offerText(b.variantOffer), b.variantSubject?.trim() ?? null],
   );
   const id = rows[0].id;
-  const r = await queueRun({ id, name: b.name.trim(), segment: b.segment, channel, offer, link: b.link, subject: b.subject ?? "" }, null, today);
+  const r = await queueRun({ id, name: b.name.trim(), segment: b.segment, channel, offer, link: b.link, subject: b.subject ?? "", variant_offer: b.variantOffer === undefined ? null : offerText(b.variantOffer), variant_subject: b.variantSubject?.trim() ?? null }, null, today);
   await pool.query(`update public.campaigns set audience = $2, queued = $3, skipped = $4 where id = $1`, [id, r.audience, r.queued, r.skipped.optedOut + r.skipped.recent + r.skipped.missing]);
   return { ok: true, id, ...r };
 }
@@ -247,7 +255,7 @@ export async function createCampaign(b: CampaignRequest, by: string, today: stri
 /** The daily job: every recurring campaign that is due runs again for whoever is newly eligible. */
 export async function runRecurringCampaigns(today: string): Promise<{ runs: number; queued: number }> {
   const { rows } = await pool.query<Stored & { repeat: Repeat }>(
-    `select id, name, segment, channel, offer, link, subject, repeat from public.campaigns where active and repeat <> 'none' and next_run <= $1 order by created_at`,
+    `select id, name, segment, channel, offer, link, subject, repeat, variant_offer, variant_subject from public.campaigns where active and repeat <> 'none' and next_run <= $1 order by created_at`,
     [today],
   );
   let queued = 0;
