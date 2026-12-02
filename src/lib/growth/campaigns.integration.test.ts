@@ -226,6 +226,28 @@ describe.skipIf(!url)("audience and campaigns on a real database", () => {
     expect(r).toMatchObject({ ok: true, audience: 2, queued: 1, skipped: { optedOut: 1 } });
   });
 
+  it("counts purchases after later recurring sends once per order, not just after the first send", async () => {
+    const { rows } = await pool.query<{ id: string }>(
+      `insert into public.campaigns (created_by, name, segment, channel, offer, link, subject, repeat)
+       values ('admin', 'Recurring attribution', 'leads', 'whatsapp', 'Join us', 'membership', '', 'monthly') returning id`,
+    );
+    const id = rows[0].id;
+    for (const days of [40, 9, 3]) {
+      await pool.query(
+        `insert into public.message_outbox (channel, to_address, kind, body, dedupe_key, status, sent_at)
+         values ('whatsapp', '919000000199', 'offer-broadcast', 'Offer', $1, 'sent', now() - make_interval(days => $2))`,
+        [`campaign:${id}:run-${days}:919000000199`, days],
+      );
+    }
+    await pool.query(
+      `insert into public.payment_requests (token, name, phone, purpose, amount_paise, status, paid_at, expires_at)
+       values ('recurringTestToken01', 'Test buyer', '9000000199', 'Membership', 200000, 'paid', now() - interval '1 day', now() + interval '7 days'),
+              ('recurringTestToken02', 'Test buyer', '9000000199', 'Membership', 300000, 'paid', now() - interval '20 days', now() + interval '7 days')`,
+    );
+    const campaign = (await cm.listCampaigns()).find(c => c.id === id);
+    expect(campaign).toMatchObject({ sent: 3, buyers: 1, revenue: 2000 });
+  });
+
   it("a monthly campaign runs again with the daily job for whoever is eligible then, until it is stopped", async () => {
     await member("Asha", "9000000041", "2026-09-01");
     const r = await cm.createCampaign({ name: "Monthly comeback", segment: "ex-recent", channel: "whatsapp", offer: "Restart this month for ₹1,500", link: "membership", repeat: "monthly" }, "coach", TODAY);
