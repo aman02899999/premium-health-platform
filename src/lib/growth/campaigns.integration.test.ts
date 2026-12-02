@@ -248,6 +248,38 @@ describe.skipIf(!url)("audience and campaigns on a real database", () => {
     expect(campaign).toMatchObject({ sent: 3, buyers: 1, revenue: 2000 });
   });
 
+  it("persists experiment assignments, respects opt-outs and reports each variant separately", async () => {
+    const { campaignVariant } = await import("./campaign-experiment");
+    for (let i = 0; i < 24; i++) {
+      await member("Experiment prospect", String(9000000200 + i), "2026-12-31");
+    }
+    await pool.query("insert into public.whatsapp_optouts (phone) values ('919000000200')");
+    const r = await cm.createCampaign({
+      name: "Experiment", segment: "current", channel: "whatsapp",
+      offer: "Book a free session", variantOffer: "Meet your fitness coach",
+      link: "gymtrial", repeat: "monthly",
+    }, "admin", TODAY);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.queued).toBe(23);
+    const { rows } = await pool.query<{ id: string; to_address: string; campaign_variant: "A" | "B"; body: string }>(
+      "select id, to_address, campaign_variant, body from public.message_outbox where dedupe_key like $1",
+      [`campaign:${r.id}:%`],
+    );
+    expect(new Set(rows.map(x => x.to_address)).size).toBe(23);
+    expect(rows.every(x => x.campaign_variant === campaignVariant(r.id, x.to_address))).toBe(true);
+    expect(rows.every(x => x.body.includes(x.campaign_variant === "A" ? "Book a free session" : "Meet your fitness coach"))).toBe(true);
+    expect(rows.some(x => x.to_address === "919000000200")).toBe(false);
+    const selected = rows[0];
+    await pool.query("update public.message_outbox set status = 'sent', sent_at = now(), delivered_at = now(), clicks = 1 where id = $1", [selected.id]);
+    const campaign = (await cm.listCampaigns()).find(x => x.id === r.id);
+    expect(campaign?.experiment?.map(x => x.variant)).toEqual(["A", "B"]);
+    for (const v of campaign?.experiment ?? []) {
+      const count = rows.filter(x => x.campaign_variant === v.variant).length;
+      const sent = selected.campaign_variant === v.variant ? 1 : 0;
+      expect(v).toMatchObject({ queued: count, sent, delivered: sent, clicked: sent, pending: count - sent, failed: 0, cancelled: 0 });
+    }
+  });
+
   it("a monthly campaign runs again with the daily job for whoever is eligible then, until it is stopped", async () => {
     await member("Asha", "9000000041", "2026-09-01");
     const r = await cm.createCampaign({ name: "Monthly comeback", segment: "ex-recent", channel: "whatsapp", offer: "Restart this month for ₹1,500", link: "membership", repeat: "monthly" }, "coach", TODAY);
