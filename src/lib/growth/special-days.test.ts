@@ -141,6 +141,12 @@ describe("special-day posts", () => {
     expect(specialFeedPost("2026-11-23", "pm")?.id).toBe("banner-join-online");
     expect(specialStory("2026-11-27")?.id).toBe("banner-gym-festive");
     expect(specialFeedPost("2026-11-22", "am")).toBeNull();
+    const kc = SPECIAL_POSTS.find((p) => p.id === "banner-knowledge-challenge")!;
+    expect(specialFeedPost("2026-12-03", "pm")?.id).toBe("banner-knowledge-challenge");
+    expect(specialStory("2026-12-03")?.id).toBe("banner-knowledge-challenge");
+    expect(kc.instagram).toContain("₹5,000");
+    expect(kc.instagram).not.toContain("http");
+    expect(kc.facebook).toContain("utm_campaign=knowledge-challenge");
     const trial = SPECIAL_POSTS.find((p) => p.id === "banner-diet-trial")!;
     expect(trial.instagram).toContain("₹49");
     expect(trial.instagram).toContain("7 din");

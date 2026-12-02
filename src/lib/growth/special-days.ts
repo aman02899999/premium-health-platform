@@ -1273,6 +1273,31 @@ const bannerPost = (p: { id: string; date: string; image: string; theme: string;
   facebook: `${p.body}\n\n${p.fb}\n📞 Call or WhatsApp 88518 30081\n\n${COACH_INFO}\n\n${p.tags} ${BANNER_TAGS}`,
 });
 const BANNER_POSTS: SpecialPost[] = [
+  // Royal Knowledge Challenge feed post + Story (thread "Build fitness quiz with prizes and ranks",
+  // 2 Dec 2026). Facts from src/lib/challenge/{levels,prizes}.ts; the certificate on it is a SAMPLE.
+  // 3 Dec pm was the first free feed slot + Story day.
+  bannerPost({
+    id: "banner-knowledge-challenge",
+    date: "2026-12-03",
+    image: "knowledge-challenge",
+    theme: "Royal Knowledge Challenge: free fitness quiz",
+    body: `Fitness ka kitna gyaan hai aapko? December ka Royal Knowledge Challenge shuru ho gaya hai 🏆
+
+Khelna bilkul free hai:
+1. Website par challenge kholo aur sign in karo
+2. Level chuno: Beginner, Intermediate ya Advance
+3. 20 sawaal, har sawaal ke liye 30 second
+4. 70% ya usse zyada sahi? Certificate aur badge turant
+
+Har mahine prizes:
+🥇 Advance level ke top scorer ko 3 months free gym (worth ₹5,000)
+Aur bhi: 1-month free membership, 1-month diet plan, aur 15, 7 ya 3 din ke gym pass
+
+Gym prizes Royal Fitness Club, Sector 93 Noida par milte hain. Noida/NCR se bahar ho toh gym prize ki jagah 1-month online diet plan.`,
+    ig: "👉 Khelo: royalfitnesclub.in/challenge (link in bio, ya post ka QR scan karo)",
+    fb: "👉 Khelo: https://www.royalfitnesclub.in/challenge?utm_source=facebook&utm_medium=social&utm_campaign=knowledge-challenge&utm_content=banner",
+    tags: "#FitnessQuiz #KnowledgeChallenge #FitnessKnowledge",
+  }),
   bannerPost({
     id: "banner-diet-trial",
     date: "2026-11-22",
