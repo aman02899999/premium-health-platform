@@ -93,7 +93,7 @@ export async function POST(req: Request) {
     const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     if (b?.action === "campaign") {
       const res = await createCampaign(
-        { name: String(b.name ?? ""), segment: String(b.segment ?? ""), channel: String(b.channel ?? ""), offer: String(b.offer ?? ""), link: String(b.link ?? ""), subject: String(b.subject ?? ""), repeat: String(b.repeat ?? "none"), variantOffer: b.variantOffer === undefined ? undefined : String(b.variantOffer), variantSubject: b.variantSubject === undefined ? undefined : String(b.variantSubject) },
+        { name: String(b.name ?? ""), segment: String(b.segment ?? ""), channel: String(b.channel ?? ""), offer: String(b.offer ?? ""), link: String(b.link ?? ""), subject: String(b.subject ?? ""), repeat: String(b.repeat ?? "none"), variantOffer: b.variantOffer === undefined ? undefined : String(b.variantOffer), variantSubject: b.variantSubject === undefined ? undefined : String(b.variantSubject), observationPlanned: b.observationPlanned === true },
         (await adminIdentity()) || "admin",
         todayIST(),
       );
