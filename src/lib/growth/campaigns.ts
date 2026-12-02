@@ -290,7 +290,7 @@ export async function stopRepeating(id: string): Promise<void> {
   await pool.query(`update public.campaigns set active = false, next_run = null where id = $1`, [id]);
 }
 
-export type ExperimentResult = { variant: "A" | "B"; queued: number; sent: number; delivered: number; clicked: number; failed: number; pending: number; cancelled: number; recipients?: number; clickedRecipients?: number };
+export type ExperimentResult = { variant: "A" | "B"; queued: number; sent: number; delivered: number; clicked: number; failed: number; pending: number; cancelled: number; recipients?: number; clickedRecipients?: number; buyers?: number; orders?: number; revenuePaise?: number };
 export type CampaignRow = {
   id: string; createdAt: string; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number;
   sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; nextRun: string | null; active: boolean; buyers: number; revenue: number;
@@ -309,7 +309,7 @@ export type CampaignRow = {
  * after two campaigns counts for both, so treat it as "influenced", not exact attribution.
  */
 export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
-  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null; experiment: ExperimentResult[] | null; observation_planned: boolean; observation_sealed_at: Date | null; observation_expected: number | null; observation_digest: string | null; current_digest: string | null; observations: Observation[] | null }>(
+  const { rows } = await pool.query<{ id: string; created_at: Date; name: string; segment: string; channel: string; offer: string; audience: number; queued: number; skipped: number; sent: number; failed: number; pending: number; cancelled: number; repeat: Repeat; next_run_s: string | null; active: boolean; buyers: number; revenue_paise: string; delivered: number; read: number; clicked: number; replied: number; undelivered: number; reasons: { reason: string; n: number }[] | null; experiment: ExperimentResult[] | null; observation_planned: boolean; observation_sealed_at: Date | null; observation_expected: number | null; observation_digest: string | null; current_digest: string | null; observations: Observation[] | null; variant_sales: { variant: string; buyers: number; orders: number; revenuePaise: number }[] | null }>(
     `with paid as (
        select 'm' || id as oid, right(regexp_replace(phone, '\\D', '', 'g'), 10) as p, lower(email) as e, amount_paise - refunded_paise as net, paid_at from public.membership_orders where status = 'paid' and paid_at is not null
        union all
@@ -324,7 +324,7 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
      select c.*, to_char(c.next_run, 'YYYY-MM-DD') as next_run_s, coalesce(o.sent, 0)::int as sent, coalesce(o.failed, 0)::int as failed, coalesce(o.pending, 0)::int as pending, coalesce(o.cancelled, 0)::int as cancelled,
             coalesce(o.delivered, 0)::int as delivered, coalesce(o.read, 0)::int as read, coalesce(o.clicked, 0)::int as clicked, coalesce(o.undelivered, 0)::int as undelivered,
             coalesce(rp.replied, 0)::int as replied, fr.reasons, ex.experiment, obs.current_digest, obs.observations,
-            coalesce(v.buyers, 0)::int as buyers, coalesce(v.revenue, 0)::text as revenue_paise
+            coalesce(v.buyers, 0)::int as buyers, coalesce(v.revenue, 0)::text as revenue_paise, v.variant_sales
        from public.campaigns c
        left join lateral (
          select count(*) filter (where status = 'sent') as sent, count(*) filter (where status = 'failed') as failed,
@@ -375,12 +375,20 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
                    from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%' and status = 'sent' and delivery in ('failed', 'bounced')
                   group by 1 order by 2 desc limit 3) r) fr on true
        left join lateral (
-         select count(distinct m.k) as buyers, sum(m.net) as revenue
-           from (select distinct on (paid.oid) paid.oid, paid.net, r.k
-                   from (select case when channel = 'whatsapp' then right(to_address, 10) else lower(to_address) end as k, sent_at
-                           from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%' and status = 'sent' group by 1, sent_at) r
-                   join paid on (paid.p = r.k or paid.e = r.k) and paid.paid_at between r.sent_at and r.sent_at + interval '14 days'
-                   order by paid.oid, r.sent_at desc, r.k) m) v on true
+         with matched as (
+           select distinct on (paid.oid) paid.oid, paid.net, r.k, r.campaign_variant
+           from (select case when channel = 'whatsapp' then right(to_address, 10) else lower(to_address) end as k,
+                        sent_at, campaign_variant, id
+                   from public.message_outbox where dedupe_key like 'campaign:' || c.id || ':%' and status = 'sent') r
+           join paid on (paid.p = r.k or paid.e = r.k) and paid.paid_at between r.sent_at and r.sent_at + interval '14 days'
+           order by paid.oid, r.sent_at desc, r.k, r.id
+         ), by_variant as (
+           select campaign_variant as variant, count(distinct k)::int as buyers, count(*)::int as orders, sum(net) as net
+           from matched where campaign_variant in ('A','B') and net > 0 group by campaign_variant
+         )
+         select count(distinct k) as buyers, sum(net) as revenue,
+           (select jsonb_agg(jsonb_build_object('variant', variant, 'buyers', buyers, 'orders', orders, 'revenuePaise', net)) from by_variant) as variant_sales
+         from matched) v on true
       order by c.created_at desc limit $1`,
     [limit],
   );
@@ -396,7 +404,10 @@ export async function listCampaigns(limit = 50): Promise<CampaignRow[]> {
       evaluation = observed.ready ? evaluateExperiment(observed.a, observed.b, true)
         : { status: "insufficient", rateA: null, rateB: null, reason: observed.reason };
     }
-    return { id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [], ...(r.experiment ? { experiment: r.experiment } : {}), ...(evaluation ? { evaluation } : {}) };
+    return { id: r.id, createdAt: r.created_at.toISOString(), name: r.name, segment: r.segment, channel: r.channel, offer: r.offer, audience: r.audience, queued: r.queued, skipped: r.skipped, sent: r.sent, failed: r.failed, pending: r.pending, cancelled: r.cancelled, repeat: r.repeat, nextRun: r.next_run_s, active: r.active, buyers: r.buyers, revenue: Math.round(Number(r.revenue_paise) / 100), delivered: r.delivered, read: r.read, clicked: r.clicked, replied: r.replied, undelivered: r.undelivered, reasons: r.reasons ?? [], ...(r.experiment ? { experiment: r.experiment.map(arm => {
+      const sales = r.variant_sales?.find(s => s.variant === arm.variant);
+      return { ...arm, buyers: sales?.buyers ?? 0, orders: sales?.orders ?? 0, revenuePaise: sales?.revenuePaise ?? 0 };
+    }) } : {}), ...(evaluation ? { evaluation } : {}) };
   });
 }
 
