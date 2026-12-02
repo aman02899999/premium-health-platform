@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "./catalog";
-import { DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, isLibraryProductSlug } from "./flagship";
+import { DESI_MUSCLE_16, DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, FLAGSHIP_PAGE, isLibraryProductSlug } from "./flagship";
+import { levelOf } from "./levels";
 import { priceCart } from "./cart";
 import { COMPLETE_LIBRARY_ID, COMPLETE_LIBRARY_PRICE, bookBySlug, priceTable, quoteCart } from "./pricing";
 
@@ -48,5 +49,35 @@ describe("Desi Reset flagship", () => {
   it("prices the coaching upgrade honestly", () => {
     expect(DESI_RESET_COACHING.price).toBe(7999);
     expect(DESI_RESET_COACHING.bookBuyerPrice).toBe(DESI_RESET_COACHING.price - DESI_RESET.price);
+  });
+});
+
+describe("Desi Muscle 16 flagship", () => {
+  const m = DESI_MUSCLE_16.slug;
+
+  it("is a ₹999 Premium programme outside the library, with its own sales page", () => {
+    expect(DESI_MUSCLE_16.price).toBe(999);
+    expect(DESI_MUSCLE_16.tier).toBe("programme");
+    expect(FLAGSHIP_BOOKS).toContain(DESI_MUSCLE_16);
+    expect(BOOKS.some((x) => x.slug === m || x.volume === DESI_MUSCLE_16.volume)).toBe(false);
+    expect(bookBySlug(m)).toBe(DESI_MUSCLE_16);
+    expect(isLibraryProductSlug(m)).toBe(true);
+    expect(levelOf(DESI_MUSCLE_16.tier)).toBe("premium");
+    expect(FLAGSHIP_PAGE[m]).toBe("/muscle");
+    expect(DESI_MUSCLE_16.chapters).toHaveLength(18);
+    expect(DESI_MUSCLE_16.chapters).toContain("Ayurvedic Kitchen Support");
+  });
+
+  it("has a unique volume and slug among the programmes", () => {
+    expect(new Set(FLAGSHIP_BOOKS.map((x) => x.volume)).size).toBe(FLAGSHIP_BOOKS.length);
+    expect(new Set(FLAGSHIP_BOOKS.map((x) => x.slug)).size).toBe(FLAGSHIP_BOOKS.length);
+  });
+
+  it("is quoted on its own and never joins a discount or the complete library", () => {
+    expect(quoteCart([m])).toEqual({ itemId: m, title: DESI_MUSCLE_16.title, slugs: [m], amountPaise: 99_900 });
+    expect(t.complete.slugs).not.toContain(m);
+    expect(priceCart([m, reset], t)!.discountRate).toBe(0);
+    expect(priceCart([m, reset], t)!.total).toBe(1998);
+    expect(priceCart([m, a], t)!.discountRate).toBe(0);
   });
 });

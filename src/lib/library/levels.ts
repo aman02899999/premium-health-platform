@@ -19,8 +19,8 @@ export const LEVELS = {
   },
   premium: {
     label: "Premium",
-    tagline: "12-week programmes",
-    detail: "Step-by-step programmes with illustrated exercises, meal plans, a results roadmap and coaching upgrade.",
+    tagline: "Complete programmes",
+    detail: "Step-by-step programmes with illustrated exercises, meal plans, a results roadmap and a coaching option.",
     badge: "border-rose-400/50 bg-rose-500/15 text-rose-300",
   },
 } as const;
