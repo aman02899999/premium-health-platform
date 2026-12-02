@@ -14,7 +14,9 @@ const token = process.env.GCP_ACCESS_TOKEN;
 const project = process.env.GCP_PROJECT_ID;
 const kind = process.env.KIND === "video" ? "video" : "image";
 const start = Math.max(0, Number(process.env.START) || 0);
-const count = Math.max(1, Math.min(kind === "video" ? 10 : 20, Number(process.env.COUNT) || 4));
+// Videos are the costly part of the Google credit (Dec 2026: owner asked to make it last to Feb), so
+// one run makes at most 4 clips; images stay cheap.
+const count = Math.max(1, Math.min(kind === "video" ? 4 : 20, Number(process.env.COUNT) || 4));
 // Imagen was retired on Vertex AI in 2026; stills now come from Gemini's image models.
 // Retired names are skipped on 404, and the first model that answers is kept for the run.
 let imageModels = modelOrder(process.env.IMAGE_MODEL, IMAGE_MODELS);
