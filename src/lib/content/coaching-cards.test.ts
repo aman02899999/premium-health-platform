@@ -19,12 +19,21 @@ describe("RFC coaching cards", () => {
 
   it("provides measured ingredients and adult yield for every complete recipe", () => {
     const recipes = COACHING_CARDS.filter(({ section }) => section === "nutrition");
-    expect(recipes).toHaveLength(3);
+    expect(recipes).toHaveLength(8);
     for (const card of recipes) {
-      expect(card.note).toContain("serves 1 adult");
+      expect(card.note).toMatch(/serves (?:1 adult|2 adults)\./);
       expect(card.ingredients?.length).toBeGreaterThan(3);
-      expect(card.ingredients?.every((ingredient) => /^[0-9¼½¾]/.test(ingredient))).toBe(true);
+      expect(card.ingredients?.every((ingredient) => /^[0-9¼½¾⅐-⅞]/u.test(ingredient))).toBe(true);
       expect(card.cta.href).toBe("/nutrition");
+    }
+  });
+
+  it("offers a distinct goal link for every fitness and nutrition card", () => {
+    for (const section of ["fitness", "nutrition"] as const) {
+      const cards = COACHING_CARDS.filter((card) => card.section === section);
+      expect(cards).toHaveLength(section === "fitness" ? 7 : 8);
+      expect(cards.every(({ focus, title }) => !!focus?.trim() && !!title.trim())).toBe(true);
+      expect(new Set(cards.map(({ focus }) => focus)).size).toBe(cards.length);
     }
   });
 

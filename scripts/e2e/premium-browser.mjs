@@ -328,7 +328,7 @@ try {
   }
   await page.getByRole("link",{name:/Fitness, nutrition & baby care/}).click();
   await page.waitForURL(url=>url.pathname==="/coaching-cards");
-  assert.equal(await page.locator("article[id]").count(),11);
+  assert.equal(await page.locator("article[id]").count(),20);
   await page.waitForFunction(()=>document.querySelector('link[rel="canonical"]')?.getAttribute("href")?.endsWith("/coaching-cards"));
   async function assertHeroBelowNavigation() {
    await page.evaluate(()=>window.scrollTo(0,0));
@@ -341,12 +341,18 @@ try {
    assert.equal(clear,true,"Coaching cards header is overlapped by the site navigation");
   }
   await assertHeroBelowNavigation();
+  await page.getByRole("navigation",{name:"Fitness goals"}).getByRole("link",{name:"Glutes",exact:true}).click();
+  await page.waitForURL(url=>url.hash==="#glute-bridge");
+  assert.equal(await page.locator("#glute-bridge ol li").count(),3);
   await page.getByRole("navigation",{name:"Card categories"}).getByRole("link",{name:"Nutrition"}).click();
   await page.waitForURL(url=>url.hash==="#nutrition");
   const recipe=page.locator("article#paneer-rice-bowl");
   assert.equal(await recipe.getByRole("list").count(),2);
   await recipe.getByText("Makes 1 bowl · serves 1 adult.",{exact:true}).waitFor();
   assert.equal(await recipe.getByRole("link",{name:"Log this meal"}).getAttribute("href"),"/nutrition");
+  await page.getByRole("navigation",{name:"Nutrition goals"}).getByRole("link",{name:"Fibre-focused meal prep"}).click();
+  await page.waitForURL(url=>url.hash==="#chickpea-barley-bowls");
+  await page.locator("#chickpea-barley-bowls").getByText("Makes 2 bowls · serves 2 adults.",{exact:true}).waitFor();
   await page.getByRole("navigation",{name:"Card categories"}).getByRole("link",{name:"Baby care"}).click();
   await page.locator("article#face-to-face-talk").getByRole("link",{name:"See the next baby-care activity"}).click();
   await page.waitForURL(url=>url.hash==="#mirror-play");

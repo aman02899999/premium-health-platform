@@ -11,6 +11,10 @@
 .sectionHeading{margin-bottom:1.25rem}
 .sectionHeading h2{font-family:Georgia,serif;font-size:clamp(2rem,4vw,3.2rem);margin:.15rem 0;line-height:1.1}
 .sectionHeading span,.disclaimer{color:var(--muted);line-height:1.55}
+.focusLinks{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1.5rem}
+.focusLinks a{display:inline-flex;align-items:center;min-height:2.75rem;padding:.2rem .8rem;border:1px solid #efc69560;border-radius:999px;color:#ffe2ba;background:#211d19;font-size:.85rem;font-weight:650}
+.focusLinks a:hover,.focusLinks a:focus-visible{background:#463523}
+.focusLinks a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .disclaimer{max-width:56rem;margin:-.35rem 0 1.25rem;font-size:.91rem}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2.6vw,1.8rem);align-items:stretch}
 .card{--accent:#eec288;--shade:#30251b;border:1px solid #ffffff28;border-radius:1.35rem;overflow:hidden;background:#191a1b;display:flex;flex-direction:column;min-width:0;scroll-margin-top:8rem}
