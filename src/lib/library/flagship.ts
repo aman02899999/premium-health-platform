@@ -125,10 +125,50 @@ export const STRONG_WOMEN_12: Book = {
   sensitive: true,
 };
 
-export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET, DESI_MUSCLE_16, STRONG_WOMEN_12];
+export const FIT_AFTER_40: Book = {
+  volume: 103,
+  slug: "103-fit-after-40",
+  title: "Fit After 40",
+  subtitle: "A 12-week strength, balance and food plan for Indian men and women over 40: rebuild muscle, protect your bones, steady your sugar",
+  category: "Healthy Ageing",
+  label: "Flagship Programme",
+  benefits: [
+    "A joint-friendly 12-week gym and home plan with 20 illustrated moves",
+    "A daily balance minute, mobility routine and get-up-off-the-floor practice",
+    "A Strong-at-40 desi plate for protein, calcium and steady sugar, 8 Ayurvedic kitchen recipes and 34 cited sources",
+  ],
+  tier: "programme",
+  price: 999,
+  pages: 90,
+  chapters: [
+    "Why Muscle Matters After 40",
+    "Blood Sugar, Blood Pressure and Bones",
+    "Your Starting Numbers",
+    "The Strong-at-40 Plate",
+    "Protein After 40",
+    "Calcium, Vitamin D and B12",
+    "Seven Days of Strong Meals",
+    "Ayurvedic Kitchen Support",
+    "The 12-Week Plan",
+    "The Exercise Library: 20 Moves, Muscle by Muscle",
+    "Balance and Mobility",
+    "The Home Version",
+    "Joints, Recovery and Sleep",
+    "Your 12-Week Results Roadmap",
+    "The 12-Week Tracker",
+    "Safety First: When to See a Doctor",
+    "Myths That Keep Indians Weak After 40",
+    "After Week 12: Keep Getting Stronger",
+  ],
+  blurb:
+    "About 11 in 100 Indian adults have diabetes, 15 more have prediabetes and more than a third have high blood pressure (ICMR-INDIAB, 2023). After 30, adults who do no strength training slowly lose muscle, and the loss speeds up after 60. This 90-page workbook is the system Royal Fitness Club uses to help people over 40 rebuild strength: three joint-friendly full-body sessions a week for 12 weeks, with a home version, a daily balance minute, a desi plate built for protein and calcium, an illustrated page for each of its 20 exercises with real-anatomy muscle maps, chapters on knees, back, sleep and safety, eight Ayurvedic kitchen recipes that support the plan, and a results roadmap with three checkpoints.",
+  sensitive: true,
+};
+
+export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET, DESI_MUSCLE_16, STRONG_WOMEN_12, FIT_AFTER_40];
 
 /** Each programme's own sales page. */
-export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset", [DESI_MUSCLE_16.slug]: "/muscle", [STRONG_WOMEN_12.slug]: "/strong-women" };
+export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset", [DESI_MUSCLE_16.slug]: "/muscle", [STRONG_WOMEN_12.slug]: "/strong-women", [FIT_AFTER_40.slug]: "/fit-after-40" };
 
 /** The coached version of the Desi Reset, sold after a call (payment link from admin, not the cart). */
 export const DESI_RESET_COACHING = {
@@ -168,5 +208,17 @@ export const STRONG_WOMEN_COACHING = {
   /** In the gym in Sector 93: coaching plus gym membership for the whole programme. */
   inGymPrice: 9999,
   inGymBookBuyerPrice: 9999 - STRONG_WOMEN_12.price,
+  weeks: 12,
+} as const;
+
+/** The coached version of Fit After 40, sold after a call (payment link from admin, not the cart). */
+export const FIT_AFTER_40_COACHING = {
+  name: "Royal Fit After 40 12-Week Coaching",
+  price: 7999,
+  /** Book buyers get the book's price off. */
+  bookBuyerPrice: 7999 - FIT_AFTER_40.price,
+  /** In the gym in Sector 93: coaching plus gym membership for the whole programme. */
+  inGymPrice: 9999,
+  inGymBookBuyerPrice: 9999 - FIT_AFTER_40.price,
   weeks: 12,
 } as const;
