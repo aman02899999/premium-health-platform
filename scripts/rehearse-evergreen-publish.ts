@@ -38,8 +38,10 @@ async function main() {
     if (info.format !== "jpeg" || info.width !== 1080 || info.height !== 1350) throw new Error("Invalid poster dimensions: " + concept.id);
     await image.stats();
     const saved = JSON.parse(assets.get(concept.id + ".captions.json")!.toString("utf8"));
-    const exact = finalCaptionOptions(concept.id).map(({ platform, language }) =>
-      finalPosterDraft({ id: concept.id, copyVersion: version, platform, language, bytes }));
+    const exact = finalCaptionOptions(concept.id).map(({ platform, language }) => {
+      if (language !== "English" && language !== "Hindi" && language !== "Hinglish") throw new Error("Unexpected draft language");
+      return finalPosterDraft({ id: concept.id, copyVersion: version, platform, language, bytes });
+    });
     if (saved?.status !== "draft" || saved.reviewRequired !== true || !isDeepStrictEqual(saved.finalDrafts, exact)) {
       throw new Error("Draft content does not match the current exact variants: " + concept.id);
     }
