@@ -1,6 +1,7 @@
 // Sections of the Health & Fitness Hub, shared by the hub page, nav, footer and sitemap.
 export const HUB = [
   { href: "/workout-planner", title: "Workout Planner", text: "Get a personalised 2–6 day gym or home plan in seconds.", icon: "Dumbbell" },
+  { href: "/workouts", title: "Follow-Along Workouts", text: "Press start: moving demos, a timer and a workout log.", icon: "Dumbbell" },
   { href: "/exercises", title: "Exercise Library", text: "Step-by-step form guides with an interactive muscle map.", icon: "Activity" },
   { href: "/nutrition", title: "Indian Food Tracker", text: "Protein & calories for 60+ Indian foods — log your day.", icon: "Salad" },
   { href: "/diet-plans", title: "Diet Plans", text: "Veg & non-veg plans for fat loss and muscle gain.", icon: "PieChart" },

@@ -15,6 +15,7 @@ const ITEMS = [
   { key: "rfc-plan", label: "Saved workout plan", href: "/workout-planner", icon: Dumbbell },
   { key: "rfc-food-log", label: "Food log", href: "/nutrition", icon: Salad },
   { key: "rfc-progress", label: "Progress check-ins", href: "/progress", icon: Trophy },
+  { key: "rfc-workout-log", label: "Workout log", href: "/workouts#my-log", icon: Dumbbell },
 ] as const;
 
 type Row = { key: string; value: unknown; updated_at: string };
@@ -26,6 +27,7 @@ function describe(key: string, value: unknown) {
   }
   if (!Array.isArray(value)) return "Saved";
   if (key === "rfc-plan") return `${value.length}-day plan`;
+  if (key === "rfc-workout-log") return `${value.length} workout${value.length === 1 ? "" : "s"} logged`;
   return `${value.length} check-in${value.length === 1 ? "" : "s"}`;
 }
 
