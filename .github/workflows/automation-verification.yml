@@ -77,9 +77,11 @@ jobs:
 
       - name: Render and validate evergreen poster drafts
         timeout-minutes: 5
+        env:
+          TSX_TSCONFIG_PATH: scripts/tsconfig.offline.json
         run: |
           set -euo pipefail
-          npx --no-install tsx --conditions=react-server scripts/render-evergreen-pack.ts "$RUNNER_TEMP/rfc-draft-media"
+          node --import tsx --conditions=react-server scripts/render-evergreen-pack.ts "$RUNNER_TEMP/rfc-draft-media"
           node --input-type=module - "$RUNNER_TEMP/rfc-draft-media" <<'JS'
           import { readFile } from 'node:fs/promises';
           import { join } from 'node:path';
@@ -101,7 +103,7 @@ jobs:
           if (posters !== 6) throw new Error('Expected six posters');
           console.log('Verified six draft posters and all exported file hashes.');
           JS
-          npx --no-install tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts "$RUNNER_TEMP/rfc-draft-media"
+          node --import tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts "$RUNNER_TEMP/rfc-draft-media"
           cp -R "$RUNNER_TEMP/rfc-draft-media" "$RUNNER_TEMP/rfc-draft-invalid"
           node --input-type=module - "$RUNNER_TEMP/rfc-draft-invalid" <<'JS'
           import { readFile, writeFile } from 'node:fs/promises';
@@ -120,7 +122,7 @@ jobs:
           entry.sha256 = createHash('sha256').update(bytes).digest('hex');
           await writeFile(manifestPath, JSON.stringify(manifest));
           JS
-          if npx --no-install tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts "$RUNNER_TEMP/rfc-draft-invalid" > "$RUNNER_TEMP/rfc-invalid-result.log" 2>&1; then
+          if node --import tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts "$RUNNER_TEMP/rfc-draft-invalid" > "$RUNNER_TEMP/rfc-invalid-result.log" 2>&1; then
             echo 'The rehearsal accepted an edited final caption' >&2
             exit 1
           fi

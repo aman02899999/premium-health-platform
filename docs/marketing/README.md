@@ -6,8 +6,8 @@ From the repository root:
 ```bash
 node scripts/marketing-calendar.mjs 2026-12-01 > calendar.csv
 node scripts/marketing-calendar.mjs 2026-12-01 --channel facebook > facebook-drafts.csv
-npx --no-install tsx --conditions=react-server scripts/render-evergreen-pack.ts ./draft-media
-npx --no-install tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts ./draft-media
+TSX_TSCONFIG_PATH=scripts/tsconfig.offline.json node --import tsx --conditions=react-server scripts/render-evergreen-pack.ts ./draft-media
+TSX_TSCONFIG_PATH=scripts/tsconfig.offline.json node --import tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts ./draft-media
 # Optional, CPU-intensive: use a different, new directory.
 npx --no-install tsx --conditions=react-server scripts/render-evergreen-pack.ts ./draft-media-video --reels
 ```
