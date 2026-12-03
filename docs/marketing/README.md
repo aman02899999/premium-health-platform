@@ -5,10 +5,34 @@ The existing Sharp / ImageResponse / FFmpeg renderers are reused. No AWS runtime
 From the repository root:
 ```bash
 node scripts/marketing-calendar.mjs 2026-12-01 > calendar.csv
+node scripts/marketing-calendar.mjs 2026-12-01 --channel facebook > facebook-drafts.csv
 npx --no-install tsx --conditions=react-server scripts/render-evergreen-pack.ts ./draft-media
+npx --no-install tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts ./draft-media
 # Optional, CPU-intensive: use a different, new directory.
 npx --no-install tsx --conditions=react-server scripts/render-evergreen-pack.ts ./draft-media-video --reels
 ```
+
+## Zero-new-spend publishing preparation (nothing goes live)
+
+- **Plan:** Export English, Hindi and Hinglish drafts using the original CSV or
+  `--channel facebook|instagram|whatsapp|email` for destinations tagged for the
+  site's existing attribution. The export is offline and does not send messages.
+  Instagram's destination column is a suggestion for a bio or story link; verify
+  placement manually. Message delivery costs or platform limits do not apply to
+  these local exports, but can apply if someone later sends the drafts.
+- **Rehearse:** Render the poster-only bundle in a new local folder, then run the
+  rehearsal. It checks the complete manifest, poster bytes and dimensions, and
+  the exact current platform/language variants, including copy revision,
+  artwork hash, caption, link and fingerprint. Any mismatch fails. It does not
+  read credentials, change a database, schedule jobs, upload files, or contact
+  Meta. A pass means the files match the branch; it does not count as editorial
+  approval or validate a live account, quota, or billing.
+- **Keep off:** Leave the new poster publisher disabled on this branch; do not
+  run production workflows, touch existing queues, or merge it into main.
+  Reuse the current site, local renderers and attribution instead of adding an
+  AI API or subscription. Future activation requires a separate decision after
+  the existing isolated queue checks, visual review and provider budget review.
+  There is no paid fallback in the offline workflow.
 
 Six reusable campaign themes (trial, workout planner, trainer enquiry, membership, gym bag, training log); each has a poster, three-language caption file and optional Reel. Existing renderers produce 1080x1350 JPEG and 1080x1920 MP4. Graphics and video text are English; Hindi and Hinglish are separate caption drafts, not translated video audio. No price, expiring offer or fabricated testimonial is included.
 

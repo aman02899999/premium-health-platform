@@ -46,6 +46,7 @@ jobs:
           npm run check:posts
           npm run check:ads
           node scripts/marketing-calendar.mjs
+          node --test scripts/marketing-calendar.test.mjs
           node scripts/check-global-episodes.mjs
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
@@ -100,6 +101,30 @@ jobs:
           if (posters !== 6) throw new Error('Expected six posters');
           console.log('Verified six draft posters and all exported file hashes.');
           JS
+          npx --no-install tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts "$RUNNER_TEMP/rfc-draft-media"
+          cp -R "$RUNNER_TEMP/rfc-draft-media" "$RUNNER_TEMP/rfc-draft-invalid"
+          node --input-type=module - "$RUNNER_TEMP/rfc-draft-invalid" <<'JS'
+          import { readFile, writeFile } from 'node:fs/promises';
+          import { join } from 'node:path';
+          import { createHash } from 'node:crypto';
+          const dir = process.argv[2];
+          const manifestPath = join(dir, 'manifest.json');
+          const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+          const entry = manifest.files.find(file => file.file.endsWith('.captions.json'));
+          const captionPath = join(dir, entry.file);
+          const captions = JSON.parse(await readFile(captionPath, 'utf8'));
+          captions.finalDrafts[0].caption += ' Unreviewed edit.';
+          const bytes = Buffer.from(JSON.stringify(captions));
+          await writeFile(captionPath, bytes);
+          entry.bytes = bytes.length;
+          entry.sha256 = createHash('sha256').update(bytes).digest('hex');
+          await writeFile(manifestPath, JSON.stringify(manifest));
+          JS
+          if npx --no-install tsx --conditions=react-server scripts/rehearse-evergreen-publish.ts "$RUNNER_TEMP/rfc-draft-invalid" > "$RUNNER_TEMP/rfc-invalid-result.log" 2>&1; then
+            echo 'The rehearsal accepted an edited final caption' >&2
+            exit 1
+          fi
+          grep -F 'Draft content does not match the current exact variants' "$RUNNER_TEMP/rfc-invalid-result.log"
 
   production-build:
     if: github.event.repository.private == false
