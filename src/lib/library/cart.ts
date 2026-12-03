@@ -85,3 +85,10 @@ export function parseAddParam(raw: string | null | undefined, table: PriceTable)
   const ids = raw.slice(0, 4000).split(",").map((s) => s.trim()).filter(known);
   return [...new Set(ids)].slice(0, MAX_CART_ITEMS);
 }
+
+/** Titles of the books in a quote whose PDF isn't uploaded yet (`notReady` = slugs with no PDF), so
+ *  checkout can say so before the buyer types their details. The server still refuses the order. */
+export function notReadyTitles(quote: CartQuote, t: PriceTable, notReady: string[]): string[] {
+  const missing = new Set(notReady);
+  return quote.slugs.filter((s) => missing.has(s)).map((s) => t.books[s]?.title ?? s);
+}

@@ -10,6 +10,11 @@ import { razorpayConfigured } from "@/lib/payments/razorpay";
 export const dynamic = "force-dynamic";
 
 // Admin: which book PDFs are in the private bucket, plus recent book orders.
+// The flagship programmes are 4.6-5.3 MB. Cloud Run takes 32 MB requests; the proxy buffers request
+// bodies up to 10 MB (Next's proxyClientMaxBodySize default) and the bucket allows 20 MB, so 9 MB is safe.
+// (The old 4 MB cap was Vercel's 4.5 MB request limit.)
+const MAX_PDF_BYTES = 9 * 1024 * 1024;
+
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const supabase = await createClient();
@@ -41,7 +46,7 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) return NextResponse.json({ error: "No file" }, { status: 400 });
   const slug = file.name.replace(/\.pdf$/i, "");
   if (!isLibraryProductSlug(slug)) return NextResponse.json({ error: `${file.name} doesn't match any book in the catalogue` }, { status: 400 });
-  if (file.size > 4 * 1024 * 1024) return NextResponse.json({ error: "File too large (max 4 MB)" }, { status: 413 });
+  if (file.size > MAX_PDF_BYTES) return NextResponse.json({ error: `File too large (max ${MAX_PDF_BYTES / 1048576} MB)` }, { status: 413 });
   const bytes = Buffer.from(await file.arrayBuffer());
   if (bytes.subarray(0, 5).toString() !== "%PDF-") return NextResponse.json({ error: `${file.name} isn't a PDF` }, { status: 400 });
 

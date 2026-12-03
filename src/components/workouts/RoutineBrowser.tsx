@@ -8,7 +8,7 @@ import { moveImage } from "@/lib/fitness/moves";
 import { CATEGORY_LABEL, KIT_LABEL, ROUTINES, moveName, routineMinutes, uniqueMoves, type RoutineCategory, type RoutineLevel } from "@/lib/fitness/routines";
 
 const LEVELS: RoutineLevel[] = ["beginner", "intermediate", "advanced"];
-const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-sm font-semibold transition ${on ? "bg-brand text-black" : "bg-white/10 text-white/75 hover:bg-white/20"}`;
+const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-sm font-semibold transition ${on ? "bg-brand-strong text-white" : "bg-white/10 text-white/75 hover:bg-white/20"}`;
 
 export function RoutineBrowser() {
   const [cat, setCat] = useState<RoutineCategory | "all">("all");

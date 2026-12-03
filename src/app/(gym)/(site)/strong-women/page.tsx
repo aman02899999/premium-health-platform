@@ -166,7 +166,7 @@ export default async function StrongWomenPage() {
       {/* Look inside */}
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <h2 className="font-display text-3xl text-white sm:text-4xl">Look inside</h2>
-        <div className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4">
+        <div className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4" tabIndex={0} role="region" aria-label="Sample pages from the book">
           {PAGES.map((p) => (
             <Image key={p.src} src={p.src} alt={p.alt} width={280} height={397} className="w-48 flex-none snap-start rounded-lg bg-white shadow-lg sm:w-56" />
           ))}

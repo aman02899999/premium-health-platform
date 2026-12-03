@@ -58,7 +58,7 @@ export function LibraryAdmin() {
       <section className="rounded-2xl bg-coal p-5 ring-1 ring-white/10 sm:p-6">
         <h2 className="font-display text-xl text-white">Book PDFs</h2>
         <p className="mt-1 text-sm text-white/50">
-          Select all the PDFs at once (e.g. 01-foundations-of-strength.pdf … 60-strong-at-sixty.pdf). They go to a private bucket — buyers only ever get 60-second download links.
+          Select all the PDFs at once. Each file must be named exactly as shown next to a missing book (e.g. 101-desi-muscle-16.pdf), max 9 MB. They go to a private bucket; buyers only ever get 60-second download links.
         </p>
         {!data.razorpay && <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">Online payment is off until the Razorpay keys are added in Vercel. The library shows a WhatsApp button meanwhile.</p>}
         {!data.signing && <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">Downloads need SUPABASE_SERVICE_ROLE_KEY on this deployment (the Supabase integration sets it for Production).</p>}
@@ -68,6 +68,11 @@ export function LibraryAdmin() {
           <input type="file" accept="application/pdf" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
         </label>
         <span className="ml-3 text-sm text-white/60">{uploaded} / {data.books.length} uploaded</span>
+        {uploaded < data.books.length && (
+          <p className="mt-4 rounded-xl bg-yellow-500/15 p-3 text-sm text-yellow-100">
+            {data.books.length - uploaded} PDF{data.books.length - uploaded === 1 ? " is" : "s are"} missing. Nobody can pay for a missing book, or for the Complete Library, a pack or a bundle that contains one, until it is uploaded.
+          </p>
+        )}
         {progress && (
           <div className="mt-4 text-sm text-white/70">
             {progress.done < progress.total ? <Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> : null}
@@ -81,7 +86,8 @@ export function LibraryAdmin() {
           {data.books.map((b) => (
             <li key={b.slug} className="flex items-center gap-2 text-white/70">
               {b.uploaded ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" /> : <Circle className="h-4 w-4 shrink-0 text-white/25" />}
-              <span className="truncate">{b.volume}. {b.title}</span>
+              <span className="min-w-0 truncate">{b.volume}. {b.title}</span>
+              {!b.uploaded && <code className="shrink-0 text-xs text-yellow-200/80">{b.slug}.pdf</code>}
             </li>
           ))}
         </ul>

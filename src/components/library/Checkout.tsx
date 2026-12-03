@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BadgePercent, Crown, Loader2, Lock, ShoppingBag, Trash2 } from "lucide-react";
-import { MULTI_BUY, parseAddParam, priceCart, type PriceTable } from "@/lib/library/cart";
+import { MULTI_BUY, notReadyTitles, parseAddParam, priceCart, type PriceTable } from "@/lib/library/cart";
 import { useCart } from "./useCart";
 import { trackPixel } from "@/lib/meta-pixel";
 import { confirmPayment } from "@/lib/payments/confirm-client";
@@ -27,7 +27,7 @@ function loadCheckoutScript(): Promise<boolean> {
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Cart review + buyer details + Razorpay payment. */
-export function Checkout({ table, online, whatsappBase }: { table: PriceTable; online: boolean; whatsappBase: string }) {
+export function Checkout({ table, online, whatsappBase, notReady = [] }: { table: PriceTable; online: boolean; whatsappBase: string; notReady?: string[] }) {
   const { items, addMany, remove, replace, clear } = useCart();
   // A pack link from a video (/library/checkout?add=a,b,c) adds those books to the cart, then the
   // ?add= part is removed so a refresh or a shared URL doesn't add them again.
@@ -115,6 +115,7 @@ export function Checkout({ table, online, whatsappBase }: { table: PriceTable; o
   const waText = `${whatsappBase}${encodeURIComponent(
     `Hi, I'd like to buy from the Premium Library:\n${quote.lines.filter((l) => !l.included).map((l) => `• ${l.title} (${inr(l.price)})`).join("\n")}\nTotal: ${inr(quote.total)}`,
   )}`;
+  const waiting = notReadyTitles(quote, table, notReady);
   const input = "w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-white placeholder:text-white/35 focus:border-brand focus:outline-none";
 
   return (
@@ -181,7 +182,16 @@ export function Checkout({ table, online, whatsappBase }: { table: PriceTable; o
           <p className="text-xs text-white/45">{quote.slugs.length} {quote.slugs.length === 1 ? "book" : "books"} · instant PDF download · prices in INR, incl. taxes</p>
         </dl>
 
-        {online ? (
+        {waiting.length > 0 ? (
+          <div className="mt-6 space-y-3">
+            <p role="status" className="rounded-xl bg-yellow-500/15 px-4 py-3 text-sm text-yellow-100">
+              {waiting.length === 1 ? <>&ldquo;{waiting[0]}&rdquo; is</> : <>{waiting.length} books in this order ({waiting.slice(0, 3).join(", ")}{waiting.length > 3 ? ", …" : ""}) are</>} still being prepared for download, so this order can&apos;t be paid online yet. Message us on WhatsApp to reserve it and we&apos;ll send everything the day it&apos;s ready.
+            </p>
+            <a href={waText} target="_blank" rel="noopener noreferrer" className="btn-brand block w-full rounded-full px-6 py-3.5 text-center font-bold">
+              Reserve on WhatsApp · {inr(quote.total)}
+            </a>
+          </div>
+        ) : online ? (
           <form onSubmit={pay} className="mt-6 space-y-3">
             <input required autoComplete="name" placeholder="Your name" value={form.name} onChange={set("name")} className={input} />
             <input required type="email" autoComplete="email" placeholder="Email (to recover your downloads)" value={form.email} onChange={set("email")} className={input} />
