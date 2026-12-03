@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getContent } from "@/lib/content/store";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
+import { TransformationPlanner } from "@/components/hub/TransformationPlanner";
 import { ProgressTracker } from "@/components/hub/ProgressTracker";
 import { PageHero } from "@/components/ui/Section";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -22,6 +23,7 @@ export default function ProgressPage() {
       <PageHero eyebrow="Progress tracker" title="See your" highlight="transformation" intro="Log weekly check-ins and watch the trend. Waist often drops even when the scale doesn't." />
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <ProgressTracker />
+        <TransformationPlanner />
         <NextStep kind="progress" />
       </section>
     </>

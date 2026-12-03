@@ -12,6 +12,8 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { heroOffer } from "@/lib/hero-offer";
 import { PlanGrid } from "@/components/home/PlanGrid";
 import { PlanFinder } from "@/components/home/PlanFinder";
+import { FitnessOnboarding } from "@/components/home/FitnessOnboarding";
+import { FitnessHelp } from "@/components/home/FitnessHelp";
 import { razorpayConfigured } from "@/lib/payments/razorpay";
 import { Gallery3D } from "@/components/home/Gallery3D";
 import { LeadForm } from "@/components/home/LeadForm";
@@ -158,6 +160,9 @@ export default async function HomePage() {
           </Link>
         </p>
       </section>
+
+      <FitnessOnboarding />
+      <FitnessHelp />
 
       {/* ---------- PROGRAMS ---------- */}
       <section className="cv-auto mx-auto max-w-7xl px-4 py-16 sm:px-6">
