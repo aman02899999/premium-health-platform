@@ -45,6 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/workout-planner", 0.8, "monthly"],
     ["/exercises", 0.8, "monthly"],
     ["/workouts", 0.8, "monthly"],
+    ["/workouts/moves", 0.6, "monthly"],
     ["/nutrition", 0.8, "monthly"],
     ["/diet-plans", 0.8, "monthly"],
     ["/diet-chart", 0.8, "monthly"],

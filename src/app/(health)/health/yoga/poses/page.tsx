@@ -5,7 +5,7 @@ import { Breadcrumbs, InfoNote, DisclaimerBar } from "@/health/components/ui";
 import { itemListJsonLd } from "@/health/lib/seo";
 import { SITE } from "@/health/lib/site";
 import { YOGA_POSES, YOGA_POSE_SOURCES } from "@/health/data/yoga-poses";
-import { POSE_MEDIA } from "@/health/data/yoga-pose-media";
+import { poseMedia } from "@/health/data/yoga-pose-media";
 import { PoseBrowser } from "@/health/components/yoga/PoseBrowser";
 
 const url = "/health/yoga/poses";
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function YogaPosesPage() {
   const cards = YOGA_POSES.map(({ slug, name, english, category, level, hold }) => ({ slug, name, english, category, level, hold }));
-  const pictured = YOGA_POSES.filter((p) => p.slug in POSE_MEDIA).length;
+  const pictured = YOGA_POSES.filter((p) => poseMedia(p.slug)).length;
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Breadcrumbs schema items={[{ label: "Home", href: "/health" }, { label: "Yoga & Fitness", href: "/health/yoga" }, { label: "Pose library" }]} />
@@ -39,7 +39,7 @@ export default function YogaPosesPage() {
           <Flower2 className="h-7 w-7 shrink-0" /> {YOGA_POSES.length} yoga poses, step by step
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-emerald-50/90">
-          Each pose has its Sanskrit and English name, simple steps, an easier option and a safety note. {pictured} poses have a photo or a moving demo so you can check your shape. Start with the beginner poses and never push into pain.
+          Each pose has its Sanskrit and English name, simple steps, an easier option and a safety note. {pictured} poses have an illustration, a photo or a moving demo so you can check your shape. Start with the beginner poses and never push into pain.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
           <Link href="/workouts/everyday-yoga" className="rounded-full bg-white px-3 py-1.5 text-emerald-900">Follow a yoga flow with a timer →</Link>
@@ -64,7 +64,7 @@ export default function YogaPosesPage() {
           ))}
         </ul>
         <p className="mt-2 text-xs text-stone-500">
-          Photos are Creative Commons images found through Openverse, credited on each pose page. Demos come from free-exercise-db (public domain). Some demos show a close stretch rather than the exact pose, and the pose page says so. Status: pending medical review.
+          Pictures marked &quot;Illustration&quot; are Royal Fitness Club pose illustrations, not photos of members. Photos are Creative Commons images found through Openverse, credited on each pose page. Demos come from free-exercise-db (public domain). Some demos show a close stretch rather than the exact pose, and the pose page says so. Status: pending medical review.
         </p>
       </section>
 

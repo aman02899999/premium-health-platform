@@ -8,7 +8,10 @@
 //    (github.com/yuhonas/free-exercise-db, public domain under the Unlicense). Some show a
 //    close stretch rather than the exact asana; `note` says so on the page.
 //
-// Files live in /public/yoga/poses and /public/demos/{exercises,yoga}. A test checks every
+//  - "illustration": a Royal Fitness Club pose illustration (/public/yoga/rfc). Shown first when
+//    a pose has one, and always labelled "Illustration" so nobody takes it for a member photo.
+//
+// Files live in /public/yoga/poses, /public/yoga/rfc and /public/demos/{exercises,yoga}. A test checks every
 // file exists.
 
 export type PoseMedia =
@@ -22,7 +25,8 @@ export type PoseMedia =
       sourceUrl: string;
       note?: string;
     }
-  | { kind: "demo"; src: string; alt: string; note?: string };
+  | { kind: "demo"; src: string; alt: string; note?: string }
+  | { kind: "illustration"; src: string; alt: string; note?: string };
 
 const BY2 = { license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" } as const;
 const BYSA2 = { license: "CC BY-SA 2.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/" } as const;
@@ -31,6 +35,39 @@ const BY4 = { license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/lic
 function photo(slug: string, alt: string, creator: string, lic: typeof BY2 | typeof BYSA2 | typeof BY4, sourceUrl: string, note?: string): PoseMedia {
   return { kind: "photo", src: `/yoga/poses/${slug}.webp`, alt, creator, ...lic, sourceUrl, note };
 }
+
+export const ILLUSTRATION_CREDIT = "Illustration: Royal Fitness Club";
+
+/** Poses with our own illustration, and what each one shows. */
+const RFC_POSE_ALT: Record<string, string> = {
+  "adho-mukha-svanasana": "Downward Facing Dog, hips high and heels reaching down",
+  anjaneyasana: "Low lunge with the back knee down and arms raised",
+  "ardha-matsyendrasana": "Seated half spinal twist",
+  "baddha-konasana": "Bound Angle Pose, soles of the feet together",
+  bakasana: "Crow Pose, knees resting on the upper arms",
+  balasana: "Child's Pose, sitting back on the heels with arms forward",
+  bhujangasana: "Cobra Pose, chest lifted with hands under the shoulders",
+  dhanurasana: "Bow Pose, holding the ankles and lifting the chest",
+  halasana: "Plough Pose, toes on the floor behind the head",
+  malasana: "Garland Pose, a deep squat with palms together",
+  "marjaryasana-bitilasana": "Cat-cow on hands and knees",
+  navasana: "Boat Pose, balancing on the hips with legs raised",
+  paschimottanasana: "Seated forward fold over straight legs",
+  pawanmuktasana: "Lying on the back hugging the knees to the chest",
+  phalakasana: "High plank, a straight line from head to heels",
+  purvottanasana: "Upward Plank, hips lifted with hands behind",
+  savasana: "Corpse Pose, lying flat and relaxed",
+  "setu-bandha-sarvangasana": "Bridge Pose, hips lifted from the floor",
+  trikonasana: "Triangle Pose, one arm up and one down by the front foot",
+  uttanasana: "Standing forward fold",
+  vasisthasana: "Side plank on one straight arm",
+  "virabhadrasana-2": "Warrior II, arms out over a bent front knee",
+  vrikshasana: "Tree Pose, one foot on the inner standing leg",
+};
+
+export const RFC_POSE_ILLUSTRATIONS: Readonly<Record<string, PoseMedia>> = Object.fromEntries(
+  Object.entries(RFC_POSE_ALT).map(([slug, what]) => [slug, { kind: "illustration", src: `/yoga/rfc/${slug}.webp`, alt: `Illustration: ${what}` }]),
+);
 
 export const DEMO_CREDIT = "Demo: free-exercise-db, public domain (Unlicense)";
 
@@ -77,5 +114,5 @@ export const POSE_MEDIA: Record<string, PoseMedia> = {
 };
 
 export function poseMedia(slug: string | undefined): PoseMedia | null {
-  return slug ? (POSE_MEDIA[slug] ?? null) : null;
+  return slug ? (RFC_POSE_ILLUSTRATIONS[slug] ?? POSE_MEDIA[slug] ?? null) : null;
 }

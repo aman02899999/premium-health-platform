@@ -36,6 +36,13 @@ export default function WorkoutsPage() {
       <section className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
         <WorkoutLogPanel />
         <RoutineBrowser />
+        <Link href="/workouts/moves" className="glass flex items-center justify-between gap-4 rounded-3xl p-6 hover:border-white/30">
+          <span>
+            <span className="block font-display text-xl text-white">Move library</span>
+            <span className="mt-1 block text-sm text-white/70">Every move from these workouts with a picture of the correct position and a form cue.</span>
+          </span>
+          <span aria-hidden className="text-2xl text-white/60">→</span>
+        </Link>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="glass rounded-3xl p-6">

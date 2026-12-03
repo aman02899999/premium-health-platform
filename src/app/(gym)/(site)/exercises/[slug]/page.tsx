@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, Check, ChevronRight, Lightbulb } from "lucide-react";
 import { getContent } from "@/lib/content/store";
+import { exerciseIllustration } from "@/lib/fitness/moves";
 import { EXERCISES, equipmentLabel, exerciseBySlug, muscleLabel } from "@/lib/fitness/exercises";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta } from "@/lib/seo";
 import { absoluteUrl, telHref, whatsappHref } from "@/lib/site";
@@ -30,6 +32,7 @@ export default async function ExercisePage({ params }: Props) {
   const ex = exerciseBySlug((await params).slug);
   if (!ex) notFound();
   const c = await getContent();
+  const pic = exerciseIllustration(ex.slug);
   const related = EXERCISES.filter((e) => e.slug !== ex.slug && e.primary === ex.primary).slice(0, 4);
 
   return (
@@ -61,6 +64,12 @@ export default async function ExercisePage({ params }: Props) {
         </nav>
         <h1 className="font-display text-4xl text-white sm:text-6xl">{ex.name}</h1>
         <p className="mt-4 text-lg text-white/70">{ex.summary}</p>
+        {pic && (
+          <figure className="relative mt-8 aspect-[4/3] max-w-xl overflow-hidden rounded-3xl bg-white">
+            <Image src={pic.src} alt={pic.alt} fill priority sizes="(min-width: 640px) 576px, 100vw" className="object-contain" />
+            <figcaption className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-white/85">Illustration</figcaption>
+          </figure>
+        )}
         <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             ["Main muscle", muscleLabel(ex.primary)],

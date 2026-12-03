@@ -1,8 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { YOGA_POSES, YOGA_POSE_SOURCES, getPose } from "./yoga-poses";
-import { POSE_MEDIA } from "./yoga-pose-media";
+import { POSE_MEDIA, RFC_POSE_ILLUSTRATIONS, poseMedia } from "./yoga-pose-media";
 import { MOVES, moveImage, poseHref, type Move, type MoveId } from "@/lib/fitness/moves";
 
 // Health-content rules: no cure, gland, organ or hormone claims; no made-up numbers.
@@ -56,6 +56,23 @@ describe("pose photos and demos", () => {
   });
 });
 
+describe("pose illustrations", () => {
+  it("map to real poses, have a file each, no orphans, and win over photos", () => {
+    const slugs = Object.keys(RFC_POSE_ILLUSTRATIONS);
+    expect(slugs.length).toBeGreaterThanOrEqual(20);
+    for (const slug of slugs) {
+      const m = RFC_POSE_ILLUSTRATIONS[slug];
+      expect(getPose(slug), slug).toBeDefined();
+      expect(m.kind).toBe("illustration");
+      expect(m.alt).toMatch(/^Illustration: /);
+      expect(existsSync(path.join(process.cwd(), "public", m.src)), m.src).toBe(true);
+      expect(poseMedia(slug)).toBe(m);
+    }
+    const files = readdirSync(path.join(process.cwd(), "public/yoga/rfc")).map((f) => f.replace(/\.webp$/, ""));
+    for (const f of files) expect(slugs, `orphan pose illustration ${f}`).toContain(f);
+  });
+});
+
 describe("yoga moves in workouts", () => {
   const entries = Object.entries(MOVES) as [MoveId, Move][];
 
@@ -70,9 +87,8 @@ describe("yoga moves in workouts", () => {
   });
 
   it("show the pose picture when the move has no demo of its own", () => {
-    expect(moveImage("downward-dog")?.src).toBe("/yoga/poses/adho-mukha-svanasana.webp");
-    expect(moveImage("cobra")?.src).toBe("/demos/yoga/bhujangasana.webp");
-    expect(moveImage("squat")?.src).toBe("/demos/exercises/squat.webp");
-    expect(moveImage("pigeon-pose")).toBeNull();
+    expect(moveImage("downward-dog")?.src).toBe("/demos/rfc/downward-dog.webp");
+    expect(moveImage("squat")?.src).toBe("/demos/rfc/squat.webp");
+    expect(moveImage("pigeon-pose")?.illustration).toBe(true);
   });
 });

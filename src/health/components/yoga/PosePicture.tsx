@@ -1,5 +1,5 @@
 import type { PoseMedia } from "@/health/data/yoga-pose-media";
-import { DEMO_CREDIT } from "@/health/data/yoga-pose-media";
+import { DEMO_CREDIT, ILLUSTRATION_CREDIT } from "@/health/data/yoga-pose-media";
 
 /** A pose photo or looping demo with its credit line. Plain <img>: the files are small, pre-sized webp. */
 export function PosePicture({ media, name, size = "lg", credit = true }: { media: PoseMedia | null; name: string; size?: "sm" | "lg"; credit?: boolean }) {
@@ -12,15 +12,18 @@ export function PosePicture({ media, name, size = "lg", credit = true }: { media
     );
   }
   return (
-    <figure>
+    <figure className="relative">
       {/* eslint-disable-next-line @next/next/no-img-element -- small static webp, already sized */}
       <img
         src={media.src}
         alt={media.alt}
         loading={size === "lg" ? "eager" : "lazy"}
         decoding="async"
-        className={`${box} bg-stone-100 object-cover dark:bg-stone-800`}
+        className={`${box} ${media.kind === "illustration" ? "bg-white object-contain" : "bg-stone-100 object-cover dark:bg-stone-800"}`}
       />
+      {media.kind === "illustration" && (
+        <span className="absolute left-2 top-2 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Illustration</span>
+      )}
       {credit && (
         <figcaption className="mt-1.5 text-[11px] leading-snug text-stone-500">
           {media.note && <span className="block text-stone-600 dark:text-stone-300">{media.note}</span>}
@@ -36,6 +39,8 @@ export function PosePicture({ media, name, size = "lg", credit = true }: { media
               </a>
               , resized
             </>
+          ) : media.kind === "illustration" ? (
+            ILLUSTRATION_CREDIT
           ) : (
             DEMO_CREDIT
           )}

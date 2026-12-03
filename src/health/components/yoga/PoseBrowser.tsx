@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { POSE_CATEGORY_LABEL, POSE_LEVEL_LABEL, type PoseCategory, type PoseLevel, type YogaPose } from "@/health/data/yoga-poses";
-import { POSE_MEDIA } from "@/health/data/yoga-pose-media";
+import { poseMedia } from "@/health/data/yoga-pose-media";
 import { PosePicture } from "./PosePicture";
 
 type Card = Pick<YogaPose, "slug" | "name" | "english" | "category" | "level" | "hold">;
@@ -39,7 +39,7 @@ export function PoseBrowser({ poses }: { poses: Card[] }) {
       (p) =>
         (cat === "all" || p.category === cat) &&
         (level === "all" || p.level === level) &&
-        (!withPicture || p.slug in POSE_MEDIA) &&
+        (!withPicture || poseMedia(p.slug)) &&
         (!needle || p.name.toLowerCase().includes(needle) || p.english.toLowerCase().includes(needle)),
     );
   }, [poses, cat, level, withPicture, q]);
@@ -68,7 +68,7 @@ export function PoseBrowser({ poses }: { poses: Card[] }) {
           {(Object.keys(POSE_LEVEL_LABEL) as PoseLevel[]).map((l) => (
             <Chip key={l} on={level === l} onClick={() => setLevel(l)}>{POSE_LEVEL_LABEL[l]}</Chip>
           ))}
-          <Chip on={withPicture} onClick={() => setWithPicture((v) => !v)}>With photo or demo</Chip>
+          <Chip on={withPicture} onClick={() => setWithPicture((v) => !v)}>With a picture</Chip>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export function PoseBrowser({ poses }: { poses: Card[] }) {
               href={`/health/yoga/poses/${p.slug}`}
               className="block h-full rounded-2xl border border-stone-200 bg-white p-2.5 transition hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
             >
-              <PosePicture media={POSE_MEDIA[p.slug] ?? null} name={p.english} size="sm" credit={false} />
+              <PosePicture media={poseMedia(p.slug)} name={p.english} size="sm" credit={false} />
               <p className="mt-2 font-display text-[15px] font-bold leading-tight">{p.english}</p>
               <p className="text-xs text-stone-500">{p.name}</p>
               <div className="mt-1.5 flex flex-wrap gap-1">

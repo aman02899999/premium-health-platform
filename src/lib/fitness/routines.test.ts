@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { MOVES, RFC_ILLUSTRATED, moveDemoSrc, moveImage, type MoveId } from "./moves";
+import { MOVES, MOVE_GROUPS, RFC_ILLUSTRATED, moveDemoSrc, moveImage, type MoveId } from "./moves";
 import { EXERCISES } from "./exercises";
 import { doseLabel, routineMinutes, ROUTINES } from "./routines";
 
@@ -54,7 +54,7 @@ describe("moves", () => {
   });
 
   it("use our own illustration first, with a file for each and no orphans", () => {
-    expect(RFC_ILLUSTRATED.size).toBeGreaterThanOrEqual(40);
+    expect(RFC_ILLUSTRATED.size).toBeGreaterThanOrEqual(170);
     for (const id of RFC_ILLUSTRATED) {
       expect(MOVES[id], id).toBeDefined();
       const pic = moveImage(id);
@@ -65,6 +65,13 @@ describe("moves", () => {
     }
     const files = readdirSync(path.join(process.cwd(), "public/demos/rfc")).map((f) => f.replace(/\.webp$/, ""));
     for (const f of files) expect(RFC_ILLUSTRATED.has(f as MoveId), `orphan illustration ${f}`).toBe(true);
+  });
+
+  it("sit in exactly one move-library section each", () => {
+    const seen = MOVE_GROUPS.flatMap((g) => g.ids);
+    expect(new Set(seen).size).toBe(seen.length);
+    expect(new Set(seen)).toEqual(new Set(ids));
+    for (const g of MOVE_GROUPS) expect(g.ids.length, g.title).toBeGreaterThan(0);
   });
 
   it("link only to exercise guides that exist", () => {
