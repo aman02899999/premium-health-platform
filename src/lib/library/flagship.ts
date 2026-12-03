@@ -165,10 +165,46 @@ export const FIT_AFTER_40: Book = {
   sensitive: true,
 };
 
-export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET, DESI_MUSCLE_16, STRONG_WOMEN_12, FIT_AFTER_40];
+export const HOME_FIT_8: Book = {
+  volume: 104,
+  slug: "104-home-fit-8",
+  title: "Home Fit 8",
+  subtitle: "An 8-week home strength plan for busy Indian beginners: four 30-minute sessions a week, no gym, no equipment to buy, and a desi plate that supports fat loss",
+  category: "Home Training",
+  label: "Advanced Programme",
+  benefits: [
+    "An 8-week home plan: four 25 to 30-minute sessions a week with a chair, a backpack and two water bottles",
+    "19 illustrated home moves with real-anatomy muscle maps, and seven ways to make them harder without weights",
+    "A desi plate and protein-per-rupee list, a 7-day meal plan, 8 Ayurvedic kitchen recipes and 28 cited sources",
+  ],
+  tier: "professional",
+  price: 499,
+  pages: 79,
+  chapters: [
+    "Why Home Training Works",
+    "Your Starting Numbers",
+    "The Home Fit Plate",
+    "Protein on a Budget",
+    "Seven Days of Simple Meals",
+    "Ayurvedic Kitchen Support",
+    "The 8-Week Plan",
+    "The Exercise Library: 19 Home Moves",
+    "Make It Harder Without Weights",
+    "Short on Time: 10-Minute Days",
+    "Your 8-Week Results Roadmap",
+    "The 8-Week Tracker",
+    "Safety First: When to See a Doctor",
+    "After Week 8: Keep Going",
+  ],
+  blurb:
+    "About half of Indian adults don't get the WHO minimum of activity each week, and women are far less active than men (Lancet Global Health, 2024). This 79-page workbook is a home plan for busy beginners: four short strength sessions a week for 8 weeks with nothing to buy, an illustrated page for each of its 19 home exercises with real-anatomy muscle maps, seven ways to make moves harder without weights, 10-minute circuits for busy days, a desi plate with a protein-per-rupee list, eight Ayurvedic kitchen recipes that support the plan, and a results roadmap with two checkpoints.",
+  sensitive: true,
+};
+
+export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET, DESI_MUSCLE_16, STRONG_WOMEN_12, FIT_AFTER_40, HOME_FIT_8];
 
 /** Each programme's own sales page. */
-export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset", [DESI_MUSCLE_16.slug]: "/muscle", [STRONG_WOMEN_12.slug]: "/strong-women", [FIT_AFTER_40.slug]: "/fit-after-40" };
+export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset", [DESI_MUSCLE_16.slug]: "/muscle", [STRONG_WOMEN_12.slug]: "/strong-women", [FIT_AFTER_40.slug]: "/fit-after-40", [HOME_FIT_8.slug]: "/home-fit-8" };
 
 /** The coached version of the Desi Reset, sold after a call (payment link from admin, not the cart). */
 export const DESI_RESET_COACHING = {

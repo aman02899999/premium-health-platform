@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "./catalog";
-import { DESI_MUSCLE_16, DESI_MUSCLE_COACHING, DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, FLAGSHIP_PAGE, STRONG_WOMEN_12, STRONG_WOMEN_COACHING, FIT_AFTER_40, FIT_AFTER_40_COACHING, isLibraryProductSlug } from "./flagship";
+import { DESI_MUSCLE_16, DESI_MUSCLE_COACHING, DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, FLAGSHIP_PAGE, STRONG_WOMEN_12, STRONG_WOMEN_COACHING, FIT_AFTER_40, FIT_AFTER_40_COACHING, HOME_FIT_8, isLibraryProductSlug } from "./flagship";
 import { levelOf } from "./levels";
 import { priceCart } from "./cart";
 import { COMPLETE_LIBRARY_ID, COMPLETE_LIBRARY_PRICE, bookBySlug, priceTable, quoteCart } from "./pricing";
@@ -160,5 +160,28 @@ describe("Fit After 40 flagship", () => {
     expect(FIT_AFTER_40_COACHING.inGymPrice).toBe(9999);
     expect(FIT_AFTER_40_COACHING.bookBuyerPrice).toBe(7999 - FIT_AFTER_40.price);
     expect(FIT_AFTER_40_COACHING.inGymBookBuyerPrice).toBe(9999 - FIT_AFTER_40.price);
+  });
+});
+
+describe("Home Fit 8 programme", () => {
+  const h = HOME_FIT_8.slug;
+
+  it("is a ₹499 Advanced programme outside the library, with its own sales page", () => {
+    expect(HOME_FIT_8.price).toBe(499);
+    expect(levelOf(HOME_FIT_8.tier)).toBe("advanced");
+    expect(FLAGSHIP_BOOKS).toContain(HOME_FIT_8);
+    expect(BOOKS.some((x) => x.slug === h || x.volume === HOME_FIT_8.volume)).toBe(false);
+    expect(bookBySlug(h)).toBe(HOME_FIT_8);
+    expect(isLibraryProductSlug(h)).toBe(true);
+    expect(FLAGSHIP_PAGE[h]).toBe("/home-fit-8");
+    expect(HOME_FIT_8.chapters).toHaveLength(14);
+    expect(HOME_FIT_8.chapters).toContain("Ayurvedic Kitchen Support");
+    expect(new Set(FLAGSHIP_BOOKS.map((x) => x.volume)).size).toBe(FLAGSHIP_BOOKS.length);
+  });
+
+  it("is quoted on its own at its own price and never joins a discount or the complete library", () => {
+    expect(quoteCart([h])).toEqual({ itemId: h, title: HOME_FIT_8.title, slugs: [h], amountPaise: 49_900 });
+    expect(t.complete.slugs).not.toContain(h);
+    expect(priceCart([h, a], t)!.discountRate).toBe(0);
   });
 });
