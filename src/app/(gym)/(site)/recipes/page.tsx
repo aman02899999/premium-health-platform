@@ -53,7 +53,7 @@ export default async function RecipesPage() {
               disease, a food allergy, are pregnant or take regular medicines, ask your doctor or dietitian before you change your diet.
             </span>
           </p>
-          <Link href="/diet-trial" className="glass brand-border group flex flex-col justify-between gap-3 rounded-3xl p-6">
+          <Link href="/diet-chart?plan=trial#order" className="glass brand-border group flex flex-col justify-between gap-3 rounded-3xl p-6">
             <span>
               <span className="text-xs font-bold uppercase tracking-widest text-brand">Want it planned for you?</span>
               <span className="mt-1 block text-xl font-bold text-white">Get a 7-day diet trial made around your food</span>

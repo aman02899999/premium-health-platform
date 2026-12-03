@@ -155,7 +155,7 @@ export function RecipeExplorer({ recipes }: { recipes: RecipeCard[] }) {
           {list.slice(0, shown).map((r, i) => (
             <li key={r.slug}>
               <Link href={`/recipes/${r.slug}`} className="glass brand-border group flex h-full flex-col overflow-hidden rounded-2xl sm:rounded-3xl">
-                <span className="relative block aspect-[16/11] overflow-hidden bg-black/40">
+                <span className="relative block aspect-[54/31] overflow-hidden bg-black/40">
                   <Image
                     src={r.image}
                     alt=""

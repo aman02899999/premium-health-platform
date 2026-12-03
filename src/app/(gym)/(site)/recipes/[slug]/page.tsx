@@ -78,9 +78,11 @@ export default async function RecipePage({ params }: Props) {
         </nav>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,540px)_1fr] lg:gap-12">
-          <figure className="relative mx-auto w-full max-w-[540px] overflow-hidden rounded-3xl bg-black/40 ring-1 ring-white/10">
-            <Image src={r.image} alt={alt} width={r.w} height={r.h} priority sizes="(min-width: 1024px) 540px, (min-width: 600px) 540px, 100vw" className="h-auto w-full" />
-            <figcaption className="absolute right-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/85">Illustrative food photo</figcaption>
+          <figure className="mx-auto w-full max-w-[540px]">
+            <a href={r.image} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-3xl bg-black/40 ring-1 ring-white/10" aria-label={`Open the ${r.title} card full size`}>
+              <Image src={r.image} alt={alt} width={r.w} height={r.h} priority sizes="(min-width: 600px) 540px, 100vw" className="h-auto w-full" />
+            </a>
+            <figcaption className="mt-2 text-center text-xs text-white/50">Tap the card to open it full size. Food photo is illustrative.</figcaption>
           </figure>
 
           <div>
@@ -148,7 +150,7 @@ export default async function RecipePage({ params }: Props) {
               </p>
             </section>
 
-            <Link href="/diet-trial" className="glass brand-border group mt-6 flex items-center justify-between gap-4 rounded-3xl p-5">
+            <Link href="/diet-chart?plan=trial#order" className="glass brand-border group mt-6 flex items-center justify-between gap-4 rounded-3xl p-5">
               <span>
                 <span className="text-xs font-bold uppercase tracking-widest text-brand">Want a full week like this?</span>
                 <span className="mt-1 block font-bold text-white">Get your 7-day diet trial, made by our coaches</span>
@@ -182,7 +184,7 @@ export default async function RecipePage({ params }: Props) {
               {related.map((x) => (
                 <li key={x.slug}>
                   <Link href={`/recipes/${x.slug}`} className="glass brand-border group flex h-full flex-col overflow-hidden rounded-2xl">
-                    <span className="relative block aspect-[16/11] overflow-hidden bg-black/40">
+                    <span className="relative block aspect-[54/31] overflow-hidden bg-black/40">
                       <Image src={x.image} alt="" fill sizes="(max-width: 767px) 50vw, 260px" className="object-cover object-top" />
                     </span>
                     <span className="p-3 text-sm font-bold text-white group-hover:text-brand">{x.title}</span>

@@ -44,19 +44,25 @@ export function FeaturedTools({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
               {t.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </span>
           </span>
-          <span className="relative flex w-[38%] shrink-0 items-end justify-center gap-1 bg-black/30 p-2 sm:w-[40%]">
-            {t.images.map((img) => (
-              <Image
-                key={img.src}
-                src={img.src}
-                alt=""
-                width={img.w}
-                height={img.h}
-                sizes="(max-width: 767px) 20vw, 160px"
-                className={`h-auto w-1/2 rounded-lg transition-transform duration-500 group-hover:-translate-y-1 ${t.href === "/recipes" ? "object-cover object-top" : ""}`}
-              />
-            ))}
-          </span>
+          {t.href === "/recipes" ? (
+            <span className="relative w-[38%] shrink-0 overflow-hidden bg-black/30 sm:w-[40%]">
+              <Image src={t.images[0].src} alt="" fill sizes="(max-width: 767px) 38vw, 240px" className="object-cover object-[50%_12%] transition-transform duration-500 group-hover:scale-105" />
+            </span>
+          ) : (
+            <span className="relative flex w-[38%] shrink-0 items-end justify-center gap-1 bg-black/30 p-2 sm:w-[40%]">
+              {t.images.map((img) => (
+                <Image
+                  key={img.src}
+                  src={img.src}
+                  alt=""
+                  width={img.w}
+                  height={img.h}
+                  sizes="(max-width: 767px) 20vw, 120px"
+                  className="h-auto w-1/2 transition-transform duration-500 group-hover:-translate-y-1"
+                />
+              ))}
+            </span>
+          )}
         </Link>
       ))}
     </div>

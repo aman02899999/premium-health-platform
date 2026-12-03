@@ -156,7 +156,7 @@ const nextConfig: NextConfig = {
       ["/nutrition/:slug", "/nutrition"],
       ["/diet", "/diet-plans"],
       ["/dosha-meals", "/diet-plans"],
-      ["/recipes", "/diet-plans"],
+      // /recipes used to redirect here; since Dec 2026 it is the Fitness Recipes page.
       ["/fasting-planner", "/tools/intermittent-fasting-calculator"],
       ["/india-risk", "/tools/diabetes-risk-calculator"],
       ["/mens-health", "/health-hub"],
