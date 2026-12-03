@@ -56,6 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/terms", 0.2, "yearly"],
     ["/reset", 0.8, "monthly"],
     ["/muscle", 0.8, "monthly"],
+    ["/strong-women", 0.8, "monthly"],
     ["/refund-policy", 0.2, "yearly"],
     ["/delivery-policy", 0.2, "yearly"],
   ];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOOKS } from "./catalog";
-import { DESI_MUSCLE_16, DESI_MUSCLE_COACHING, DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, FLAGSHIP_PAGE, isLibraryProductSlug } from "./flagship";
+import { DESI_MUSCLE_16, DESI_MUSCLE_COACHING, DESI_RESET, DESI_RESET_COACHING, FLAGSHIP_BOOKS, FLAGSHIP_PAGE, STRONG_WOMEN_12, STRONG_WOMEN_COACHING, isLibraryProductSlug } from "./flagship";
 import { levelOf } from "./levels";
 import { priceCart } from "./cart";
 import { COMPLETE_LIBRARY_ID, COMPLETE_LIBRARY_PRICE, bookBySlug, priceTable, quoteCart } from "./pricing";
@@ -96,5 +96,37 @@ describe("Desi Muscle 16 flagship", () => {
     }
     expect(DESI_RESET_COACHING.inGymPrice).toBe(9999);
     expect(DESI_MUSCLE_COACHING.inGymPrice).toBe(12999);
+  });
+});
+
+describe("Strong Women 12 flagship", () => {
+  const w = STRONG_WOMEN_12.slug;
+
+  it("is a ₹999 Premium programme outside the library, with its own sales page", () => {
+    expect(STRONG_WOMEN_12.price).toBe(999);
+    expect(STRONG_WOMEN_12.tier).toBe("programme");
+    expect(FLAGSHIP_BOOKS).toContain(STRONG_WOMEN_12);
+    expect(BOOKS.some((x) => x.slug === w || x.volume === STRONG_WOMEN_12.volume)).toBe(false);
+    expect(bookBySlug(w)).toBe(STRONG_WOMEN_12);
+    expect(isLibraryProductSlug(w)).toBe(true);
+    expect(levelOf(STRONG_WOMEN_12.tier)).toBe("premium");
+    expect(FLAGSHIP_PAGE[w]).toBe("/strong-women");
+    expect(STRONG_WOMEN_12.chapters).toHaveLength(18);
+    expect(STRONG_WOMEN_12.chapters).toContain("Ayurvedic Kitchen Support");
+    expect(new Set(FLAGSHIP_BOOKS.map((x) => x.volume)).size).toBe(FLAGSHIP_BOOKS.length);
+  });
+
+  it("is quoted on its own and never joins a discount or the complete library", () => {
+    expect(quoteCart([w])).toEqual({ itemId: w, title: STRONG_WOMEN_12.title, slugs: [w], amountPaise: 99_900 });
+    expect(t.complete.slugs).not.toContain(w);
+    expect(priceCart([w, a], t)!.discountRate).toBe(0);
+  });
+
+  it("prices its 12-week coaching like the Reset: ₹7,999 online, ₹9,999 in the gym, book price off both", () => {
+    expect(STRONG_WOMEN_COACHING.weeks).toBe(12);
+    expect(STRONG_WOMEN_COACHING.price).toBe(7999);
+    expect(STRONG_WOMEN_COACHING.inGymPrice).toBe(9999);
+    expect(STRONG_WOMEN_COACHING.bookBuyerPrice).toBe(7999 - STRONG_WOMEN_12.price);
+    expect(STRONG_WOMEN_COACHING.inGymBookBuyerPrice).toBe(9999 - STRONG_WOMEN_12.price);
   });
 });

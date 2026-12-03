@@ -85,10 +85,50 @@ export const DESI_MUSCLE_16: Book = {
   sensitive: true,
 };
 
-export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET, DESI_MUSCLE_16];
+export const STRONG_WOMEN_12: Book = {
+  volume: 102,
+  slug: "102-strong-women-12",
+  title: "Strong Women 12",
+  subtitle: "A 12-week strength plan for Indian women: lift with confidence, eat for iron and protein, at home or in the gym",
+  category: "Women's Strength",
+  label: "Flagship Programme",
+  benefits: [
+    "A desi plate built for iron, protein and calcium, with 7 days of meals",
+    "A 12-week full-body gym and home plan with 22 illustrated moves",
+    "Periods, PCOS and pelvic-floor chapters, 8 Ayurvedic kitchen recipes and 35 cited sources",
+  ],
+  tier: "programme",
+  price: 999,
+  pages: 92,
+  chapters: [
+    "Why Strength Training, Why Now",
+    "\"Will I Get Bulky?\"",
+    "Your Starting Numbers",
+    "The Strong Plate",
+    "Protein for Women Who Lift",
+    "Iron, Calcium and Vitamin D",
+    "Seven Days of Strong Meals",
+    "Your Cycle, PCOS and Training",
+    "Ayurvedic Kitchen Support",
+    "The 12-Week Plan",
+    "The Exercise Library: 22 Moves, Muscle by Muscle",
+    "The Home Version",
+    "Periods, Pelvic Floor and Recovery",
+    "Your 12-Week Results Roadmap",
+    "The 12-Week Tracker",
+    "Safety First: When to See a Doctor",
+    "Myths That Keep Indian Women Weak",
+    "After Week 12: Keep Getting Stronger",
+  ],
+  blurb:
+    "57% of Indian women aged 15–49 are anaemic, compared with 25% of men, and about 40% of women carry too much fat around the waist (NFHS-5). This 92-page workbook is the system Royal Fitness Club uses to help women get strong: three full-body strength sessions a week for 12 weeks, with a home version, a desi plate built for iron, protein and calcium, an illustrated page for each of its 22 exercises with real-anatomy muscle maps, honest chapters on periods, PCOS and the pelvic floor, eight Ayurvedic kitchen recipes that support the plan, and a results roadmap with three checkpoints.",
+  sensitive: true,
+};
+
+export const FLAGSHIP_BOOKS: Book[] = [DESI_RESET, DESI_MUSCLE_16, STRONG_WOMEN_12];
 
 /** Each programme's own sales page. */
-export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset", [DESI_MUSCLE_16.slug]: "/muscle" };
+export const FLAGSHIP_PAGE: Record<string, string> = { [DESI_RESET.slug]: "/reset", [DESI_MUSCLE_16.slug]: "/muscle", [STRONG_WOMEN_12.slug]: "/strong-women" };
 
 /** The coached version of the Desi Reset, sold after a call (payment link from admin, not the cart). */
 export const DESI_RESET_COACHING = {
@@ -117,4 +157,16 @@ export const DESI_MUSCLE_COACHING = {
   inGymPrice: 12999,
   inGymBookBuyerPrice: 12999 - DESI_MUSCLE_16.price,
   weeks: 16,
+} as const;
+
+/** The coached version of Strong Women 12, sold after a call (payment link from admin, not the cart). */
+export const STRONG_WOMEN_COACHING = {
+  name: "Royal Strong Women 12-Week Coaching",
+  price: 7999,
+  /** Book buyers get the book's price off. */
+  bookBuyerPrice: 7999 - STRONG_WOMEN_12.price,
+  /** In the gym in Sector 93: coaching plus gym membership for the whole programme. */
+  inGymPrice: 9999,
+  inGymBookBuyerPrice: 9999 - STRONG_WOMEN_12.price,
+  weeks: 12,
 } as const;
