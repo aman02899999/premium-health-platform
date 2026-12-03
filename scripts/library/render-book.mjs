@@ -5,7 +5,7 @@
 //     --category "Nutrition for Performance" --pdf out/61-x.pdf --cover public/library/covers/vol-61.webp
 //
 // Book sources are paid content and are NOT kept in this public repo. Keep them in the private
-// project files and upload the PDF from /admin → Library (the file name must be <slug>.pdf, max 4 MB).
+// project files and upload the PDF from /admin → Library (the file name must be <slug>.pdf, max 9 MB).
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";

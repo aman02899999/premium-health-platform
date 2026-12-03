@@ -93,7 +93,7 @@ export function PlanGrid({ plans, note, payOnline = false }: { plans: OfferPlan[
                 <div className="sm:text-right">
                   {(saveRupees > 0 || save > 0) && (
                     <p className="text-xs">
-                      {saveRupees > 0 && <span className="mr-1.5 text-white/40 line-through">{formatINR(p.originalPrice)}</span>}
+                      {saveRupees > 0 && <span className="mr-1.5 text-white/60 line-through">{formatINR(p.originalPrice)}</span>}
                       <span className="font-bold text-emerald-300">Save {saveRupees > 0 ? formatINR(saveRupees) : `${save}%`}</span>
                     </p>
                   )}
