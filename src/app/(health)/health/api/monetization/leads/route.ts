@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { isManager } from "@/lib/auth";
 import { isDbConfigured, pool } from "@/health/db";
 import { saveLead } from "@/lib/content/store";
@@ -41,7 +42,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (isRateLimited(ip)) {
     return NextResponse.json({ ok: false, error: "Too many requests. Please try again in a minute." }, { status: 429 });
   }

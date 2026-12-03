@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,8 +52,8 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
       <Breadcrumbs items={[{ label: "Home", href: "/health" }, { label: "Health News", href: "/health/news" }, { label: item.category }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ title: item.title, description: item.summary, slug: `/health/news/${slug}`, category: item.category, datePublished: item.publishedAt, dateModified: item.updatedAt })) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/health" }, { name: "Health News", path: "/health/news" }, { name: item.title, path: `/health/news/${slug}` }])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(articleJsonLd({ title: item.title, description: item.summary, slug: `/health/news/${slug}`, category: item.category, datePublished: item.publishedAt, dateModified: item.updatedAt })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbJsonLd([{ name: "Home", path: "/health" }, { name: "Health News", path: "/health/news" }, { name: item.title, path: `/health/news/${slug}` }])) }} />
 
       <div className="hero-pattern mt-3 rounded-3xl border border-emerald-100 p-6 md:p-8 dark:border-stone-700">
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { dietPreview, parsePreview } from "@/lib/diet-pro/preview";
 
 // The free one-day diet preview. Nothing is stored; rate-limited so it can't be scraped.
@@ -16,7 +17,7 @@ function rateLimited(ip: string) {
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (rateLimited(ip)) return NextResponse.json({ error: "Too many requests. Please try again in a few minutes." }, { status: 429 });
   const input = parsePreview(body);
   if (typeof input === "string") return NextResponse.json({ error: input }, { status: 400 });

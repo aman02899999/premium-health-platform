@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { randomUUID } from "crypto";
 import { getContent } from "@/lib/content/store";
 import { parseCheckoutForm, quoteMembership } from "@/lib/payments/membership";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (rateLimited(ip)) return NextResponse.json({ error: "Too many attempts — please WhatsApp us instead." }, { status: 429 });
 
   const couple = body.couple === true;

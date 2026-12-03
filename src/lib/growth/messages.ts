@@ -1,5 +1,6 @@
 // What each automated message says, and which approved WhatsApp template carries it.
 // Pure functions: the scheduler and the admin "send now" button both use them.
+import { noMarkup } from "./email-html";
 import { daysBetween, formatDate, todayIST } from "./dates";
 import { formatTrial, istParts, trialStage } from "./trials";
 
@@ -107,7 +108,7 @@ export function promotionsRequest(text: string): "stop" | "start" | null {
 export const templateBody = (text: string) => (/\{\{\d+\}\}[\s.,!?]*$/.test(text) ? `${text}\n\nSee you at the gym!` : text);
 
 const fill = (kind: MessageKind, params: string[]) => TEMPLATES[kind].text.replace(/\{\{(\d)\}\}/g, (_, n) => params[Number(n) - 1] ?? "");
-const first = (name: string) => name.trim().split(/\s+/)[0] || name;
+const first = (name: string) => noMarkup(name.trim().split(/\s+/)[0] || name);
 const wa = (phone10: string) => `91${phone10}`;
 
 export type MemberLike = { id: string; name: string; phone: string; planName: string; expiresOn: string; reminders: boolean; referralCode: string };

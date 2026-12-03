@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import { YOUTUBE_CHANNEL, absoluteUrl } from "@/lib/site";
 import { videoForPage } from "@/lib/youtube/site-videos";
 import { VideoFacade } from "./VideoFacade";
@@ -32,7 +33,7 @@ export async function RelatedVideo({ text, pin, tone = "light", lang = "en", cla
   const dark = tone === "dark";
   return (
     <section aria-label={t.kicker} className={`${dark ? "border-white/10 bg-white/[0.03]" : "border-stone-200 bg-white dark:border-stone-700 dark:bg-stone-900"} rounded-3xl border p-4 sm:p-5 ${className}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <p className={`text-xs font-bold ${lang === "hi" ? "" : "uppercase tracking-[0.18em]"} ${dark ? "text-brand" : "text-red-700 dark:text-red-400"}`}>{t.kicker}</p>
       <h2 className={`mt-1 text-lg font-bold leading-snug ${dark ? "text-white" : "text-stone-900 dark:text-white"}`}>{v.title}</h2>
       <div className="mt-3">

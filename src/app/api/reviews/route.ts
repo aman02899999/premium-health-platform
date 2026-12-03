@@ -1,4 +1,6 @@
+import { noMarkup } from "@/lib/growth/email-html";
 import { NextResponse, after } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { isDbConfigured } from "@/health/db";
 import { dispatch, enqueue } from "@/lib/growth/outbox";
 import { submitReview } from "@/lib/reviews/store";
@@ -24,7 +26,7 @@ export async function POST(req: Request) {
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   // Honeypot: pretend success so bots don't retry.
   if (typeof body.company === "string" && body.company.trim()) return NextResponse.json({ ok: true });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (rateLimited(ip)) return NextResponse.json({ error: "Too many attempts. Please try again in a few minutes." }, { status: 429 });
 
   const parsed = parseReview(body);
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
             toName: "Coach",
             kind: "review-pending",
             subject: `New ${parsed.rating}★ review from ${parsed.name}: approve it`,
-            body: `${parsed.name}${parsed.city ? ` (${parsed.city})` : ""} left a ${parsed.rating}★ review:\n\n${parsed.title ? `${parsed.title}\n` : ""}${parsed.body}\n\nApprove it unless it is spam or abusive. Critical reviews should be published too.\n[[CTA:Review it|${SITE_URL}/admin/reviews]]`,
+            body: `${noMarkup(`${parsed.name}${parsed.city ? ` (${parsed.city})` : ""}`)} left a ${parsed.rating}★ review:\n\n${noMarkup(`${parsed.title ? `${parsed.title}\n` : ""}${parsed.body}`)}\n\nApprove it unless it is spam or abusive. Critical reviews should be published too.\n[[CTA:Review it|${SITE_URL}/admin/reviews]]`,
             template: "",
             params: [],
             dedupeKey: `review-pending:${parsed.phone}:${Date.now()}`,

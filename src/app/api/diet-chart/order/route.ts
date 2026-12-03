@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { randomUUID } from "crypto";
 import { isDbConfigured } from "@/health/db";
 import { dietPlan } from "@/lib/growth/config";
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   if (!razorpayConfigured() || !isDbConfigured) return NextResponse.json({ error: "Online payment isn't available yet — please WhatsApp us." }, { status: 503 });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (rateLimited(ip)) return NextResponse.json({ error: "Too many attempts — please WhatsApp us instead." }, { status: 429 });
 
   const parsed = parseDietOrder(body);

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { ADMIN_COOKIE, adminPassword, allowLoginAttempt, checkPassword, createSessionToken, sessionCookieOptions } from "@/lib/auth";
 import { supabaseConfigured } from "@/lib/supabase/config";
 
@@ -9,7 +10,7 @@ export async function POST(req: Request) {
   if (!adminPassword()) {
     return NextResponse.json({ error: "Admin is disabled: set the ADMIN_PASSWORD environment variable." }, { status: 503 });
   }
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (!allowLoginAttempt(ip)) return NextResponse.json({ error: "Too many attempts. Try again in 15 minutes." }, { status: 429 });
 
   const body = await req.json().catch(() => ({}));

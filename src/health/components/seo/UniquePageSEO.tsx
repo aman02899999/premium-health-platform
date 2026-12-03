@@ -1,4 +1,5 @@
 "use client";
+import { ldJson } from "@/lib/json-ld";
 
 import { breadcrumbJsonLd, faqJsonLd } from "@/health/lib/seo";
 
@@ -34,8 +35,8 @@ export function UniquePageSEO(props: {
 
   return (
     <>
-      {breadcrumbLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />}
-      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />}
+      {breadcrumbLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd) }} />}
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqLd) }} />}
     </>
   );
 }

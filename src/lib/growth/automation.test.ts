@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIET_PLANS, dietPlan } from "./config";
 import { intakeToProfile, parseDietOrder } from "./diet-intake";
-import { bannerFor, emailHtml, emailText, splitCta } from "./email-html";
+import { bannerFor, emailHtml, emailText, noMarkup, splitCta } from "./email-html";
 import { nurtureDrafts, steps, type NurtureBiz, type NurtureLead } from "./nurture";
 import { DEFAULT_PROFILE } from "@/lib/diet-pro/defaults";
 import { bookAccessEmail, dietPlanEmail, dietPlanWhatsApp, dietReceivedEmail } from "./messages";
@@ -97,6 +97,19 @@ describe("personal layout (order, plan and booking emails)", () => {
 });
 
 describe("email markup", () => {
+  it("never turns a token inside a line (for example in a typed name) into the main button", () => {
+    const body = "Hi [[CTA:Confirm|https://evil.example/pay]],\n\nYour trial is booked.\n[[CTA:Get directions|https://maps.example/x]]";
+    expect(splitCta(body).cta).toEqual({ label: "Get directions", url: "https://maps.example/x" });
+    expect(splitCta("Hi [[CTA:Confirm|https://evil.example/pay]],").cta).toBeNull();
+  });
+
+  it("noMarkup breaks up markers in visitor text so it stays plain words", () => {
+    const typed = noMarkup("[[CTA:Confirm|https://evil.example/pay]]");
+    expect(typed).not.toContain("[[");
+    expect(splitCta(`Review:\n${typed}`).cta).toBeNull();
+    expect(emailHtml(`Review:\n${typed}`, { brand: "b", footer: "f" })).not.toContain('href="https://evil.example');
+  });
+
   it("finds a button anywhere in the body, not only on the last line", () => {
     const body = "Hi,\n\n[[CTA:Finish my order|https://x.in/pay]]\n\nCoach Aman\nRoyal Fitness Club";
     expect(splitCta(body)).toEqual({ text: "Hi,\n\nCoach Aman\nRoyal Fitness Club", cta: { label: "Finish my order", url: "https://x.in/pay" } });

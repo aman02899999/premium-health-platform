@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { isDbConfigured } from "@/health/db";
 import { todayIST } from "@/lib/growth/dates";
 import { isSiteStep } from "@/lib/growth/funnel-map";
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as { step?: unknown } | null;
   if (!body || !isSiteStep(body.step)) return NextResponse.json({ error: "Invalid step" }, { status: 400 });
   if (BOT.test(req.headers.get("user-agent") ?? "")) return new NextResponse(null, { status: 204 });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (limited(ip) || !isDbConfigured) return new NextResponse(null, { status: 204 });
   try {
     await countStep(todayIST(), body.step);

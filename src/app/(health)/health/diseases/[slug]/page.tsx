@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -100,9 +101,9 @@ export default async function DiseasePage({ params }: { params: Promise<{ slug: 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <Breadcrumbs items={[{ label: "Home", href: "/health" }, { label: "Diseases", href: "/health/diseases" }, { label: detail.name }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ title: detail.name, description: detail.short, slug: `/health/diseases/${slug}`, category: detail.category })) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(detail.faqs)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/health" }, { name: "Diseases", path: "/health/diseases" }, { name: detail.name, path: `/health/diseases/${slug}` }])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(articleJsonLd({ title: detail.name, description: detail.short, slug: `/health/diseases/${slug}`, category: detail.category })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqJsonLd(detail.faqs)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbJsonLd([{ name: "Home", path: "/health" }, { name: "Diseases", path: "/health/diseases" }, { name: detail.name, path: `/health/diseases/${slug}` }])) }} />
 
       {/* Hero */}
       <div className="hero-pattern mt-3 overflow-hidden rounded-3xl border border-emerald-100 p-6 md:p-8 dark:border-stone-700">

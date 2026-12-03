@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -119,7 +120,7 @@ export function PostArticle({ post, blocks, other, related }: { post: PostMeta; 
 
   return (
     <article lang={lang === "hi" ? "hi" : "en"} className="mx-auto max-w-6xl px-4 py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonld) }} />
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-stone-500">
         <Link href={lang === "hi" ? "/hi/health/blog" : "/health"} className="hover:text-emerald-700">{t.home}</Link>
         <span>/</span>

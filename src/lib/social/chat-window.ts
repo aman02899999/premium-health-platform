@@ -1,6 +1,7 @@
 // Meta's customer-service window: a business may send free-form WhatsApp messages only within
 // 24 hours of the customer's last message. Outside it, only an approved template can start the
 // conversation again. Pure, so the admin chat and its tests agree on the rule.
+import { noMarkup } from "@/lib/growth/email-html";
 
 export const WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -34,11 +35,11 @@ const DM_INBOX = { instagram: "https://www.instagram.com/direct/inbox/", faceboo
 export function chatAlertEmail(m: { peer: string; name: string; text: string; channel?: "whatsapp" | "instagram" | "facebook" }, to: string, chatsUrl: string, now = new Date()) {
   const slot = Math.floor(now.getTime() / (30 * 60 * 1000));
   const channel = m.channel ?? "whatsapp";
-  const preview = m.text.trim() || "sent a photo, voice note or file";
+  const preview = noMarkup(m.text.trim() || "sent a photo, voice note or file");
   const base = { channel: "email" as const, to, toName: "Coach", kind: "chat-alert", template: "", params: [] as string[] };
   if (channel !== "whatsapp") {
     const app = channel === "instagram" ? "Instagram" : "Facebook";
-    const who = m.name || "Someone";
+    const who = noMarkup(m.name || "Someone");
     return {
       ...base,
       subject: `💬 ${app} DM from ${who}`.slice(0, 200),
@@ -46,7 +47,7 @@ export function chatAlertEmail(m: { peer: string; name: string; text: string; ch
       dedupeKey: `chat-alert:${channel}:${m.peer}:${slot}`,
     };
   }
-  const who = m.name || `+${m.peer}`;
+  const who = noMarkup(m.name || `+${m.peer}`);
   return {
     ...base,
     subject: `💬 WhatsApp from ${who}`.slice(0, 200),
