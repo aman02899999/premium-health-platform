@@ -286,5 +286,6 @@ export const DEFAULT_CONTENT: SiteContent = {
   offers: OFFERS,
   quickLinks: DEFAULT_QUICK_LINKS,
   challengeTrust: { reviewer: "Aman Sharma, founder and dietitian", perk: "" },
+  recipeEdits: [],
   announcement: "Couple membership: train together from ₹3,000/month for two · Free trial for new members",
 };

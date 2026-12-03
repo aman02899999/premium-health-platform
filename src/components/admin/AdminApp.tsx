@@ -29,6 +29,7 @@ import {
   TrendingUp,
   ShoppingBag,
   BadgePercent,
+  ChefHat,
 } from "lucide-react";
 import type { BlogPost, Lead, SiteContent } from "@/lib/content/types";
 import { slugify } from "@/lib/content/validate";
@@ -40,6 +41,7 @@ import { ListEditor, ObjectEditor, type Field } from "./fields";
 import { LibraryAdmin } from "./LibraryAdmin";
 import { OffersEditor } from "./OffersEditor";
 import { DEFAULT_QUICK_LINKS, QUICK_LINK_OPTIONS, type QuickLink } from "@/lib/quick-links-config";
+import { RecipesEditor } from "./RecipesEditor";
 import { DEFAULT_POSTS } from "@/lib/content/default-posts";
 import { LOCAL_POSTS } from "@/lib/content/local-posts";
 
@@ -59,6 +61,7 @@ const TABS = [
   { id: "results", label: "Member Results", icon: TrendingUp },
   { id: "faqs", label: "FAQs", icon: HelpCircle },
   { id: "blog", label: "Blog", icon: FileText },
+  { id: "recipes", label: "Recipes", icon: ChefHat },
   { id: "seo", label: "SEO & Theme", icon: Search },
   { id: "leads", label: "Enquiries", icon: Inbox },
   { id: "payments", label: "Payments", icon: IndianRupee },
@@ -522,6 +525,8 @@ export function AdminApp({ storage }: { storage: string }) {
               />
             </Card>
           )}
+
+          {tab === "recipes" && <RecipesEditor edits={content.recipeEdits ?? []} onChange={(v) => set("recipeEdits", v)} />}
 
           {tab === "blog" && <BlogEditor posts={content.posts} onChange={(v) => set("posts", v)} business={content.business} />}
 

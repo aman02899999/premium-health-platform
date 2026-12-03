@@ -1,6 +1,7 @@
 import {
   Activity,
   Award,
+  ChefHat,
   Crown,
   Droplets,
   Dumbbell,
@@ -25,6 +26,7 @@ import {
 export const ICONS: Record<string, LucideIcon> = {
   Activity,
   Award,
+  ChefHat,
   Crown,
   Droplets,
   Dumbbell,

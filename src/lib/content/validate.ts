@@ -1,5 +1,6 @@
 import type { Plan, SiteContent } from "./types";
 import { validateOffers } from "../offers";
+import { validateRecipeEdits } from "../fitness/recipes";
 
 // Structural check for content posted by the admin panel. It does not try to
 // be a full schema — it rejects payloads that would crash rendering.
@@ -20,6 +21,8 @@ export function validateContent(input: unknown): { ok: true; content: SiteConten
     const { errors } = validateOffers(c.offers, c.plans as Plan[]);
     if (errors.length) return { ok: false, error: errors.join(" · ") };
   }
+  const recipeError = validateRecipeEdits(c.recipeEdits);
+  if (recipeError) return { ok: false, error: recipeError };
   if (c.caseStudies !== undefined && !Array.isArray(c.caseStudies)) return { ok: false, error: '"caseStudies" must be a list' };
   const posts = c.posts as { slug?: unknown; title?: unknown }[];
   const slugs = new Set<string>();

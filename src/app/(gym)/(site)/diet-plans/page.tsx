@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { getContent } from "@/lib/content/store";
 import { DIET_PLANS, planTotals } from "@/lib/fitness/diet-plans";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
+import { DietTools } from "@/components/recipes/DietTools";
 import { PageHero } from "@/components/ui/Section";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Reveal } from "@/components/ui/Reveal";
@@ -23,6 +24,9 @@ export default function DietPlansPage() {
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Health Hub", path: "/health-hub" }, { name: "Diet Plans", path: "/diet-plans" }])} />
       <PageHero eyebrow="Diet plans" title="Ghar ka khana," highlight="done right" intro="Four realistic Indian meal plans, timed around morning and evening gym batches. Every number is calculated from our food database." />
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        <DietTools current="/diet-plans" />
+      </section>
       <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
         <Link href="/diet-chart" className="glass brand-border flex flex-col gap-3 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between">
           <span>

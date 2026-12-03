@@ -5,6 +5,7 @@ import { hiGymLanguages } from "@/lib/content/hindi-gym";
 import { ArrowRight, BadgeCheck, Cctv, Clock, DoorOpen, Dumbbell, MapPin, Phone, Salad, Snowflake, Star, Users } from "lucide-react";
 import { getContent } from "@/lib/content/store";
 import { HUB } from "@/lib/hub";
+import { FeaturedTools } from "@/components/hub/FeaturedTools";
 import { faqJsonLd } from "@/lib/seo";
 import { formatTime, hoursDays, fullAddress, publishedPosts, telHref, whatsappHref } from "@/lib/site";
 import { HeroOfferCard } from "@/components/home/HeroOfferCard";
@@ -294,9 +295,12 @@ export default async function HomePage() {
       {/* ---------- FREE TOOLS + BLOG ---------- */}
       <section className="cv-auto mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <SectionHeading eyebrow="Free for everyone" title="Tools &" highlight="guides" />
+        <div className="mb-10">
+          <FeaturedTools headingLevel={3} />
+        </div>
         <div className="grid gap-10 lg:grid-cols-2">
           <ul className="flex flex-wrap gap-2" aria-label="Free fitness tools">
-            {HUB.map((t) => (
+            {HUB.filter((t) => !t.featured).map((t) => (
               <li key={t.href}>
                 <Link href={t.href} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-white hover:border-brand">
                   <Icon name={t.icon} className="h-4 w-4 text-brand" /> {t.title}

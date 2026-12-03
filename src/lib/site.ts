@@ -7,6 +7,8 @@ export const NAV = [
   { href: "/programs", label: "Programs" },
   { href: "/membership", label: "Membership" },
   { href: "/health-hub", label: "Health Hub" },
+  { href: "/exercises", label: "Exercises" },
+  { href: "/recipes", label: "Recipes" },
   { href: "/tools", label: "Tools" },
   { href: "/blog", label: "Blog" },
   { href: "/library", label: "Library" },
@@ -29,7 +31,8 @@ export const LEGAL = {
   fssai: "22726926001404",
 } as const;
 
-export const FOOTER_LINKS = [...NAV, { href: "/about", label: "About" }, { href: "/why-royal-fitness", label: "Why Royal Fitness" }, { href: "/reviews", label: "Reviews" }, { href: "/faq", label: "FAQ" }, { href: "/app", label: "Get the app" }] as const;
+// Exercises and Recipes are listed in the footer's Hub column, so they are left out here.
+export const FOOTER_LINKS = [...NAV.filter((n) => n.href !== "/exercises" && n.href !== "/recipes"), { href: "/about", label: "About" }, { href: "/why-royal-fitness", label: "Why Royal Fitness" }, { href: "/reviews", label: "Reviews" }, { href: "/faq", label: "FAQ" }, { href: "/app", label: "Get the app" }] as const;
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
