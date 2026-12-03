@@ -27,3 +27,14 @@ export function linkedInAddUrl(cert: { code: string; level: LevelId; issuedAt: s
   });
   return `https://www.linkedin.com/profile/add?${q}`;
 }
+
+/** Admin-entered facts about who stands behind the certificate (Admin → Business). */
+export type ChallengeTrust = { reviewer: string; perk: string };
+export type IssuerFacts = { credentials: string | null; reviewer: string | null; perk: string | null };
+
+const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 200) : null);
+
+/** What the verify page may show about the issuer. Empty fields stay hidden. */
+export function issuerFacts(business: { founderCredentials?: string }, trust: Partial<ChallengeTrust> | undefined): IssuerFacts {
+  return { credentials: text(business.founderCredentials), reviewer: text(trust?.reviewer), perk: text(trust?.perk) };
+}

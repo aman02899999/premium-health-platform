@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Ban, Download, Share2 } from "lucide-react";
+import { BadgeCheck, Ban, Download, Gift, Share2 } from "lucide-react";
+import { getContent } from "@/lib/content/store";
 import { certificateFileName, certificateImageUrl } from "@/lib/challenge/certificate-download";
 import { isDbConfigured } from "@/health/db";
-import { SITE_URL } from "@/lib/site";
+import { LEGAL, SITE_URL } from "@/lib/site";
 import { levelName, monthLabel } from "@/lib/challenge/levels";
 import { certificate, passStats } from "@/lib/challenge/store";
-import { linkedInAddUrl, passRateLine } from "@/lib/challenge/trust";
+import { issuerFacts, linkedInAddUrl, passRateLine } from "@/lib/challenge/trust";
 
 // Public verify page for a Certificate of Achievement. Shows only first name + surname initial.
 // A cancelled certificate shows "not valid" and no image.
@@ -37,7 +38,9 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
     );
   }
 
-  const rate = passRateLine(cert.level, cert.month, await passStats(cert.month, cert.level));
+  const [stats, content] = await Promise.all([passStats(cert.month, cert.level), getContent()]);
+  const rate = passRateLine(cert.level, cert.month, stats);
+  const facts = issuerFacts(content.business, content.challengeTrust);
   const image = certificateImageUrl(cert.code);
   const share = `Maine Royal Knowledge Challenge ka ${levelName(cert.level)} level pass kiya! Aap bhi try karo: ${SITE_URL}/challenge`;
   return (
@@ -67,7 +70,23 @@ export default async function CertificatePage({ params }: { params: Promise<{ co
           <Share2 className="h-5 w-5" aria-hidden /> Share on WhatsApp
         </a>
       </div>
+      {facts.perk && (
+        <div className="mt-6 flex gap-3 rounded-xl bg-amber-400/10 p-4 text-sm text-amber-50 ring-1 ring-amber-300/30">
+          <Gift className="mt-0.5 h-5 w-5 flex-none text-amber-300" aria-hidden />
+          <p>
+            <span className="font-semibold text-white">Holder perk: {facts.perk}.</span> Show this page at Royal Fitness Club, Sector 93 Noida. Call or WhatsApp 88518 30081 to plan your visit.
+          </p>
+        </div>
+      )}
       <div className="mt-6 rounded-xl bg-white/[.04] p-4 text-sm text-white/70 ring-1 ring-white/10">
+        <p className="font-semibold text-white">Who issues this</p>
+        <p className="mt-1">
+          {content.business.name}, {content.business.address.locality} {content.business.address.city}, a gym since {content.business.foundedYear}. Udyam registration {LEGAL.udyam} (Government of India MSME).
+        </p>
+        {facts.credentials && <p className="mt-1">Founder: Aman Sharma, {facts.credentials}.</p>}
+        {facts.reviewer && <p className="mt-1">Questions reviewed by {facts.reviewer}.</p>}
+      </div>
+      <div className="mt-4 rounded-xl bg-white/[.04] p-4 text-sm text-white/70 ring-1 ring-white/10">
         <p className="font-semibold text-white">How this is earned</p>
         <p className="mt-1">20 questions drawn from a bank of approved questions, 30 seconds each, scored on our server. 70% or more passes. One free attempt per level every 30 days (inviting friends can earn a retry). The gym can cancel a certificate if the rules were broken, and this page would then say so.</p>
       </div>

@@ -285,5 +285,6 @@ export const DEFAULT_CONTENT: SiteContent = {
   theme: { primary: "#e8394b", secondary: "#04466d", look: "royal" },
   offers: OFFERS,
   quickLinks: DEFAULT_QUICK_LINKS,
+  challengeTrust: { reviewer: "Aman Sharma, founder and dietitian", perk: "" },
   announcement: "Couple membership: train together from ₹3,000/month for two · Free trial for new members",
 };

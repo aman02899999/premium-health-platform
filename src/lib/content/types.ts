@@ -3,6 +3,7 @@
 
 import type { Offer } from "../offers";
 import type { QuickLink } from "../quick-links-config";
+import type { ChallengeTrust } from "../challenge/trust";
 
 export type Business = {
   name: string;
@@ -36,6 +37,8 @@ export type Business = {
   hours: { label: string; days: string; open: string; close: string }[];
   rating: { value: number; count: number; source: string };
   priceRange: string;
+  /** The founder's real coaching qualifications, one line. Shown on certificate verify pages when set. */
+  founderCredentials?: string;
 };
 
 export type Hero = {
@@ -168,6 +171,8 @@ export type SiteContent = {
   offers: Offer[];
   /** Quick-access buttons under the home hero (admin → Home & Hero). Links and prices come from code. */
   quickLinks: QuickLink[];
+  /** Knowledge Challenge certificate: question reviewer and holder perk (admin → Business). Empty = hidden. */
+  challengeTrust: ChallengeTrust;
 };
 
 export type Lead = {
