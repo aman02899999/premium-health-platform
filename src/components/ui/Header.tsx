@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookOpen, Calculator, ChevronRight, CreditCard, Dumbbell, HeartPulse, Home, Images, Menu, Newspaper, Phone, Salad, ShoppingBag, Smartphone, Stethoscope, Store, UserRound, X, type LucideIcon } from "lucide-react";
+import { Baby, BookOpen, Calculator, ChevronRight, CreditCard, Dumbbell, HeartPulse, Home, Images, Menu, Newspaper, Phone, Salad, ShoppingBag, Smartphone, Stethoscope, Store, UserRound, X, type LucideIcon } from "lucide-react";
 import { healthHref } from "@/lib/portal";
 import { NAV } from "@/lib/site";
 import { Logo } from "./Logo";
@@ -15,6 +15,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   "/programs": Dumbbell,
   "/membership": CreditCard,
   "/health-hub": Stethoscope,
+  "/health/baby-care": Baby,
   "/tools": Calculator,
   "/blog": Newspaper,
   "/library": BookOpen,

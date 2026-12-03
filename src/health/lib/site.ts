@@ -113,6 +113,22 @@ export const PRIMARY_NAV: NavItem[] = [
       { label: "Oats", href: "/health/nutrition/oats" },
     ],
   },
+  {
+    label: "Baby & Child Care",
+    href: "/health/baby-care",
+    description: "Birth to 3 years, one step at a time",
+    children: [
+      { label: "All ages", href: "/health/baby-care", description: "48 illustrated caregiver cards" },
+      { label: "Newborn (0–2 months)", href: "/health/baby-care/0-2-months" },
+      { label: "3–5 months", href: "/health/baby-care/3-5-months" },
+      { label: "6–8 months: first foods", href: "/health/baby-care/6-8-months" },
+      { label: "9–12 months", href: "/health/baby-care/9-12-months" },
+      { label: "Toddler (13–23 months)", href: "/health/baby-care/13-23-months" },
+      { label: "2–3 years", href: "/health/baby-care/24-36-months" },
+      { label: "Vaccine schedule (India)", href: "/health/baby-care/vaccines" },
+      { label: "Child growth tracker", href: "/health/child-growth" },
+    ],
+  },
   { label: "Diet Plans", href: "/health/diet" },
   { label: "Yoga & Fitness", href: "/health/yoga" },
   {
@@ -146,6 +162,7 @@ export const PRIMARY_NAV: NavItem[] = [
     children: [
       { label: "Women's Health", href: "/health/womens-health" },
       { label: "Men's Health", href: "/health/mens-health" },
+      { label: "Baby & Child Care", href: "/health/baby-care" },
       { label: "Child Health", href: "/health/child-health" },
       { label: "Mental Wellness", href: "/health/mental-wellness" },
     ],
