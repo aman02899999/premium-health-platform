@@ -25,7 +25,9 @@ export function LeadForm({ whatsapp, gymName, source = "website", hours = [], ad
   const [waLink, setWaLink] = useState("");
   // Slots depend on the visitor's clock, so they're worked out in the browser (none on the server).
   const quarter = useSyncExternalStore(noSubscribe, currentQuarterHour, () => null);
-  const slots = useMemo<SlotDay[]>(() => (quarter ? trialSlots(hours) : []), [quarter, hours]);
+  const initialSlots = useMemo<SlotDay[]>(() => (quarter ? trialSlots(hours) : []), [quarter, hours]);
+  const [freshSlots, setFreshSlots] = useState<SlotDay[] | null>(null);
+  const slots = freshSlots ?? initialSlots;
   const [picked, setPicked] = useState<string | null>(null);
   const day = picked ?? slots[0]?.date ?? CALL_ME;
   const [time, setTime] = useState("");
@@ -39,20 +41,33 @@ export function LeadForm({ whatsapp, gymName, source = "website", hours = [], ad
     setState("sending");
     setError("");
     const at = day !== CALL_ME && time ? toInstant(day, time) : null;
-    const message = `Hi ${gymName}! I'm ${data.name}. I'd like a free trial${at ? ` on ${formatTrial(at)}` : ""}. Goal: ${data.goal}.${data.message ? ` ${data.message}` : ""}`;
-    setWaLink(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`);
+    const whatsappFor = (scheduled: string | null) => {
+      const message = `Hi ${gymName}! I'm ${data.name}. I'd like a free trial${scheduled ? ` on ${formatTrial(scheduled)}` : ""}. Goal: ${data.goal}.${data.message ? ` ${data.message}` : ""}`;
+      return `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+    };
+    setWaLink(whatsappFor(at));
     try {
       const eventId = newEventId();
+      // Keep this in-page conversion path separate from first/last campaign attribution.
+      const fromCards = source === "contact" && new URLSearchParams(window.location.search).get("from") === "coaching-cards";
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, source, eventId, ...(at ? { trialDate: day, trialTime: time } : {}) }),
+        body: JSON.stringify({ ...data, source: fromCards ? "coaching_cards" : source, eventId, ...(at ? { trialDate: day, trialTime: time } : {}) }),
       });
       const json = await res.json().catch(() => ({}));
+      if (res.status === 409 && json.code === "trial_slot_unavailable" && Array.isArray(json.slots)) {
+        setFreshSlots(json.slots);
+        setPicked(CALL_ME);
+        setTime("");
+        setWaLink(whatsappFor(null));
+      }
       if (!res.ok) throw new Error(json.error || "Could not send — please WhatsApp us instead.");
+      const confirmed = typeof json.trialAt === "string" && Number.isFinite(Date.parse(json.trialAt)) ? json.trialAt : null;
       trackPixel("Lead", { content_name: "free-trial" }, eventId);
-      if (at) trackPixel("Schedule", { content_name: "free-trial" });
-      setBooked(at);
+      if (confirmed) trackPixel("Schedule", { content_name: "free-trial" });
+      setBooked(confirmed);
+      setWaLink(whatsappFor(confirmed));
       setState("done");
     } catch (err) {
       setError((err as Error).message);
@@ -83,10 +98,10 @@ export function LeadForm({ whatsapp, gymName, source = "website", hours = [], ad
           </>
         ) : (
           <>
-            <h3 className="font-display mt-5 text-3xl text-white">You&apos;re booked in!</h3>
+            <h3 className="font-display mt-5 text-3xl text-white">Trial request received</h3>
             <p className="mt-3 text-white/70">We&apos;ll call you shortly to fix your trial time. Want it faster? Send the same details on WhatsApp.</p>
             <a href={waLink} target="_blank" rel="noopener noreferrer" data-no-capture className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25d366] px-6 py-3 font-bold text-[#0b141a]">
-              <WhatsAppIcon className="h-5 w-5" /> Confirm on WhatsApp
+              <WhatsAppIcon className="h-5 w-5" /> Message us on WhatsApp
             </a>
           </>
         )}

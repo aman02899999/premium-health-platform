@@ -266,6 +266,104 @@ try {
   console.log(width+"px global coaching enquiry destination OK");
   await context.close();
  }
+ // Coaching card discovery, organic attribution and safe trial recovery.
+ const funnels=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+ try {
+  let attempts=0;
+  let requestBody;
+  await funnels.route("**/*",route=>{
+   const req=route.request();
+   const url=new URL(req.url());
+   if(url.origin!==base) return route.abort();
+   if(url.pathname!=="/api/leads"||req.method()!=="POST") return route.continue();
+   requestBody=req.postDataJSON();
+   attempts++;
+   if(attempts===1) return route.fulfill({status:409,json:{
+    code:"trial_slot_unavailable",error:"Please pick another or request a callback.",
+    slots:[{date:"2099-12-02",label:"Replacement date",times:["18:00"]}]
+   }});
+   return route.fulfill({json:{ok:true,trialAt:attempts===3?"2099-12-02T12:30:00.000Z":null}});
+  });
+  const page=await funnels.newPage();
+  await page.goto(base+"/contact?utm_source=facebook&utm_medium=social&utm_campaign=fixture_organic&fbclid=fixture#trial",
+   {referer:"https://www.facebook.com/",waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>document.cookie.includes("rfc_attr="));
+  const form=page.locator("#trial form");
+  const name=form.getByPlaceholder("e.g. Rahul Sharma");
+  const phone=form.getByPlaceholder("10-digit mobile");
+  const day=form.getByLabel("Trial day",{exact:false});
+  const time=form.getByLabel(/^Time/);
+  const send=form.getByRole("button",{name:"Book My Free Trial"});
+  async function inputTrial() {
+   await name.fill("Fixture Visitor");
+   await phone.fill("0000000000");
+   const bookable=day.locator('option:not([value="call"])').first();
+   await bookable.waitFor({state:"attached"});
+   await day.selectOption(await bookable.getAttribute("value"));
+   const firstTime=time.locator('option:not([value=""])').first();
+   await firstTime.waitFor({state:"attached"});
+   await time.selectOption(await firstTime.getAttribute("value"));
+  }
+  await inputTrial();
+  await send.click();
+  const trialError=page.getByRole("alert").filter({hasText:"Please pick another or request a callback."});
+  await trialError.waitFor();
+  assert.equal(await name.inputValue(),"Fixture Visitor");
+  assert.equal(await day.inputValue(),"call");
+  assert.equal(await day.locator('option[value="2099-12-02"]').count(),1);
+  await send.click();
+  await page.getByRole("heading",{name:"Trial request received"}).waitFor();
+  assert.equal(requestBody.trialDate,undefined);
+  assert.equal(await page.getByRole("link",{name:"Add to calendar"}).count(),0);
+  // The original document and its external referrer persist across Next.js navigation.
+  await page.evaluate(()=>{window.rfcOriginalDocument=true;});
+  await page.getByRole("link",{name:"Tools",exact:true}).filter({visible:true}).first().click();
+  await page.waitForURL(url=>url.pathname==="/tools");
+  assert.equal(await page.evaluate(()=>window.rfcOriginalDocument),true);
+  const attr=JSON.parse(decodeURIComponent((await funnels.cookies(base)).find(c=>c.name==="rfc_attr").value));
+  for(const touch of [attr.first,attr.last]){
+   assert.equal(touch.campaign,"fixture_organic");
+   assert.equal(touch.landing,"/contact");
+   assert.equal(touch.channel,"social");
+  }
+  await page.getByRole("link",{name:/Fitness, nutrition & baby care/}).click();
+  await page.waitForURL(url=>url.pathname==="/coaching-cards");
+  assert.equal(await page.locator("article[id]").count(),11);
+  await page.waitForFunction(()=>document.querySelector('link[rel="canonical"]')?.getAttribute("href")?.endsWith("/coaching-cards"));
+  async function assertHeroBelowNavigation() {
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await page.waitForFunction(()=>window.scrollY===0);
+   const clear=await page.evaluate(()=>{
+    const navigation=document.querySelector("header.fixed");
+    const hero=document.querySelector("main h1")?.closest("header");
+    return !!navigation&&!!hero&&hero.getBoundingClientRect().top>=navigation.getBoundingClientRect().bottom;
+   });
+   assert.equal(clear,true,"Coaching cards header is overlapped by the site navigation");
+  }
+  await assertHeroBelowNavigation();
+  await page.getByRole("navigation",{name:"Card categories"}).getByRole("link",{name:"Nutrition"}).click();
+  await page.waitForURL(url=>url.hash==="#nutrition");
+  const recipe=page.locator("article#paneer-rice-bowl");
+  assert.equal(await recipe.getByRole("list").count(),2);
+  await recipe.getByText("Makes 1 bowl · serves 1 adult.",{exact:true}).waitFor();
+  assert.equal(await recipe.getByRole("link",{name:"Log this meal"}).getAttribute("href"),"/nutrition");
+  await page.getByRole("navigation",{name:"Card categories"}).getByRole("link",{name:"Baby care"}).click();
+  await page.locator("article#face-to-face-talk").getByRole("link",{name:"See the next baby-care activity"}).click();
+  await page.waitForURL(url=>url.hash==="#mirror-play");
+  await page.setViewportSize({width:390,height:844});
+  await assertHeroBelowNavigation();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator("aside").getByRole("link",{name:"Book a free trial",exact:true}).click();
+  await page.waitForURL(url=>url.pathname==="/contact"&&url.searchParams.get("from")==="coaching-cards"&&url.hash==="#trial");
+  await inputTrial();
+  await send.click();
+  const calendar=page.getByRole("link",{name:"Add to calendar"});
+  await calendar.waitFor();
+  assert.match(await calendar.getAttribute("href"),/20991202T123000Z/);
+  assert.equal(attempts,3);
+  assert.equal(requestBody.source,"coaching_cards");
+  console.log("Coaching cards, organic attribution through navigation, stale trial recovery and confirmed calendar link OK");
+ }finally{await funnels.close();}
  // Explicitly simulate a device without WebGL, retaining 2D canvas support.
  const unsupported=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
  try {

@@ -6,7 +6,7 @@ import { insertLead } from "@/lib/growth/leads";
 import { attributeFromRequest } from "@/lib/attribution-store";
 import { recordEmailConsent } from "@/lib/growth/marketing";
 import { browserContext, sendCapiEvent } from "@/lib/growth/meta-capi";
-import { parseTrialSlot } from "@/lib/growth/trials";
+import { parseTrialSlot, trialSlots } from "@/lib/growth/trials";
 
 const INTERESTS = ["diet", "pt", "membership", "other"] as const;
 
@@ -46,8 +46,14 @@ export async function POST(req: Request) {
   // A trial time picked on the form must still be one of the open slots ("call me" sends none).
   let trialAt: string | null = null;
   if (body.trialDate || body.trialTime) {
-    trialAt = parseTrialSlot(body.trialDate, body.trialTime, (await getContent()).business.hours ?? []);
-    if (!trialAt) return NextResponse.json({ error: "That trial time isn't available any more. Please pick another." }, { status: 400 });
+    const hours = (await getContent()).business.hours ?? [];
+    const now = new Date();
+    trialAt = parseTrialSlot(body.trialDate, body.trialTime, hours, now);
+    if (!trialAt) return NextResponse.json({
+      code: "trial_slot_unavailable",
+      error: "That trial time isn't available any more. Please pick another or request a callback.",
+      slots: trialSlots(hours, now),
+    }, { status: 409 });
   }
   // The browser pixel's event id for this lead, so Meta counts the server copy once.
   const eventId = /^[\w-]{8,64}$/.test(clean(body.eventId, 64)) ? clean(body.eventId, 64) : `lead-${crypto.randomUUID()}`;
@@ -64,7 +70,7 @@ export async function POST(req: Request) {
     } else {
       await saveLead({ name, phone, goal: clean(body.goal, 60), message: clean(body.message, 600), source });
     }
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, trialAt: isDbConfigured ? trialAt : null });
   } catch (err) {
     console.error("[leads] save failed:", (err as Error).message);
     return NextResponse.json({ error: "Could not save your request right now." }, { status: 500 });

@@ -18,7 +18,7 @@ export type Touch = {
   referrer: string | null;
   /** Path the visit started on, without the query string. */
   landing: string;
-  /** A paid click id was present (its value isn't kept). */
+  /** A search-ad or social click marker was present (its value isn't kept). */
   clickId: "gclid" | "fbclid" | null;
   channel: Channel;
   at: string;
@@ -52,12 +52,13 @@ const path = (v: unknown): string => (typeof v === "string" && /^\/[A-Za-z0-9/_\
 export function channelOf(t: Pick<Touch, "source" | "medium" | "referrer" | "clickId">): Channel {
   const medium = t.medium ?? "";
   const source = t.source ?? "";
-  if (t.clickId || /^(cpc|ppc|paid|paidsocial|paid-social|paid_social|display|cpm|ads?)$/.test(medium)) return "paid";
+  if (t.clickId === "gclid" || /^(cpc|ppc|paid|paidsocial|paid-social|paid_social|display|cpm|ads?)$/.test(medium)) return "paid";
   if (medium === "email" || source === "newsletter" || source === "email") return "email";
   if (/^(whatsapp|wa|sms)$/.test(source) || medium === "whatsapp") return "messaging";
   if (/^(social|social-media|organic-social)$/.test(medium) || SOCIAL.test(source + ".com")) return "social";
   if (medium === "organic") return "organic";
   if (t.source || t.medium) return medium === "referral" ? "referral" : "other";
+  if (t.clickId === "fbclid") return "social";
   if (t.referrer) return SEARCH.test(t.referrer) ? "organic" : /(^|\.)(wa\.me|whatsapp\.com)$/.test(t.referrer) ? "messaging" : SOCIAL.test(t.referrer) ? "social" : "referral";
   return "direct";
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_DAYS, mergeTouch, parseAttribution, serializeAttribution, touchFrom } from "@/lib/attribution";
 
 /**
@@ -10,8 +9,12 @@ import { ATTRIBUTION_COOKIE, ATTRIBUTION_DAYS, mergeTouch, parseAttribution, ser
  * them. Keeps the first touch and the latest one; stores no personal data. Listed on /privacy.
  */
 export function AttributionTracker() {
-  const path = usePathname();
+  const recorded = useRef(false);
   useEffect(() => {
+    // The gym root layout persists through internal navigation, but document.referrer
+    // still describes the initial external visit, not these subsequent page views.
+    if (recorded.current) return;
+    recorded.current = true;
     try {
       const current = document.cookie.match(new RegExp(`(?:^|;\\s*)${ATTRIBUTION_COOKIE}=([^;]*)`))?.[1];
       const next = mergeTouch(parseAttribution(current), touchFrom(new URL(window.location.href), document.referrer, window.location.hostname));
@@ -22,6 +25,6 @@ export function AttributionTracker() {
     } catch {
       /* attribution is best-effort and must never break the page */
     }
-  }, [path]);
+  }, []);
   return null;
 }

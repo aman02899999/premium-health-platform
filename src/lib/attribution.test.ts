@@ -9,6 +9,8 @@ describe("attribution", () => {
     const c = (o: Partial<Parameters<typeof channelOf>[0]>) => channelOf({ source: null, medium: null, referrer: null, clickId: null, ...o });
     expect(c({ source: "instagram", medium: "cpc" })).toBe("paid");
     expect(c({ clickId: "gclid" })).toBe("paid");
+    expect(c({ clickId: "fbclid" })).toBe("social");
+    expect(c({ source: "facebook", medium: "paid_social", clickId: "fbclid" })).toBe("paid");
     expect(c({ source: "instagram", medium: "social" })).toBe("social");
     expect(c({ source: "instagram" })).toBe("social");
     expect(c({ source: "email", medium: "email" })).toBe("email");
@@ -23,7 +25,7 @@ describe("attribution", () => {
 
   it("records a tagged landing and ignores internal or untagged views", () => {
     const t = visit("https://royalfitness.in/membership?utm_source=Instagram&utm_medium=social&utm_campaign=Diwali%20Offer&fbclid=abc");
-    expect(t).toMatchObject({ source: "instagram", medium: "social", campaign: "diwali offer", landing: "/membership", clickId: "fbclid", channel: "paid", at: NOW.toISOString() });
+    expect(t).toMatchObject({ source: "instagram", medium: "social", campaign: "diwali offer", landing: "/membership", clickId: "fbclid", channel: "social", at: NOW.toISOString() });
     expect(JSON.stringify(t)).not.toContain("abc"); // the click id's value isn't kept
     expect(visit("https://royalfitness.in/join", "https://www.royalfitness.in/")).toBeNull();
     expect(visit("https://royalfitness.in/join")).toBeNull();
@@ -74,5 +76,14 @@ describe("attribution", () => {
     const req = new Request("https://royalfitness.in/api/leads", { headers: { cookie: `theme=dark; rfc_attr=${serializeAttribution(a)}` } });
     expect(attributionFromRequest(req)?.first.channel).toBe("email");
     expect(attributionFromRequest(new Request("https://royalfitness.in/api/leads"))).toBeNull();
+  });
+
+  it("credits the calendar's organic link in a trial request without storing the raw click id", () => {
+    const t = visit("https://royalfitness.in/contact?utm_source=facebook&utm_medium=social&utm_campaign=rfc_evergreen_2026-12&utm_content=rfc-evergreen-04&fbclid=example-click-fixture#trial");
+    const attribution = mergeTouch(null, t)!;
+    const cookie = serializeAttribution(attribution);
+    expect(cookie).not.toContain("example-click-fixture");
+    const req = new Request("https://royalfitness.in/api/leads", { headers: { cookie: `rfc_attr=${cookie}` } });
+    expect(attributionFromRequest(req)?.last).toMatchObject({ channel: "social", content: "rfc-evergreen-04", landing: "/contact" });
   });
 });

@@ -45,6 +45,14 @@ export default function ToolsPage() {
             Make my plan <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>
+        <Link href="/coaching-cards" className="glass brand-border group mt-4 flex flex-col gap-3 rounded-3xl p-7 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            <span className="text-xs font-bold uppercase tracking-widest text-brand">Free card library</span>
+            <span className="mt-1 block text-xl font-bold text-white">Fitness, nutrition &amp; baby care</span>
+            <span className="mt-1 block text-sm text-white/70">Movement demos, full recipes and supervised play activities, one idea per card.</span>
+          </span>
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand">Browse cards <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+        </Link>
       </section>
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {CALCULATORS.map((t, i) => (
