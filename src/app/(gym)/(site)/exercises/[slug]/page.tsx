@@ -67,7 +67,7 @@ export default async function ExercisePage({ params }: Props) {
         {pic && (
           <figure className="relative mt-8 aspect-[4/3] max-w-xl overflow-hidden rounded-3xl bg-white">
             <Image src={pic.src} alt={pic.alt} fill priority sizes="(min-width: 640px) 576px, 100vw" className="object-contain" />
-            <figcaption className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-white/85">Illustration</figcaption>
+            <figcaption className="absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-white/85">AI illustration</figcaption>
           </figure>
         )}
         <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">

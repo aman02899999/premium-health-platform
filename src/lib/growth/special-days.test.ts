@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FESTIVE_2026 } from "@/lib/offers";
-import { SPECIAL_POSTS, SPECIAL_REELS, specialFeedPost, specialReel, specialStory } from "./special-days";
+import { SPECIAL_POSTS, SPECIAL_REELS, aiMade, specialFeedPost, specialReel, specialStory } from "./special-days";
 
 describe("special-day posts", () => {
   it("Diwali replaces only the morning card and the Story on 8 Nov 2026", () => {
@@ -195,5 +195,35 @@ describe("special-day posts", () => {
       expect(r.instagram, r.id).toContain("88518 30081");
       expect(r.instagram, r.id).not.toMatch(/\d+\s?(mg|mcg|iu|ml)\b|buy now|order now/i);
     }
+  });
+});
+
+describe("AI disclosure on ready-made posts", () => {
+  const AI_LINE = /AI se ban|AI[- ]generated|AI voice/i;
+
+  it("every AI-made Reel says so on both Instagram and Facebook", () => {
+    for (const r of SPECIAL_REELS.filter(aiMade)) {
+      expect(r.instagram, `${r.id} instagram`).toMatch(AI_LINE);
+      expect(r.facebook, `${r.id} facebook`).toMatch(AI_LINE);
+    }
+  });
+
+  it("marks the AI presenter, Desi Science, supplement, lab, egg, paracetamol and steroid Reels", () => {
+    const ids = new Set(SPECIAL_REELS.filter(aiMade).map((r) => r.id));
+    for (const id of ["reel-knowledge-challenge", "reel-desi-science-gond-laddu", "reel-egg-andar-ka-safar", "reel-paracetamol-goli-andar", "reel-supp-whey-steroid", "reel-lab-cbc", "reel-steroid-1-do-steroid"]) {
+      expect(ids.has(id), id).toBe(true);
+    }
+  });
+
+  it("leaves real-photo and code-drawn Reels and cards unmarked", () => {
+    for (const id of ["reel-coach-rubi-gym", "reel-coach-rubi-diet-trial", "reel-fat-loss-myths", "reel-muscle-basics"]) {
+      expect(aiMade(SPECIAL_REELS.find((r) => r.id === id)!), id).toBe(false);
+    }
+    expect(SPECIAL_POSTS.filter(aiMade).map((p) => p.id)).toEqual([]);
+  });
+
+  it("an explicit ai flag wins over the captions", () => {
+    expect(aiMade({ ai: true, instagram: "x", facebook: "y" })).toBe(true);
+    expect(aiMade({ ai: false, instagram: "AI se banaye gaye", facebook: "" })).toBe(false);
   });
 });

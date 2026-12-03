@@ -28,7 +28,7 @@ function MoveCard({ id }: { id: MoveId }) {
         <figure className="relative aspect-[4/3] bg-white">
           <Image src={pic.src} alt={pic.alt} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" className="object-contain" />
           {pic.illustration && (
-            <figcaption className="absolute bottom-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/85">Illustration</figcaption>
+            <figcaption className="absolute bottom-1.5 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/85">AI illustration</figcaption>
           )}
         </figure>
       ) : (
@@ -86,7 +86,7 @@ export default function MoveLibraryPage() {
           </div>
         ))}
         <p className="text-xs leading-relaxed text-white/45">
-          Pictures marked &quot;Illustration&quot; are Royal Fitness Club exercise illustrations, not photos of members. Some others are made from{" "}
+          Pictures marked &quot;AI illustration&quot; are AI-generated Royal Fitness Club exercise illustrations, not photos of real people or members. Some others are made from{" "}
           <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer" className="underline">free-exercise-db</a> (public domain) or credited yoga photos. Put the moves together with a{" "}
           <Link href="/workouts" className="underline">follow-along workout</Link>. If you have a medical condition, are pregnant or are new to exercise after a long break, check with your doctor first.
         </p>

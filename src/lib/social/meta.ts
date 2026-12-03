@@ -148,34 +148,52 @@ async function igUserId(token: string): Promise<string | null> {
 }
 
 /** Publishes one photo with its caption. The image must be a public JPEG URL. */
-export async function publishInstagramPhoto(imageUrl: string, caption: string): Promise<SendResult & { permalink?: string }> {
-  return publishInstagramMedia({ image_url: imageUrl, caption: caption.slice(0, 2200) });
+export async function publishInstagramPhoto(imageUrl: string, caption: string, opts: { aiGenerated?: boolean } = {}): Promise<SendResult & { permalink?: string }> {
+  return withAiLabel({ image_url: imageUrl, caption: caption.slice(0, 2200) }, opts.aiGenerated, (m) => publishInstagramMedia(m));
+}
+
+type IgMedia = Record<string, string | string[]>;
+type IgResult = SendResult & { permalink?: string; stage?: "create" };
+
+/**
+ * Instagram's own "AI info" label (Content Publishing API, `is_ai_generated`, June 2026) for media
+ * that AI made. If Instagram refuses the container with the flag (an older API version, or a media
+ * type that doesn't take it), the post goes out without it: the caption still carries the AI line
+ * (ai-disclosure.ts), and the slot isn't lost.
+ */
+async function withAiLabel(media: IgMedia, ai: boolean | undefined, send: (m: IgMedia) => Promise<IgResult>): Promise<IgResult> {
+  if (!ai) return send(media);
+  const r = await send({ ...media, is_ai_generated: "true" });
+  if (r.ok || r.stage !== "create" || r.retry) return r;
+  console.error("[instagram] AI info label refused, posting with the caption line only:", r.error);
+  return send(media);
 }
 
 /**
  * Publishes a Reel (also shown in the feed). Instagram downloads the MP4 from the public URL and
  * transcodes it, which takes up to a couple of minutes.
  */
-export async function publishInstagramReel(videoUrl: string, caption: string, opts: { collaborators?: string[] } = {}): Promise<SendResult & { permalink?: string }> {
+export async function publishInstagramReel(videoUrl: string, caption: string, opts: { collaborators?: string[]; aiGenerated?: boolean } = {}): Promise<SendResult & { permalink?: string }> {
   const media = { media_type: "REELS", video_url: videoUrl, caption: caption.slice(0, 2200), share_to_feed: "true" };
   const wait = { tries: 30, everyMs: 4000 };
+  const send = (m: IgMedia) => withAiLabel(m, opts.aiGenerated, (x) => publishInstagramMedia(x, wait));
   const collaborators = (opts.collaborators ?? []).map((u) => u.replace(/^@/, "").trim()).filter(Boolean).slice(0, 3);
-  if (!collaborators.length) return publishInstagramMedia(media, wait);
+  if (!collaborators.length) return send(media);
   // A Collab invite: Instagram sends each account a request, and the Reel shows on their profile
   // once they accept. If Instagram refuses the invite (private account, wrong username), the Reel
   // still goes out on our own profile, so the slot isn't lost.
-  const r = await publishInstagramMedia({ ...media, collaborators }, wait);
+  const r = await send({ ...media, collaborators });
   if (r.ok || r.stage !== "create" || r.retry) return r;
   console.error("[instagram] Collab invite refused, posting without it:", r.error);
-  return publishInstagramMedia(media, wait);
+  return send(media);
 }
 
 /** Publishes a 9:16 image as a Story (Stories take no caption). */
-export async function publishInstagramStory(imageUrl: string): Promise<SendResult & { permalink?: string }> {
-  return publishInstagramMedia({ image_url: imageUrl, media_type: "STORIES" });
+export async function publishInstagramStory(imageUrl: string, opts: { aiGenerated?: boolean } = {}): Promise<SendResult & { permalink?: string }> {
+  return withAiLabel({ image_url: imageUrl, media_type: "STORIES" }, opts.aiGenerated, (m) => publishInstagramMedia(m));
 }
 
-async function publishInstagramMedia(media: Record<string, string | string[]>, wait = { tries: 6, everyMs: 2000 }): Promise<SendResult & { permalink?: string; stage?: "create" }> {
+async function publishInstagramMedia(media: IgMedia, wait = { tries: 6, everyMs: 2000 }): Promise<IgResult> {
   const token = await instagramToken();
   if (!token) return { ok: false, error: "Instagram not configured", retry: false };
   const auth = { authorization: `Bearer ${token}`, "content-type": "application/json" };

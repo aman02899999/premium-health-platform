@@ -64,7 +64,7 @@ describe("pose illustrations", () => {
       const m = RFC_POSE_ILLUSTRATIONS[slug];
       expect(getPose(slug), slug).toBeDefined();
       expect(m.kind).toBe("illustration");
-      expect(m.alt).toMatch(/^Illustration: /);
+      expect(m.alt).toMatch(/^AI illustration: /);
       expect(existsSync(path.join(process.cwd(), "public", m.src)), m.src).toBe(true);
       expect(poseMedia(slug)).toBe(m);
     }

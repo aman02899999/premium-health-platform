@@ -78,8 +78,14 @@ describe("upload", () => {
     expect(h["x-upload-content-length"]).toBe("5");
     const sent = JSON.parse(String(start.init?.body));
     expect(sent.snippet).toMatchObject({ title: meta.title, tags: ["squat"], categoryId: "17" });
-    expect(sent.status).toMatchObject({ privacyStatus: "public", selfDeclaredMadeForKids: false });
+    expect(sent.status).toMatchObject({ privacyStatus: "public", selfDeclaredMadeForKids: false, containsSyntheticMedia: false });
     expect(r.calls[1]).toMatchObject({ url: "https://upload.test/session1", init: { method: "PUT" } });
+  });
+
+  it("tells YouTube when the video has AI visuals or an AI voice", async () => {
+    const r = fake([() => json({}, 200, { location: "https://upload.test/s" }), () => json({ id: "x1" })]);
+    await uploadVideo("tok", Buffer.from("v"), { ...meta, synthetic: true }, r.f);
+    expect(JSON.parse(String(r.calls[0].init?.body)).status.containsSyntheticMedia).toBe(true);
   });
 
   it("reports YouTube's reason, and spots quota errors", async () => {

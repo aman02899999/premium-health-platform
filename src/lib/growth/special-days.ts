@@ -8,6 +8,7 @@
 // - A SPECIAL_REELS entry replaces the month plan's midday Reel (Instagram + Facebook).
 // The rest of the day runs as normal.
 import type { FeedSlot } from "./month-plan";
+import { disclosesAi } from "@/lib/ai-disclosure";
 
 export type SpecialPost = {
   id: string;
@@ -21,6 +22,8 @@ export type SpecialPost = {
   instagram: string;
   /** Facebook captions can carry a link; Instagram's can't (the bio link does). */
   facebook: string;
+  /** AI-made image (see aiMade). */
+  ai?: boolean;
 };
 
 const DIWALI_OFFER = `👉 Festive Offer, 31 Dec tak:
@@ -63,8 +66,16 @@ export type SpecialReel = {
   /** Instagram usernames invited as Collab partners (max 3); they accept in their app. */
   collaborators?: string[];
   /** "promo" Reels sell a plan and carry no health facts, so they need no sources line. */
-  kind?: "tips" | "promo";
+  kind?: "tips" | "promo";  /** AI-made visuals, presenter or voice. Left out, it follows the captions (see aiMade). */
+  ai?: boolean;
 };
+
+/**
+ * Whether a ready-made post or Reel was made with AI (visuals, presenter or voice). An explicit `ai`
+ * wins; otherwise a caption that already says so ("Visuals aur voice AI se banaye gaye hain") marks
+ * it. Marked media get Instagram's "AI info" label and, where missing, the caption line.
+ */
+export const aiMade = (p: { ai?: boolean; instagram: string; facebook: string }): boolean => p.ai ?? (disclosesAi(p.instagram) || disclosesAi(p.facebook));
 
 // Tips content, November 2026 (thread "Create transformation posts"). No client photos, so it
 // doesn't wait on client consent. Health facts carry their sources on screen and in the caption.

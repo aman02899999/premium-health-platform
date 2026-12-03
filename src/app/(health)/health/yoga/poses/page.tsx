@@ -64,7 +64,7 @@ export default function YogaPosesPage() {
           ))}
         </ul>
         <p className="mt-2 text-xs text-stone-500">
-          Pictures marked &quot;Illustration&quot; are Royal Fitness Club pose illustrations, not photos of members. Photos are Creative Commons images found through Openverse, credited on each pose page. Demos come from free-exercise-db (public domain). Some demos show a close stretch rather than the exact pose, and the pose page says so. Status: pending medical review.
+          Pictures marked &quot;AI illustration&quot; are AI-generated Royal Fitness Club pose illustrations, not photos of real people or members. Photos are Creative Commons images found through Openverse, credited on each pose page. Demos come from free-exercise-db (public domain). Some demos show a close stretch rather than the exact pose, and the pose page says so. Status: pending medical review.
         </p>
       </section>
 

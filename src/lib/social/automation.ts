@@ -8,7 +8,8 @@ import { insertLead } from "@/lib/growth/leads";
 import { dailyPost, type DailyPost, type PostBiz } from "@/lib/growth/daily-posts";
 import { storyItem } from "@/lib/growth/sales-catalog";
 import { cardPost, monthDay, reelPhoto, secondReelPost, type FeedSlot } from "@/lib/growth/month-plan";
-import { specialFeedPost, specialReel, specialStory } from "@/lib/growth/special-days";
+import { aiMade, specialFeedPost, specialReel, specialStory } from "@/lib/growth/special-days";
+import { withAiCaption } from "@/lib/ai-disclosure";
 import { daysBetween } from "@/lib/growth/dates";
 import { buildReply, detectIntent, forInstagram, shouldReply, type Intent, type ReplyCtx } from "./auto-reply";
 import { indianMobile, type Inbound } from "./inbound";
@@ -284,7 +285,7 @@ export async function runInstagramStory(now = new Date(), opts: { refresh?: bool
   const special = specialStory(today);
   const id = await claimPost("instagram-story", today, special?.theme ?? storyItem(today).title);
   if (!id) return { story: "already-posted", token };
-  const res = await publishInstagramStory(special ? `${SITE_URL}${special.storyImage}` : storyImageUrl(today));
+  const res = await publishInstagramStory(special ? `${SITE_URL}${special.storyImage}` : storyImageUrl(today), { aiGenerated: special ? aiMade(special) : false });
   await recordPost(id, res);
   if (!res.ok) console.error("[instagram] story failed:", res.error);
   return { story: res.ok ? "published" : `failed: ${res.error}`, token };
@@ -307,6 +308,9 @@ export async function runReels(now = new Date(), biz: PostBiz, deps: ReelDeps = 
   // The owner's own ready-made Reel (special-days.ts, slot "evening") takes this slot on its day.
   const special = monthPlanOn() ? specialReel(today, "evening") : null;
   const post = special ?? dailyPost(today, biz);
+  // AI-made Reels (special-days.ts) carry Instagram's "AI info" label and an AI line in the caption.
+  // The photo fallback is our own code-drawn card, so it never gets one.
+  const ai = special ? aiMade(special) : false;
   const igId = ig ? await claimPost("instagram", today, post.theme) : null;
   const fbId = fb ? await claimPost("facebook", today, post.theme) : null;
   if (!igId && !fbId) return { reel: "already-posted", instagram: ig ? "already-posted" : "off", facebook: fb ? "already-posted" : "off" };
@@ -356,8 +360,8 @@ export async function runReels(now = new Date(), biz: PostBiz, deps: ReelDeps = 
   };
 
   const [instagram, facebook] = await Promise.all([
-    publish(igId, ig, (u) => publishInstagramReel(u, post.instagram, { collaborators: special?.collaborators }), () => publishInstagramPhoto(postImageUrl(today), post.instagram), "instagram"),
-    publish(fbId, fb, (u) => publishFacebookReel(u, post.facebook), () => publishFacebookPhoto(postImageUrl(today), post.facebook), "facebook"),
+    publish(igId, ig, (u) => publishInstagramReel(u, withAiCaption(post.instagram, ai), { collaborators: special?.collaborators, aiGenerated: ai }), () => publishInstagramPhoto(postImageUrl(today), post.instagram), "instagram"),
+    publish(fbId, fb, (u) => publishFacebookReel(u, withAiCaption(post.facebook, ai)), () => publishFacebookPhoto(postImageUrl(today), post.facebook), "facebook"),
   ]);
   return { reel, instagram, facebook };
 }
@@ -381,6 +385,7 @@ export async function runMonthPost(slot: FeedSlot, now = new Date(), biz: PostBi
   const post = special ?? cardPost(today, slot, biz, (await getContent()).offers ?? []);
   if (!post) return { instagram: "not-scheduled", facebook: "not-scheduled" };
   const image = special ? `${SITE_URL}${special.feedImage}` : cardImageUrl(today, slot);
+  const ai = special ? aiMade(special) : false;
   const one = async (on: boolean, channel: PostChannel, send: () => ReturnType<typeof publishInstagramPhoto>): Promise<ChannelResult> => {
     if (!on) return "off";
     const id = await claimPost(channel, today, post.theme);
@@ -391,8 +396,8 @@ export async function runMonthPost(slot: FeedSlot, now = new Date(), biz: PostBi
     return res.ok ? "published" : `failed: ${res.error.slice(0, 160)}`;
   };
   const [instagram, facebook] = await Promise.all([
-    one(instagramConfigured(), `instagram-${slot}`, () => publishInstagramPhoto(image, post.instagram)),
-    one(facebookConfigured(), `facebook-${slot}`, () => publishFacebookPhoto(image, post.facebook)),
+    one(instagramConfigured(), `instagram-${slot}`, () => publishInstagramPhoto(image, withAiCaption(post.instagram, ai), { aiGenerated: ai })),
+    one(facebookConfigured(), `facebook-${slot}`, () => publishFacebookPhoto(image, withAiCaption(post.facebook, ai))),
   ]);
   return { instagram, facebook };
 }
@@ -414,6 +419,7 @@ export async function runSecondReel(now = new Date(), biz: PostBiz, deps: Second
   const special = monthPlanOn() ? specialReel(today) : null;
   const post = special ?? (monthPlanOn() ? secondReelPost(today, biz) : null);
   if (!post) return { reel: "not-scheduled", instagram: "not-scheduled", facebook: "not-scheduled" };
+  const ai = special ? aiMade(special) : false;
   const ig = instagramConfigured();
   const fb = facebookConfigured();
   const igId = ig ? await claimPost("instagram-reel2", today, post.theme) : null;
@@ -446,8 +452,8 @@ export async function runSecondReel(now = new Date(), biz: PostBiz, deps: Second
     return res.ok ? "published" : `failed: ${res.error.slice(0, 160)}`;
   };
   const [instagram, facebook] = await Promise.all([
-    one(igId, ig, (u) => publishInstagramReel(u, post.instagram, { collaborators: special?.collaborators })),
-    one(fbId, fb, (u) => publishFacebookReel(u, post.facebook)),
+    one(igId, ig, (u) => publishInstagramReel(u, withAiCaption(post.instagram, ai), { collaborators: special?.collaborators, aiGenerated: ai })),
+    one(fbId, fb, (u) => publishFacebookReel(u, withAiCaption(post.facebook, ai))),
   ]);
   return { reel, instagram, facebook };
 }
