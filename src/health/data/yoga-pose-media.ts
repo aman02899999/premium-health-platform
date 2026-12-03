@@ -52,6 +52,14 @@ export const POSE_MEDIA: Record<string, PoseMedia> = {
   uttanasana: photo("uttanasana", "Man in a standing forward fold holding his ankles", "Nicholas_T", BY2, "https://www.flickr.com/photos/14922165@N00/6248138047"),
   "virabhadrasana-2": photo("virabhadrasana-2", "Person in Warrior II on a mountain top", "a4gpa", BYSA2, "https://www.flickr.com/photos/94833286@N00/2846216148"),
   "virabhadrasana-3": photo("virabhadrasana-3", "Woman balancing in Warrior III, body level with the floor", "Rosmarie Voegtli", BY2, "https://www.flickr.com/photos/94212497@N00/7662328952"),
+  // Added 3 Dec 2026 after a second Openverse search; each checked by eye.
+  chakrasana: photo("chakrasana", "Man lifting into a backbend with hands and feet on the floor", "fancyjesus", BY2, "https://www.flickr.com/photos/24500479@N05/3739771357", "Shows the step just before full wheel, with the head resting on the floor."),
+  natarajasana: photo("natarajasana", "Woman in Dancer Pose holding her raised foot behind her", "micronova", BY2, "https://www.flickr.com/photos/7880512@N06/6247879228"),
+  trikonasana: photo("trikonasana", "Man in Triangle Pose, one arm reaching up, the other down by the front foot", "Nicholas_T", BY2, "https://www.flickr.com/photos/14922165@N00/6039529961"),
+  tittibhasana: photo("tittibhasana", "Man balancing on his hands with legs lifted forward over his arms", "fancyjesus", BY2, "https://www.flickr.com/photos/24500479@N05/3740567860", "Knees still a little bent: an easier stage of the pose."),
+  "utthita-parsvakonasana": photo("utthita-parsvakonasana", "Man in a deep side lunge with the top arm wrapped behind his back", "Nicholas_T", BY2, "https://www.flickr.com/photos/14922165@N00/6939110804", "Shows the bound variation. In the basic pose the lower forearm rests on the front thigh and the top arm reaches overhead."),
+  "urdhva-mukha-svanasana": photo("urdhva-mukha-svanasana", "Two women in Upward Facing Dog in a yoga class", "NewsHour", BY2, "https://www.flickr.com/photos/18844114@N02/7895502530"),
+  "virabhadrasana-1": photo("virabhadrasana-1", "A yoga class in Warrior I, arms raised over a bent front knee", "WeTravel.com", BY2, "https://www.flickr.com/photos/144059626@N08/35938624036"),
   vrikshasana: photo("vrikshasana", "Woman in Tree Pose by a lake at sunset", "ccnull.de Bilddatenbank", BY2, "https://www.flickr.com/photos/115225894@N07/54596748051"),
   dhanurasana: photo("dhanurasana", "Woman in Bow Pose on rocks by the sea", "BozDoz", BY2, "https://www.flickr.com/photos/39694101@N03/6191964421"),
 

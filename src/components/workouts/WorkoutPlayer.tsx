@@ -56,7 +56,16 @@ export function MoveDemo({ id, size = "lg" }: { id: MoveId; size?: "sm" | "lg" }
   const move = MOVES[id];
   const pic = moveImage(id);
   const box = size === "lg" ? "aspect-[4/3] w-full rounded-2xl" : "h-16 w-20 shrink-0 rounded-xl";
-  if (pic) return <img src={pic.src} alt={pic.alt} className={`${box} bg-black/40 object-cover`} loading={size === "lg" ? "eager" : "lazy"} />;
+  if (pic) {
+    const img = <img src={pic.src} alt={pic.alt} className={`${box} bg-black/40 object-cover`} loading={size === "lg" ? "eager" : "lazy"} />;
+    if (size !== "lg" || !pic.illustration) return img;
+    return (
+      <figure className="relative">
+        {img}
+        <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white/85">Illustration</figcaption>
+      </figure>
+    );
+  }
   return (
     <div className={`${box} flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-navy to-black/60 p-2 text-center`}>
       <span className={size === "lg" ? "font-display text-2xl text-white" : "text-[10px] font-semibold leading-tight text-white/80"}>{move.name}</span>

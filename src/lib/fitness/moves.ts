@@ -204,9 +204,57 @@ export const MOVES = {
 
 export type MoveId = keyof typeof MOVES;
 
-/** Picture for a move: its own looping demo, else the photo or demo of its yoga pose. */
-export function moveImage(id: MoveId): { src: string; alt: string } | null {
+/**
+ * Moves with a Royal Fitness Club illustration (owner-supplied branded cards, cropped to the
+ * picture, caption removed) at /demos/rfc/<id>.webp. These win over the generic demos.
+ */
+export const RFC_ILLUSTRATED: ReadonlySet<MoveId> = new Set<MoveId>([
+  "ankle-rock",
+  "arm-circle",
+  "barbell-row",
+  "bicycle-crunch",
+  "bottle-squeeze-press",
+  "calf-raise",
+  "calf-stretch",
+  "concentration-curl",
+  "db-curl",
+  "db-floor-press",
+  "db-hip-thrust",
+  "db-kickback",
+  "db-kickback-leg",
+  "db-press",
+  "db-rdl",
+  "db-row",
+  "db-squat",
+  "deep-squat",
+  "flutter-kick",
+  "front-leg-raise",
+  "glute-bridge",
+  "glute-bridge-march",
+  "goblet-squat",
+  "hammer-curl",
+  "hanging-leg-raise",
+  "heel-drop",
+  "heel-to-toe-balance",
+  "heel-touch",
+  "high-knee-march",
+  "hollow-hold",
+  "incline-curl",
+  "knee-push-up",
+  "knee-tuck",
+  "lateral-raise",
+  "leg-raise",
+  "narrow-squat",
+  "plank",
+  "plank-knee-tuck",
+  "side-leg-raise",
+  "sumo-squat",
+]);
+
+/** Picture for a move: our own illustration, else its looping demo, else the photo or demo of its yoga pose. */
+export function moveImage(id: MoveId): { src: string; alt: string; illustration?: true } | null {
   const m: Move = MOVES[id];
+  if (RFC_ILLUSTRATED.has(id)) return { src: `/demos/rfc/${id}.webp`, alt: `${m.name}: illustration of the correct position`, illustration: true };
   const demo = moveDemoSrc(id);
   if (demo) return { src: demo, alt: `${m.name}: start and end position, looping` };
   const pose = poseMedia(m.pose);

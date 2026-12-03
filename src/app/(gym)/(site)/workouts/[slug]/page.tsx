@@ -114,7 +114,7 @@ export default async function RoutinePage({ params }: Props) {
           </>
         )}
         <p className="mt-10 text-xs text-white/45">
-          Demos: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer" className="underline">free-exercise-db</a> (public domain). Stop if you feel pain, dizziness or chest discomfort. Check with your doctor before starting if you have a heart, joint or other medical condition, or are pregnant.
+          Pictures marked &quot;Illustration&quot; are Royal Fitness Club exercise illustrations. Other demos: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer" className="underline">free-exercise-db</a> (public domain). Stop if you feel pain, dizziness or chest discomfort. Check with your doctor before starting if you have a heart, joint or other medical condition, or are pregnant.
         </p>
       </section>
     </>
