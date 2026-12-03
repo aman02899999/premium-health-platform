@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { orderNumber, parseBuyer, parseCart } from "@/lib/shop/checkout";
 import { quoteCart, withHolds } from "@/lib/shop/pricing";
 import { STORE_CLOSED } from "@/lib/shop/format";
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
   if (!razorpayConfigured()) return NextResponse.json({ error: "Online payment isn't switched on yet — please WhatsApp us to order." }, { status: 503 });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (rateLimited(ip)) return NextResponse.json({ error: "Too many attempts — please wait a few minutes." }, { status: 429 });
 
   const buyer = parseBuyer(body);

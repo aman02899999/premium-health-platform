@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { referenceRobots } from "@/health/lib/content-quality";
 import Link from "next/link";
@@ -34,7 +35,7 @@ export default async function AyurvedaTopicPage({ params }: { params: Promise<{ 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
       <Breadcrumbs schema items={[{ label: "Home", href: "/health" }, { label: "Ayurveda", href: "/health/ayurveda" }, { label: t.title }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ title: t.title, description: t.excerpt, slug: `/health/ayurveda/${slug}`, category: t.category })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(articleJsonLd({ title: t.title, description: t.excerpt, slug: `/health/ayurveda/${slug}`, category: t.category })) }} />
 
       <div className="hero-pattern mt-3 rounded-3xl border border-emerald-100 p-6 md:p-8 dark:border-stone-700">
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-600"><Sparkles className="h-4 w-4" /> {t.category}</p>

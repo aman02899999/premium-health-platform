@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { isDbConfigured } from "@/health/db";
 import { isSameOrigin } from "@/lib/same-origin";
 import { recordShareVisit } from "@/lib/challenge/store";
@@ -13,8 +14,8 @@ export async function POST(req: Request) {
   if (!isDbConfigured || BOT.test(req.headers.get("user-agent") ?? "")) return NextResponse.json({ ok: true });
   const b = (await req.json().catch(() => null)) as { code?: unknown } | null;
   const code = typeof b?.code === "string" ? b.code : "";
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (!ip) return NextResponse.json({ ok: true });
+  const ip = clientIp(req);
+  if (ip === "unknown") return NextResponse.json({ ok: true });
   await recordShareVisit(code, ip).catch((e: Error) => console.error("[challenge] visit:", e.message));
   return NextResponse.json({ ok: true });
 }

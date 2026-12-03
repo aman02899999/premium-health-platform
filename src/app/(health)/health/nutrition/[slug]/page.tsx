@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { referenceRobots } from "@/health/lib/content-quality";
 import Link from "next/link";
@@ -45,8 +46,8 @@ export default async function FoodPage({ params }: { params: Promise<{ slug: str
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <Breadcrumbs schema items={[{ label: "Home", href: "/health" }, { label: "Nutrition", href: "/health/nutrition" }, { label: f.name }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ title: f.name, description: entityDescription(f.short, "Nutrients, benefits, serving sizes and simple Indian recipes."), slug: `/health/nutrition/${slug}`, category: f.category })) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(f.faqs)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(articleJsonLd({ title: f.name, description: entityDescription(f.short, "Nutrients, benefits, serving sizes and simple Indian recipes."), slug: `/health/nutrition/${slug}`, category: f.category })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqJsonLd(f.faqs)) }} />
 
       <div className="mt-3 rounded-3xl bg-gradient-to-br from-amber-50 via-orange-50 to-emerald-50 p-6 md:p-8 dark:border dark:border-stone-700 dark:from-stone-900 dark:to-stone-900">
         <div className="flex items-center gap-3">

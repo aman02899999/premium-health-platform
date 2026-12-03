@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, SectionHeading, FaqAccordion } from "@/health/components/ui";
@@ -54,7 +55,7 @@ export default function DevelopersPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: ldJson({
             "@context": "https://schema.org",
             "@type": "WebAPI",
             name: "Bharat Health Guide Data API",

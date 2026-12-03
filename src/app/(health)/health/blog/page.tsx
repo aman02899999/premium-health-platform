@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BlogClient from "./BlogClient";
@@ -31,8 +32,8 @@ export default function BlogPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Breadcrumbs items={[{ label: "Home", href: "/health" }, { label: "Blog" }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd(articles.map((a) => ({ name: a.title, path: `/health/blog/${a.slug}`, image: a.heroImage })))) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageJsonLd({ title: "Health Blog", description: "Indian health guides", slug: "/health/blog", items: articles.map((a) => ({ name: a.title, path: `/health/blog/${a.slug}` })) })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(itemListJsonLd(articles.map((a) => ({ name: a.title, path: `/health/blog/${a.slug}`, image: a.heroImage })))) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionPageJsonLd({ title: "Health Blog", description: "Indian health guides", slug: "/health/blog", items: articles.map((a) => ({ name: a.title, path: `/health/blog/${a.slug}` })) })) }} />
       <div className="mt-3 overflow-hidden rounded-3xl bg-gradient-to-br from-stone-900 via-emerald-950 to-teal-900 p-6 text-white md:p-8">
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">Evidence-informed · India-specific · Fully referenced</p>
         <h1 className="font-display mt-2 text-3xl font-black md:text-4xl">Health Blog: guides worth bookmarking</h1>

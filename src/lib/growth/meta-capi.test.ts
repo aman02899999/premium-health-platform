@@ -21,7 +21,8 @@ describe("Meta Conversions API", () => {
 
   it("reads the fbp/fbc cookies, IP and user agent for matching", () => {
     const req = new Request("https://x.in/api/leads", { headers: { cookie: "a=1; _fbp=fb.1.123.456; _fbc=fb.1.123.AbC", "x-forwarded-for": "1.2.3.4, 5.6.7.8", "user-agent": "Mobile Safari" } });
-    expect(browserContext(req)).toEqual({ client_ip_address: "1.2.3.4", client_user_agent: "Mobile Safari", fbp: "fb.1.123.456", fbc: "fb.1.123.AbC" });
+    // The address Google/Vercel appended (rightmost), not the one the visitor could write.
+    expect(browserContext(req)).toEqual({ client_ip_address: "5.6.7.8", client_user_agent: "Mobile Safari", fbp: "fb.1.123.456", fbc: "fb.1.123.AbC" });
   });
 
   it("builds a purchase event in rupees with the payment id as the dedupe id", () => {

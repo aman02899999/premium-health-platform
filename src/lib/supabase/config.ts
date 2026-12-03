@@ -1,3 +1,4 @@
+import { safeNextPath } from "@/lib/safe-next";
 // Public values: the URL and publishable key are meant to ship to browsers.
 // Access control lives in the database (row-level security), not in secrecy.
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -13,7 +14,7 @@ export const cookieOptions = COOKIE_DOMAIN ? { domain: COOKIE_DOMAIN } : undefin
 export const SYNC_KEYS = ["rfc-plan", "rfc-food-log", "rfc-food-target", "rfc-progress", "rfc-workout-log"] as const;
 export type SyncKey = (typeof SYNC_KEYS)[number];
 
-/** Only allow same-site relative redirects after sign-in. */
+/** Only allow same-site relative redirects after sign-in (see safe-next.ts). */
 export function safeNext(next: string | null | undefined, fallback = "/account") {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
+  return safeNextPath(next, fallback);
 }

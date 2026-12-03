@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { randomUUID } from "crypto";
 import { createRazorpayOrder, razorpayConfigured, razorpayKeyId } from "@/lib/payments/razorpay";
 import { parseBuyerForm, phoneDigits, quoteCart } from "@/lib/library/pricing";
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (rateLimited(ip)) return NextResponse.json({ error: "Too many attempts — please try again in a few minutes." }, { status: 429 });
 
   // Either a cart ({ items: [...] }) or a single item ({ itemId }).

@@ -12,7 +12,11 @@ export const BANNERS = ["offer", "welcome", "renewal", "trial", "comeback", "die
 export type Banner = (typeof BANNERS)[number];
 
 const TOKEN_RE = /^\s*\[\[(CTA|MEME|HERO):([^\]]*)\]\]\s*$/;
-const CTA_ANY = /\[\[CTA:([^|\]]+)\|([^\]]+)\]\]/;
+
+/** Text a visitor typed (a name, a review, a chat message) must never become a button, banner,
+ *  meme card or clickable link in an email the site sends: break up the [[ ]] markers and defang
+ *  web addresses ("https[:]//…") before it goes into an email body. */
+export const noMarkup = (s: string) => s.replace(/\[\[/g, "[ [").replace(/\]\]/g, "] ]").replace(/\b(https?):\/\//gi, "$1[:]//");
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** How a bare link reads: "Chat on WhatsApp" for wa.me, otherwise the address without its tracking query. */
@@ -24,16 +28,27 @@ function linkLabel(url: string): string {
 const linkify = (s: string, color = "#04466d") =>
   esc(s).replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" style="color:${color};font-weight:700;text-decoration:underline">${linkLabel(u.replace(/&amp;/g, "&")).replace(/&/g, "&amp;")}</a>`);
 
-/** The first call-to-action in a body, wherever it stands, and the body without any CTA markup. */
+/** The first call-to-action in a body (a [[CTA:…]] on its own line, the same rule the renderer
+ *  uses), and the body without any CTA markup. A token in the middle of a line, for example inside
+ *  a name someone typed, is not a call to action. */
 export function splitCta(body: string): { text: string; cta: { label: string; url: string } | null } {
-  const m = CTA_ANY.exec(body);
+  let cta: { label: string; url: string } | null = null;
+  for (const line of body.split("\n")) {
+    const t = TOKEN_RE.exec(line);
+    if (t?.[1] !== "CTA") continue;
+    const [label = "", url = ""] = t[2].split("|");
+    if (label.trim() && url.trim()) {
+      cta = { label: label.trim(), url: url.trim() };
+      break;
+    }
+  }
   const text = body
     .split("\n")
     .filter((l) => !TOKEN_RE.test(l))
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return { text, cta: m ? { label: m[1].trim(), url: m[2].trim() } : null };
+  return { text, cta };
 }
 
 /** Plain text for the text part: buttons become "Label: url", memes become two lines. */

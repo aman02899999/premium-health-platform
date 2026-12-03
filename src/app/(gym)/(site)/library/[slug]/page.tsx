@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import { seoDescription } from "@/health/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -95,7 +96,7 @@ export default async function BookPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <Link href="/library" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white">
         <ArrowLeft className="h-4 w-4" /> All books
       </Link>

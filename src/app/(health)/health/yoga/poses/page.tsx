@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Flower2 } from "lucide-react";
@@ -30,7 +31,7 @@ export default function YogaPosesPage() {
       <Breadcrumbs schema items={[{ label: "Home", href: "/health" }, { label: "Yoga & Fitness", href: "/health/yoga" }, { label: "Pose library" }]} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd(YOGA_POSES.map((p) => ({ name: `${p.english} (${p.name})`, path: `${url}/${p.slug}` })))).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: ldJson(itemListJsonLd(YOGA_POSES.map((p) => ({ name: `${p.english} (${p.name})`, path: `${url}/${p.slug}` })))) }}
       />
 
       <div className="mt-3 rounded-3xl bg-gradient-to-br from-emerald-800 to-teal-700 p-6 text-white md:p-8">

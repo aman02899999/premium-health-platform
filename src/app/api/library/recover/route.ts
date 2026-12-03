@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { recoverToken } from "@/lib/library/orders";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ const recent = new Map<string, number[]>();
 
 // Lost the download page? Email + Razorpay payment id (from the receipt) brings it back.
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   const now = Date.now();
   const hits = (recent.get(ip) ?? []).filter((t) => now - t < 15 * 60 * 1000);
   hits.push(now);

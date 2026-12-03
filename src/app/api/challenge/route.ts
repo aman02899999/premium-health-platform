@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { isDbConfigured } from "@/health/db";
 import { currentCustomer } from "@/lib/shop/server";
 import { isSameOrigin } from "@/lib/same-origin";
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
     // Watch-and-share: the newest Royal Fitness Club YouTube video, one task a month.
     if (!(await getProfile(userId))) return json({ error: "Pehle apni details bharein." }, 400);
     const video = (await siteFeed().catch(() => ({ long: [] as { youtubeId: string }[] }))).long[0]?.youtubeId ?? null;
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const ip = clientIp(req);
     const task = await shareTask(userId, video, ip);
     if (!task) return json({ error: "Video abhi available nahi hai. Thodi der baad try karein." }, 503);
     return json({ share: task });
@@ -120,7 +121,7 @@ export async function POST(req: Request) {
   if (b.action === "start") {
     if (!isLevel(b.level)) return json({ error: "Bad request" }, 400);
     if (!(await getProfile(userId))) return json({ error: "Pehle apni details bharein." }, 400);
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const ip = clientIp(req);
     const r = await startAttempt(userId, b.level, ip);
     if (!r.ok) return json({ error: START_ERRORS[r.error][1], code: r.error, nextFreeAt: r.nextFreeAt ?? null }, START_ERRORS[r.error][0]);
     return json({ attempt: r.view, via: r.via });

@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import { YOUTUBE_CHANNEL } from "@/lib/site";
 import { siteFeed } from "@/lib/social/site-feed";
 import { SocialVideosClient, type Tone } from "./SocialVideosClient";
@@ -28,7 +29,7 @@ export async function SocialVideos({ tone, instagramHandle = "royalfitness93_" }
     : null;
   return (
     <>
-      {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
+      {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />}
       <SocialVideosClient
         tone={tone}
         long={feed.long.map((v) => ({ youtubeId: v.youtubeId, title: v.title, thumb: v.thumb }))}

@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/client-ip";
 /**
  * Simple in-memory rate limiting
  */
@@ -22,7 +23,7 @@ export function rateLimit(key: string, limitPerMinute: number): { allowed: boole
 }
 
 export function rateLimitFromRequest(req: Request, limit = 60): { allowed: boolean; remaining: number } {
-  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "anon").split(",")[0].trim();
+  const ip = clientIp(req);
   const key = `rl:${ip}:${new URL(req.url).pathname}`;
   const result = rateLimit(key, limit);
   return { allowed: result.allowed, remaining: result.remaining };

@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { referenceRobots } from "@/health/lib/content-quality";
 import Link from "next/link";
@@ -48,8 +49,8 @@ export default async function MedicinePage({ params }: { params: Promise<{ slug:
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <Breadcrumbs schema items={[{ label: "Home", href: "/health" }, { label: "Medicines", href: "/health/medicines" }, { label: m.genericName }]} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ title: m.genericName, description: entityDescription(m.short, "Uses, side effects, warnings and monitoring. Take it only as your doctor advises."), slug: `/health/medicines/${slug}`, category: "Medicine" })) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(m.faqs)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(articleJsonLd({ title: m.genericName, description: entityDescription(m.short, "Uses, side effects, warnings and monitoring. Take it only as your doctor advises."), slug: `/health/medicines/${slug}`, category: "Medicine" })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqJsonLd(m.faqs)) }} />
 
       <div className="mt-3 rounded-3xl bg-gradient-to-br from-slate-900 to-sky-900 p-6 text-white md:p-8">
         <div className="flex items-center gap-3">

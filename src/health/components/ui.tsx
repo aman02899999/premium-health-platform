@@ -1,4 +1,5 @@
 "use client";
+import { ldJson } from "@/lib/json-ld";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -29,7 +30,7 @@ export function EvidenceBadge({ level, className }: { level: EvidenceLevel; clas
 export function Breadcrumbs({ items, schema = false }: { items: { label: string; href?: string }[]; schema?: boolean }) {
   return (
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-[13px] text-stone-500 dark:text-stone-400">
-      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbItemsJsonLd(items)).replace(/</g, "\\u003c") }} />}
+      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbItemsJsonLd(items)) }} />}
       {items.map((it, i) => (
         <span key={i} className="flex items-center gap-1">
           {i > 0 && <ChevronRight className="h-3.5 w-3.5 opacity-50" />}

@@ -1,4 +1,5 @@
 import "server-only";
+import { clientIp } from "@/lib/client-ip";
 import { createHash } from "node:crypto";
 import { SITE_URL } from "@/lib/site";
 
@@ -29,8 +30,8 @@ export function browserContext(req: Request) {
     (req.headers.get("cookie") ?? "").split(/;\s*/).filter(Boolean).map((c) => [c.slice(0, c.indexOf("=")), decodeURIComponent(c.slice(c.indexOf("=") + 1))]),
   );
   const ctx: Record<string, string> = {};
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (ip) ctx.client_ip_address = ip;
+  const ip = clientIp(req);
+  if (ip && ip !== "unknown") ctx.client_ip_address = ip;
   const ua = req.headers.get("user-agent");
   if (ua) ctx.client_user_agent = ua.slice(0, 500);
   if (cookies._fbp) ctx.fbp = cookies._fbp;

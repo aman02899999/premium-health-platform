@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { Breadcrumbs, AdSlot } from "@/health/components/ui";
 import { BlogCategoryGrid } from "@/health/components/blog/BlogCategories";
@@ -32,7 +33,7 @@ export default function BlogCategoryPage() {
         ]}
         howTo={{ name: "How to browse blog categories", steps: ["Pick category: e.g., Nutrition, Ayurveda, Yoga", "View articles filtered by category + trending + latest", "Read article + related internal links + affiliate + premium CTA", "Subscribe newsletter for weekly category digest"] }}
       />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageJsonLd({ title: "Blog Categories", description: "Health guides by category", slug: "/health/blog/category", items: [{ name: "Disease Education", path: "/health/blog/category/disease-education" }, { name: "Nutrition", path: "/health/blog/category/nutrition" }] })) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionPageJsonLd({ title: "Blog Categories", description: "Health guides by category", slug: "/health/blog/category", items: [{ name: "Disease Education", path: "/health/blog/category/disease-education" }, { name: "Nutrition", path: "/health/blog/category/nutrition" }] })) }} />
       <div className="mt-3 rounded-3xl bg-gradient-to-br from-stone-900 to-emerald-900 p-6 text-white md:p-8">
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-200">Blog — All categories</p>
         <h1 className="font-display mt-1 text-3xl font-black">Blog Categories — 13 Categories</h1>

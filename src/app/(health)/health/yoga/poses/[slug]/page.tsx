@@ -1,3 +1,4 @@
+import { ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -57,9 +58,9 @@ export default async function PosePage({ params }: { params: Promise<{ slug: str
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: ldJson(
             articleJsonLd({ title: `${p.english} (${p.name})`, description: describe(p), slug: `/health/yoga/poses/${slug}`, category: "Yoga", image: media?.kind === "photo" ? media.src : undefined }),
-          ).replace(/</g, "\\u003c"),
+          ),
         }}
       />
 

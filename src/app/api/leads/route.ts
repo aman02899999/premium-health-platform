@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { getContent, saveLead } from "@/lib/content/store";
 import { isDbConfigured } from "@/health/db";
 import { afterLeadSaved } from "@/lib/growth/hooks";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   // Honeypot: pretend success so bots don't retry.
   if (clean(body.company, 100)) return NextResponse.json({ ok: true });
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req);
   if (rateLimited(ip)) return NextResponse.json({ error: "Too many requests — please WhatsApp us instead." }, { status: 429 });
 
   const name = clean(body.name, 80);
