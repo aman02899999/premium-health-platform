@@ -11,6 +11,7 @@ import { toInstant } from "@/lib/growth/trials";
 import { stepRows } from "@/lib/growth/funnel-steps";
 import { afterDeskMemberSaved, afterMembershipPaid } from "@/lib/growth/hooks";
 import { listMembers, memberById, listRewards, parseDeskInput, saveDeskMember, unappliedPaidOrders } from "@/lib/growth/members";
+import { customerValue } from "@/lib/growth/customer-value";
 import { listOutbox, markOutbox } from "@/lib/growth/outbox";
 import { emailConfigured, whatsappConfigured } from "@/lib/growth/providers";
 import { storageConfigured } from "@/lib/growth/storage";
@@ -36,7 +37,7 @@ export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!isDbConfigured) return OFFLINE();
   try {
-    const [members, leads, outbox, dietOrders, rewards, unapplied, social, funnel, funnelSteps] = await Promise.all([
+    const [members, leads, outbox, dietOrders, rewards, unapplied, social, funnel, funnelSteps, value] = await Promise.all([
       listMembers(),
       listPipeline(),
       listOutbox("all", 400),
@@ -49,6 +50,8 @@ export async function GET() {
       funnelBySource(30).catch(() => []),
       // Empty until the funnel-map migration is applied.
       stepRows(todayIST(), 30).catch(() => []),
+      // Read-only: recorded online membership collections, net of refunds.
+      customerValue().catch(() => null),
     ]);
     const [lastRun, content] = await Promise.all([lastDailyRun(), getContent()]);
     const appKit = businessAppKit(content.business, applyOffer(content.plans, todayIST(), content.offers), SITE_URL);
@@ -64,6 +67,7 @@ export async function GET() {
       unapplied,
       social,
       funnel,
+      customerValue: value,
       funnelSteps,
       appKit,
       system: { lastRun, recent: !!lastRun && Date.now() - Date.parse(lastRun.at) < 26 * 3_600_000, setup: setupChecklist() },

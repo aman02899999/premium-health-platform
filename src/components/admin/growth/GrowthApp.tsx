@@ -16,6 +16,8 @@ import { CallList } from "./CallList";
 import { FunnelMap } from "./FunnelMap";
 import type { StepRow } from "@/lib/growth/funnel-map";
 import { NotificationBell } from "@/components/admin/NotificationBell";
+import type { CustomerValue } from "@/lib/growth/customer-value";
+import { retentionSummary } from "@/lib/growth/retention";
 
 type Member = { id: string; name: string; phone: string; email: string | null; planName: string; startOn: string; expiresOn: string; source: "online" | "desk"; referralCode: string; renewToken: string; reminders: boolean; offersOk: boolean; notes: string };
 type Lead = { id: string; createdAt: string; name: string; phone: string; goal: string; message: string; source: string; status: LeadStatus; contactedAt: string | null; notes: string; followUps: boolean; email?: string | null; interest?: string; trialAt?: string | null; showedUp?: boolean | null };
@@ -24,7 +26,7 @@ type Msg = { id: string; createdAt: string; channel: string; to: string; toName:
 type DietOrder = { id: string; createdAt: string; name: string; phone: string; email: string | null; amountPaise: number; intake: DietIntake; paidAt: string | null; stage: "new" | "draft_ready" | "in_progress" | "sent" | "refunded"; sentAt: string | null; plan: string; planPath: string | null; planGeneratedAt: string | null ; userId?: string | null; extraGenerations?: number; accessUntil?: string | null; revokedAt?: string | null; versions?: { id: string; version: number; createdAt: string; source: string; status: "draft" | "sent" | "rejected" }[]; entitlement?: { allowed: number; used: number; remaining: number; accessUntil: string; nextAt: string | null; reason: string } };
 type Reward = { id: string; createdAt: string; referrer: string; referrerCode: string; referred: string; days: number };
 type Unapplied = { razorpayOrderId: string; name: string; phone: string; planName: string; duration: string; paidAt: string };
-type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; funnelSteps?: StepRow[]; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
+type Data = { today: string; siteUrl: string; channels: { whatsappApi: boolean; email: boolean; cronSecret: boolean; storage?: boolean; autoSend?: "off" | "no-conditions" | "all" }; members: Member[]; leads: Lead[]; outbox: Msg[]; dietOrders: DietOrder[]; rewards: Reward[]; unapplied: Unapplied[]; social: SocialStatus | null; funnel?: FunnelRow[]; customerValue?: CustomerValue | null; funnelSteps?: StepRow[]; appKit?: KitText[]; system?: { lastRun: { at: string; source: string; ok: boolean; summary: string } | null; recent: boolean; setup: { key: string; label: string; on: boolean; why: string }[] } };
 type Tab = "today" | "marketing" | "social" | "messages" | "members" | "leads" | "diet" | "referrals";
 
 const KIND: Record<string, string> = {
@@ -758,6 +760,8 @@ function Leads({ data, act }: { data: Data; act: Act }) {
           </button>
         ))}
       </div>
+      <RetentionBoard members={data.members} today={data.today} />
+      <CustomerValueBoard value={data.customerValue} />
       <FunnelMap today={data.today} steps={data.funnelSteps ?? []} funnel={data.funnel ?? []} uncalled={uncalled} onLeads={setFilter} />
       <details className="rounded-2xl">
         <summary className="cursor-pointer text-xs font-bold text-white/60">Funnel by where leads came from</summary>
@@ -811,6 +815,65 @@ function Leads({ data, act }: { data: Data; act: Act }) {
 }
 
 /** Last 30 days, enquiry to member, by source. */
+function CustomerValueBoard({ value }: { value?: CustomerValue | null }) {
+  const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+  const share = (n: number, d: number) => d > 0 ? `${Math.round(100 * n / d)}%` : "—";
+  const metrics = value ? [
+    { label: "Matched net online revenue", value: money(value.netPaise) },
+    { label: "Paying customers (mobile)", value: value.buyers.toLocaleString("en-IN") },
+    { label: "Net-positive orders", value: value.orders.toLocaleString("en-IN") },
+    { label: "Average recorded customer value", value: value.buyers ? money(value.averageBuyerPaise) : "—" },
+    { label: "Repeat buyers", value: value.repeatBuyers.toLocaleString("en-IN") },
+    { label: "Repeat buyer share", value: share(value.repeatBuyers, value.buyers) },
+    { label: "Repeat buyer revenue", value: money(value.repeatNetPaise) },
+    { label: "Repeat buyer revenue share", value: share(value.repeatNetPaise, value.netPaise) },
+  ] : [];
+  return (
+    <section aria-labelledby="customer-value-title" className="rounded-2xl bg-white/[.03] p-4 ring-1 ring-white/10">
+      <h2 id="customer-value-title" className="font-display text-lg">Recorded customer value</h2>
+      <p className="mt-1 text-xs text-white/65">All recorded online membership collections, grouped by normalized Indian mobile and net of recorded refunds.</p>
+      {value ? <>
+        <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {metrics.map(m => <div key={m.label} className="min-w-0 rounded-xl bg-white/[.05] p-3 ring-1 ring-white/10">
+            <dt className="text-xs text-white/65">{m.label}</dt>
+            <dd className="mt-1 break-words text-xl font-semibold tabular-nums text-white">{m.value}</dd>
+          </div>)}
+        </dl>
+        <p className="mt-3 text-xs text-white/65">Excluded unmatched net-positive orders: {value.excludedOrders.toLocaleString("en-IN")} ({money(value.excludedNetPaise)}). Repeat buyers have more than one net-positive order; this is not necessarily a renewal.</p>
+      </> : <p className="mt-3 text-sm text-white/65">Customer value data is unavailable. Try refreshing later.</p>}
+      <p className="mt-2 text-xs text-white/60">Historical collections only, not predicted lifetime value, profit or total gym revenue. Desk payments and other products are excluded; shared phone numbers can represent multiple people.</p>
+    </section>
+  );
+}
+
+function RetentionBoard({ members, today }: { members: Member[]; today: string }) {
+  const summary = retentionSummary(members, today);
+  const metrics = [
+    { label: "Active memberships", value: summary.active },
+    { label: "Expires today–7 days", value: summary.due7 },
+    { label: "Expires in 8–30 days", value: summary.due8to30 },
+    { label: "Expired 1–30 days ago", value: summary.lapsed30 },
+    { label: "Expired 31–90 days ago", value: summary.lapsed31to90 },
+    { label: "Expired over 90 days ago", value: summary.lapsedOlder },
+    { label: "Upcoming memberships", value: summary.upcoming },
+  ];
+  return (
+    <section aria-labelledby="retention-title" className="rounded-2xl bg-white/[.03] p-4 ring-1 ring-white/10">
+      <h2 id="retention-title" className="font-display text-lg">Membership retention</h2>
+      <p className="mt-1 text-xs text-white/65">Recorded membership dates as of {formatDate(today)}. Expiring groups are subsets of active memberships, not extra members.</p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {metrics.map(m => <div key={m.label} className="rounded-xl bg-white/[.05] p-3 ring-1 ring-white/10">
+          <dt className="text-xs text-white/65">{m.label}</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-white">{m.value.toLocaleString("en-IN")}</dd>
+        </div>)}
+      </dl>
+      <p className="mt-3 text-sm text-white/80">{summary.reminderEligible7} expiring members have reminders enabled; {summary.winbackEligible90} recently expired members have reminders and offers enabled.</p>
+      <p className="mt-1 text-xs text-white/60">Preference counts are not delivery eligibility or forecasts. Channel consent, opt-outs, provider limits and scheduling still apply. Snapshot covers the loaded register ({members.length.toLocaleString("en-IN")} records, up to 5,000), not historical churn or renewal rates.</p>
+      {members.length >= 5000 && <p className="mt-2 text-xs text-amber-200">Register load limit reached; totals may be incomplete.</p>}
+    </section>
+  );
+}
+
 function FunnelBoard({ rows }: { rows: FunnelRow[] }) {
   const t = funnelTotals(rows);
   if (!t.leads) return null;
