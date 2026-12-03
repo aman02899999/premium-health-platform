@@ -23,7 +23,7 @@ export function BabyCardView({ card, eager = false }: { card: BabyCard; eager?: 
         <figure className="relative bg-[#f6efe4] dark:bg-stone-800">
           <img
             src={artSrc(card)}
-            alt={`Illustration: ${card.title.toLowerCase()}`}
+            alt={`AI illustration: ${card.title.toLowerCase()}`}
             width={508}
             height={508}
             loading={eager ? "eager" : "lazy"}
