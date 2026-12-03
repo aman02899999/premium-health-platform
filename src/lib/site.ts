@@ -7,6 +7,7 @@ export const NAV = [
   { href: "/programs", label: "Programs" },
   { href: "/membership", label: "Membership" },
   { href: "/health-hub", label: "Health Hub" },
+  { href: "/health/baby-care", label: "Baby Care" },
   { href: "/tools", label: "Tools" },
   { href: "/blog", label: "Blog" },
   { href: "/library", label: "Library" },

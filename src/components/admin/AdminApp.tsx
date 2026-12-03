@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Baby,
   Building2,
   Download,
   Dumbbell,
@@ -39,6 +40,7 @@ import { Markdown } from "@/components/blog/Markdown";
 import { ListEditor, ObjectEditor, type Field } from "./fields";
 import { LibraryAdmin } from "./LibraryAdmin";
 import { OffersEditor } from "./OffersEditor";
+import { BabyCareAdmin } from "./BabyCareAdmin";
 import { DEFAULT_QUICK_LINKS, QUICK_LINK_OPTIONS, type QuickLink } from "@/lib/quick-links-config";
 import { DEFAULT_POSTS } from "@/lib/content/default-posts";
 import { LOCAL_POSTS } from "@/lib/content/local-posts";
@@ -58,6 +60,7 @@ const TABS = [
   { id: "testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { id: "results", label: "Member Results", icon: TrendingUp },
   { id: "faqs", label: "FAQs", icon: HelpCircle },
+  { id: "babycare", label: "Baby Care", icon: Baby },
   { id: "blog", label: "Blog", icon: FileText },
   { id: "seo", label: "SEO & Theme", icon: Search },
   { id: "leads", label: "Enquiries", icon: Inbox },
@@ -507,6 +510,11 @@ export function AdminApp({ storage }: { storage: string }) {
             </Card>
           )}
 
+          {tab === "babycare" && (
+            <Card title="Baby & Child Care" help="The caregiver cards on /health/baby-care. Card text comes from the club's card set; ask the developer to change wording so the medical review stays valid.">
+              <BabyCareAdmin value={content.babyCare} onChange={(v) => set("babyCare", v)} />
+            </Card>
+          )}
           {tab === "faqs" && (
             <Card title="FAQs" help="Shown on the home page and marked up for Google FAQ results.">
               <ListEditor

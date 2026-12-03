@@ -27,5 +27,7 @@ export async function PUT(req: Request) {
     );
   }
   revalidatePath("/", "layout");
+  // The health portal has its own root layout, so its admin-driven pages need their own refresh.
+  revalidatePath("/health/baby-care", "layout");
   return NextResponse.json({ ok: true });
 }

@@ -4,6 +4,7 @@
 import type { Offer } from "../offers";
 import type { QuickLink } from "../quick-links-config";
 import type { ChallengeTrust } from "../challenge/trust";
+import type { BabyCareSettings } from "./baby-care-settings";
 
 export type Business = {
   name: string;
@@ -173,6 +174,8 @@ export type SiteContent = {
   quickLinks: QuickLink[];
   /** Knowledge Challenge certificate: question reviewer and holder perk (admin → Business). Empty = hidden. */
   challengeTrust: ChallengeTrust;
+  /** Baby & Child Care section on /health/baby-care (admin → Baby Care): hidden cards, notice, reviewer. */
+  babyCare: BabyCareSettings;
 };
 
 export type Lead = {

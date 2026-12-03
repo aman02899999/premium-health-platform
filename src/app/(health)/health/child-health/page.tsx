@@ -9,7 +9,7 @@ import { UniquePageSEO } from "@/health/components/seo/UniquePageSEO";
 import { SITE } from "@/health/lib/site";
 
 const seoTitle = "Child Health — Growth, Nutrition, Vaccines India";
-const seoDescription = "Parent-friendly primers on growth, anemia, vitamin D, fever care and when children need urgent evaluation. Extra safety, weight-based dosing warning..";
+const seoDescription = "Parent-friendly primers on growth, anemia, vitamin D, fever care and when children need urgent evaluation. Extra safety: medicines only as advised by your paediatrician.";
 const url = "/health/child-health";
 const absoluteUrl = `${SITE.url}${url}`;
 const ogImage = `${SITE.url}/health/api/og?title=${encodeURIComponent("Child Health — Growth India")}&category=${encodeURIComponent("Child Health")}&type=tool`;
@@ -23,9 +23,10 @@ export const metadata: Metadata = {
 };
 
 const TOPICS = [
+  { t: "Baby & toddler care (0–3)", d: "48 illustrated step-by-step cards: safe sleep, feeding, first foods, bathing, teeth, play, milestones and danger signs. See /baby-care." },
   { t: "Growth & Protein", d: "Milk + eggs/paneer/soya + pulses daily; track height-weight on growth charts, not neighbours' kids. Use /child-growth tracker WHO percentiles." },
   { t: "Anemia & Vitamin D", d: "Test Hb, ferritin and 25-OH D for fatigue or frequent illness; iron + vitamin C, away from chai. See /india-risk anemia + /blog/anemia-mukt-bharat-home-guide." },
-  { t: "Fever Care", d: "Paracetamol by weight + fluids; avoid self-antibiotics and NSAIDs if dengue suspected. >3 days or breathless/dehydrated = doctor. See /diseases/fever." },
+  { t: "Fever Care", d: "Fluids and rest; give fever medicine only as advised by your paediatrician; avoid self-antibiotics and NSAIDs if dengue suspected. >3 days or breathless/dehydrated = doctor. See /diseases/fever." },
   { t: "Screen & Sleep", d: "No screens 1 hour before bed; 9–11 hours sleep for schoolkids powers immunity and learning. See /mental-wellness + /yoga." },
   { t: "Vaccines", d: "Follow national immunisation schedule via pediatrician — no delays without medical reason. See /diseases/vaccines." },
   { t: "Red Flags", d: "Breathing difficulty, persistent vomiting, dehydration, seizures, rash with fever, or unusually sleepy child = urgent care 102/108." },
@@ -39,7 +40,7 @@ export default function ChildPage() {
         breadcrumbs={[{ name: "Home", item: "/health" }, { name: "Child Health", item: "/health/child-health" }]}
         faqs={[
           { q: "How to track child growth?", a: "WHO percentiles: height, weight, head circumference — <3rd or >97th or crossing 2 lines needs evaluation. Use /child-growth tracker + IAP India reference." },
-          { q: "When to worry about fever in child?", a: "Fever >3 days, <3 months old any fever, lethargy, rash, breathing difficulty, dehydration, seizures = urgent care 102/108. Paracetamol by weight, no aspirin, no self-antibiotics." },
+          { q: "When to worry about fever in child?", a: "Fever >3 days, <3 months old any fever, lethargy, rash, breathing difficulty, dehydration, seizures = urgent care 102/108. Fever medicine only as advised by your paediatrician; no aspirin, no self-antibiotics." },
         ]}
         howTo={{ name: "How to use child health hub", steps: ["Pick topic: growth, anemia, vitamin D, fever, screen & sleep, vaccines, red flags", "Read parent-friendly primers + safety + weight-based dosing warning", "Use child-growth tracker + nutrition-tracker + calculators", "Book pediatric consult via lead form if red flags"] }}
       />
@@ -60,7 +61,7 @@ export default function ChildPage() {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-sm">Related: <Link href="/health/diseases/anemia" className="font-bold text-emerald-700 underline">anemia</Link> · <Link href="/health/diseases/vitamin-d-deficiency" className="font-bold text-emerald-700 underline">vitamin D</Link> · <Link href="/health/diseases/fever" className="font-bold text-emerald-700 underline">fever guide</Link> · <Link href="/health/child-growth" className="font-bold text-emerald-700 underline">growth tracker →</Link> · <Link href="/health/nutrition-tracker" className="font-bold text-emerald-700 underline">nutrition tracker →</Link></p>
+          <p className="mt-6 text-sm">Related: <Link href="/health/diseases/anemia" className="font-bold text-emerald-700 underline">anemia</Link> · <Link href="/health/diseases/vitamin-d-deficiency" className="font-bold text-emerald-700 underline">vitamin D</Link> · <Link href="/health/diseases/fever" className="font-bold text-emerald-700 underline">fever guide</Link> · <Link href="/health/baby-care" className="font-bold text-emerald-700 underline">baby &amp; child care (0–3) →</Link> · <Link href="/health/child-growth" className="font-bold text-emerald-700 underline">growth tracker →</Link> · <Link href="/health/nutrition-tracker" className="font-bold text-emerald-700 underline">nutrition tracker →</Link></p>
           <div className="mt-6 space-y-4">
             <AffiliateProducts limit={4} title="Child Health — Nutrition + Growth — Affiliate" />
             <LatestArticles limit={4} />
