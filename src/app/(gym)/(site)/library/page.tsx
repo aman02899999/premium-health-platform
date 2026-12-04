@@ -78,7 +78,6 @@ export default async function LibraryPage() {
 
       <section id="premium" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <span className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest ${LEVELS.premium.badge}`}>Premium</span>
           <h2 className="font-display text-3xl text-white">Complete programmes</h2>
         </div>
         <p className="-mt-2 mb-6 max-w-3xl text-white/70">
@@ -91,7 +90,8 @@ export default async function LibraryPage() {
                 <Image src={coverSrc(b.volume)} alt={`${b.title} cover`} width={160} height={227} className="h-auto w-full" />
               </Link>
               <div>
-                <h3 className="font-display text-2xl text-white">{b.title}</h3>
+                <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest ${LEVELS[levelOf(b.tier)].badge}`}>{LEVELS[levelOf(b.tier)].label}</span>
+                <h3 className="font-display mt-2 text-2xl text-white">{b.title}</h3>
                 <p className="mt-1 text-sm text-white/65">{b.subtitle}</p>
                 <ul className="mt-3 space-y-1 text-sm text-white/80">
                   {b.benefits.map((x) => (

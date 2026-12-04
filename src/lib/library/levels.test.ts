@@ -14,8 +14,8 @@ describe("library levels", () => {
     expect(levelOf("flagship")).toBe("advanced");
     expect(levelOf("professional")).toBe("advanced");
   });
-  it("puts every flagship programme in Premium and no library volume there", () => {
-    for (const b of FLAGSHIP_BOOKS) expect(levelOf(b.tier)).toBe("premium");
+  it("puts every ₹999 programme in Premium, the ₹499 home programme in Advanced, and no library volume in Premium", () => {
+    for (const b of FLAGSHIP_BOOKS) expect(levelOf(b.tier)).toBe(b.price >= 999 ? "premium" : "advanced");
     for (const b of BOOKS) expect(levelOf(b.tier)).not.toBe("premium");
   });
   it("orders price ranges so Basic < Advanced < Premium", () => {
