@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getContent } from "@/lib/content/store";
 import { DIET_PLANS } from "@/lib/growth/config";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta } from "@/lib/seo";
+import { DietTools } from "@/components/recipes/DietTools";
 import { PageHero } from "@/components/ui/Section";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { DietPreviewTool } from "@/components/diet-chart/DietPreviewTool";
@@ -27,6 +28,9 @@ export default function DietPlanGeneratorPage() {
     <>
       <JsonLd data={[breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Tools", path: "/tools" }, { name: "Diet plan generator", path: "/diet-plan-generator" }]), faqJsonLd(FAQS)]} />
       <PageHero eyebrow="Free tool" title="Indian diet plan" highlight="generator" intro="Your daily calories and protein, and a full day's Indian menu in roti and katori. Made by the same engine as our coach-made plans; nothing you enter is stored." />
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        <DietTools current="/diet-plan-generator" />
+      </section>
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <DietPreviewTool trialPrice={trial.priceRupees} />
       </section>

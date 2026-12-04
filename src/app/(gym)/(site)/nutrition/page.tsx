@@ -5,6 +5,7 @@ import { FOODS } from "@/lib/fitness/foods";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta } from "@/lib/seo";
 import { MealBuilder } from "@/components/hub/MealBuilder";
 import { NutritionTracker } from "@/components/hub/NutritionTracker";
+import { DietTools } from "@/components/recipes/DietTools";
 import { PageHero, SectionHeading } from "@/components/ui/Section";
 import { FaqList } from "@/components/home/Blocks";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -29,6 +30,9 @@ export default function NutritionPage() {
     <>
       <JsonLd data={[breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Health Hub", path: "/health-hub" }, { name: "Nutrition", path: "/nutrition" }]), faqJsonLd(faqs)]} />
       <PageHero eyebrow="Indian food tracker" title="Know what's" highlight="on your plate" intro="Search common Indian foods, sort by protein, and log your meals to hit your daily targets." />
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        <DietTools current="/nutrition" />
+      </section>
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <MealBuilder />
         <NutritionTracker />

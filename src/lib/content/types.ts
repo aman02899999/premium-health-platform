@@ -4,6 +4,7 @@
 import type { Offer } from "../offers";
 import type { QuickLink } from "../quick-links-config";
 import type { ChallengeTrust } from "../challenge/trust";
+import type { RecipeEdit } from "../fitness/recipes";
 
 export type Business = {
   name: string;
@@ -173,6 +174,8 @@ export type SiteContent = {
   quickLinks: QuickLink[];
   /** Knowledge Challenge certificate: question reviewer and holder perk (admin → Business). Empty = hidden. */
   challengeTrust: ChallengeTrust;
+  /** Fitness Recipes: hide, show, rename or feature a recipe card (admin → Recipes). Empty = catalogue as shipped. */
+  recipeEdits: RecipeEdit[];
 };
 
 export type Lead = {
