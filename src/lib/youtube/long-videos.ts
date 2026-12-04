@@ -3,6 +3,7 @@
 // date (see runLongVideo in automation.ts). Every fact in a video was checked against the sources
 // listed in its description before it was added here.
 import { SITE_URL, YOUTUBE_CHANNEL } from "@/lib/site";
+import { disclosesAi } from "@/lib/ai-disclosure";
 
 export type LongVideo = {
   id: string;
@@ -23,7 +24,13 @@ export type LongVideo = {
    *  daily auto-Short slot, so the channel still uploads 5 videos a day, not 6. */
   /** Lab Ke Andar Shorts (Dec 2026) use the same slot, on odd dates; the steroid series takes even dates. */
   series?: "supplements" | "lab" | "steroids";
+  /** AI visuals or an AI voice in the video. Left out, it follows the intro: a video whose intro says
+   *  "Narration AI voice mein hai" or "Visuals AI images ..." is marked as synthetic on YouTube. */
+  synthetic?: boolean;
 };
+
+/** YouTube's "altered or synthetic content" setting for this video (see ai-disclosure.ts). */
+export const longVideoSynthetic = (v: LongVideo): boolean => v.synthetic ?? disclosesAi(v.intro);
 
 const MEDICAL = "Ye general jaankari hai, medical advice nahi. Koi health problem hai toh apne doctor ki salah maano.";
 const PROMO_TAGS = ["hinglish fitness", "noida gym", "royal fitness club", "coach aman sharma", "indian diet plan"];

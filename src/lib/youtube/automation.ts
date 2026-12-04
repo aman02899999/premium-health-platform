@@ -15,7 +15,7 @@ import { QUEUE_SLOT } from "./queue-core";
 import { LONG_HINDI, longTitleHindiFirst } from "./hindi";
 import { hindiThumbnail } from "./hindi-thumb";
 import { claimClip, recordClip, type RunnerClipJob } from "./clips";
-import { LONG_VIDEOS, SERIES_SHORT_SLOT, dueLongVideo, seriesDay, longVideoDescription, longVideoFile, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
+import { LONG_VIDEOS, SERIES_SHORT_SLOT, dueLongVideo, seriesDay, longVideoDescription, longVideoFile, longVideoSynthetic, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
 
 // Three Shorts a day (vercel.json: /api/cron/youtube?slot=1, 2, 3, and slot=all late at night to
 // retry). Each slot is its own social_posts row (channel youtube-1/2/3, one per day), so a slot
@@ -269,7 +269,7 @@ async function claimLong(now: Date, refresh: string, access: LongDeps["access"])
   return { id, video, token: at.token };
 }
 
-const longMeta = (video: LongVideo): VideoMeta => ({ title: longTitleHindiFirst(video.id, video.title), description: longVideoDescription(video), tags: longVideoTags(video), privacy: youtubePrivacy() });
+const longMeta = (video: LongVideo): VideoMeta => ({ title: longTitleHindiFirst(video.id, video.title), description: longVideoDescription(video), tags: longVideoTags(video), privacy: youtubePrivacy(), synthetic: longVideoSynthetic(video) });
 
 /** `hindi` is the Devanagari headline the runner adds to the thumbnail (hindi-thumb.ts). */
 export type RunnerLongJob = { id: string; videoId: string; file: string; thumb: string; token: string; meta: VideoMeta; hindi?: string };

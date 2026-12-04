@@ -62,7 +62,7 @@ export function MoveDemo({ id, size = "lg" }: { id: MoveId; size?: "sm" | "lg" }
     return (
       <figure className="relative">
         {img}
-        <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white/85">Illustration</figcaption>
+        <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white/85">AI illustration</figcaption>
       </figure>
     );
   }

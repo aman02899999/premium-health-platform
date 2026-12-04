@@ -9,7 +9,7 @@
 //    close stretch rather than the exact asana; `note` says so on the page.
 //
 //  - "illustration": a Royal Fitness Club pose illustration (/public/yoga/rfc). Shown first when
-//    a pose has one, and always labelled "Illustration" so nobody takes it for a member photo.
+//    a pose has one, and always labelled "AI illustration": the pictures are AI-generated, not photos of real people or members.
 //
 // Files live in /public/yoga/poses, /public/yoga/rfc and /public/demos/{exercises,yoga}. A test checks every
 // file exists.
@@ -36,7 +36,7 @@ function photo(slug: string, alt: string, creator: string, lic: typeof BY2 | typ
   return { kind: "photo", src: `/yoga/poses/${slug}.webp`, alt, creator, ...lic, sourceUrl, note };
 }
 
-export const ILLUSTRATION_CREDIT = "Illustration: Royal Fitness Club";
+export const ILLUSTRATION_CREDIT = "AI-generated illustration: Royal Fitness Club";
 
 /** Poses with our own illustration, and what each one shows. */
 const RFC_POSE_ALT: Record<string, string> = {
@@ -66,7 +66,7 @@ const RFC_POSE_ALT: Record<string, string> = {
 };
 
 export const RFC_POSE_ILLUSTRATIONS: Readonly<Record<string, PoseMedia>> = Object.fromEntries(
-  Object.entries(RFC_POSE_ALT).map(([slug, what]) => [slug, { kind: "illustration", src: `/yoga/rfc/${slug}.webp`, alt: `Illustration: ${what}` }]),
+  Object.entries(RFC_POSE_ALT).map(([slug, what]) => [slug, { kind: "illustration", src: `/yoga/rfc/${slug}.webp`, alt: `AI illustration: ${what}` }]),
 );
 
 export const DEMO_CREDIT = "Demo: free-exercise-db, public domain (Unlicense)";

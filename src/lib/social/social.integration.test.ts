@@ -20,6 +20,7 @@ describe.skipIf(!url)("social automation on a real database", () => {
   let collabFails = false;
   let recentMedia: { id: string; caption: string; permalink: string; timestamp: string }[] = [];
   let publishTimesOut = false;
+  let aiLabelFails = false;
 
   beforeAll(async () => {
     process.env.POSTGRES_URL = url;
@@ -38,6 +39,7 @@ describe.skipIf(!url)("social automation on a real database", () => {
         if (publishFails) return json({ error: { message: "Only photo or video can be accepted as media type." } }, 400);
         const sent = JSON.parse(init?.body ?? "{}") as { media_type?: string; collaborators?: string[] };
         if (collabFails && sent.collaborators) return json({ error: { message: "Invalid collaborator username" } }, 400);
+        if (aiLabelFails && (sent as { is_ai_generated?: string }).is_ai_generated) return json({ error: { message: "(#100) Invalid parameter is_ai_generated" } }, 400);
         const isReel = sent.media_type === "REELS";
         return isReel && reelFails ? json({ error: { message: "The video file you selected is in a format that we don't support." } }, 400) : json({ id: "container-1" });
       }
@@ -72,6 +74,7 @@ describe.skipIf(!url)("social automation on a real database", () => {
     collabFails = false;
     recentMedia = [];
     publishTimesOut = false;
+    aiLabelFails = false;
   });
   afterAll(async () => {
     vi.unstubAllGlobals();
@@ -375,6 +378,31 @@ describe.skipIf(!url)("social automation on a real database", () => {
       { channel: "instagram", theme: "Coach Rubi: ₹49 7-Day Trial Plan" },
       { channel: "instagram-reel2", theme: "Coach Rubi: Female's Special + free trial" },
     ]);
+  });
+
+  it("an AI-made Reel goes out with Instagram's AI info label; a code-drawn one never does", async () => {
+    const eve = await social.runReels(new Date("2026-12-02T13:20:00Z"), biz, fakeDeps([]));
+    expect(eve).toEqual({ reel: "ready-made", instagram: "reel", facebook: "reel" });
+    const media = calls.filter((c) => c.url.endsWith("/17841400000/media"));
+    expect(media).toHaveLength(1);
+    expect(media[0].body).toMatchObject({ video_url: "https://www.royalfitnesclub.in/social/reels/paracetamol-goli-andar.mp4", is_ai_generated: "true" });
+    expect(String(media[0].body!.caption)).toMatch(/AI se banaye gaye hain/);
+    const fb = calls.find((c) => c.url.endsWith("/PAGE1/video_reels") && c.body?.upload_phase === "finish");
+    expect(String(fb?.body?.description)).toMatch(/AI se banaye gaye hain/);
+
+    calls.length = 0;
+    await social.runReels(new Date("2026-11-10T13:20:00Z"), biz, fakeDeps([]));
+    const plain = calls.filter((c) => c.url.endsWith("/17841400000/media"));
+    expect(plain.length).toBeGreaterThan(0);
+    for (const c of plain) expect(c.body!.is_ai_generated).toBeUndefined();
+  });
+
+  it("if Instagram refuses the AI info flag, the Reel still goes out with the caption line", async () => {
+    aiLabelFails = true;
+    expect((await social.runReels(new Date("2026-12-02T13:20:00Z"), biz, fakeDeps([]))).instagram).toBe("reel");
+    const media = calls.filter((c) => c.url.endsWith("/17841400000/media"));
+    expect(media.map((c) => c.body!.is_ai_generated ?? null)).toEqual(["true", null]);
+    expect(String(media[1].body!.caption)).toMatch(/AI se banaye gaye hain/);
   });
 
   it("a refused Collab invite still posts the Reel on our profile; a failed ready-made evening Reel is retried, not swapped for a photo", async () => {

@@ -74,7 +74,15 @@ export async function channelTitle(token: string, f: Fetch = fetch): Promise<str
   return json.items?.[0]?.snippet?.title ?? null;
 }
 
-export type VideoMeta = { title: string; description: string; tags: string[]; privacy: "public" | "unlisted" | "private" };
+export type VideoMeta = {
+  title: string;
+  description: string;
+  tags: string[];
+  privacy: "public" | "unlisted" | "private";
+  /** AI-made visuals or an AI voice in the video: YouTube's "altered or synthetic content" setting
+   *  (status.containsSyntheticMedia). India's IT Rules and YouTube both ask for it. See ai-disclosure.ts. */
+  synthetic?: boolean;
+};
 export type UploadResult = { ok: true; id: string; privacy: string; url: string } | { ok: false; error: string; quota: boolean };
 
 function apiError(json: unknown, status: number): { error: string; quota: boolean } {
@@ -88,7 +96,7 @@ export async function uploadVideo(token: string, video: Buffer, meta: VideoMeta,
   const body = {
     // Hinglish videos for a Hindi-searching audience (hindi.ts): YouTube is told they are Hindi.
     snippet: { title: meta.title, description: meta.description, tags: meta.tags, categoryId: "17", defaultLanguage: UPLOAD_LANGUAGE, defaultAudioLanguage: UPLOAD_LANGUAGE },
-    status: { privacyStatus: meta.privacy, selfDeclaredMadeForKids: false, embeddable: true, license: "youtube", containsSyntheticMedia: false },
+    status: { privacyStatus: meta.privacy, selfDeclaredMadeForKids: false, embeddable: true, license: "youtube", containsSyntheticMedia: meta.synthetic === true },
   };
   const start = await f(UPLOAD_URL, {
     method: "POST",

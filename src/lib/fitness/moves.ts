@@ -241,7 +241,7 @@ export const MOVES = {
 export type MoveId = keyof typeof MOVES;
 
 /**
- * Moves with a Royal Fitness Club illustration (owner-supplied branded cards, cropped to the
+ * Moves with a Royal Fitness Club illustration (owner-supplied branded cards, AI-generated, cropped to the
  * picture, caption removed) at /demos/rfc/<id>.webp. These win over the generic demos.
  */
 export const RFC_ILLUSTRATED: ReadonlySet<MoveId> = new Set<MoveId>([
@@ -425,7 +425,7 @@ export const RFC_ILLUSTRATED: ReadonlySet<MoveId> = new Set<MoveId>([
 /** Picture for a move: our own illustration, else its looping demo, else the photo or demo of its yoga pose. */
 export function moveImage(id: MoveId): { src: string; alt: string; illustration?: true } | null {
   const m: Move = MOVES[id];
-  if (RFC_ILLUSTRATED.has(id)) return { src: `/demos/rfc/${id}.webp`, alt: `${m.name}: illustration of the correct position`, illustration: true };
+  if (RFC_ILLUSTRATED.has(id)) return { src: `/demos/rfc/${id}.webp`, alt: `${m.name}: AI illustration of the correct position`, illustration: true };
   const demo = moveDemoSrc(id);
   if (demo) return { src: demo, alt: `${m.name}: start and end position, looping` };
   const pose = poseMedia(m.pose);
@@ -458,5 +458,5 @@ export function exerciseIllustration(slug: string): { src: string; alt: string }
   if (ILLUSTRATION_MISMATCH.has(slug)) return null;
   const ids = [...RFC_ILLUSTRATED];
   const id = ids.find((i) => i === slug) ?? ids.find((i) => (MOVES[i] as Move).guide === slug);
-  return id ? { src: `/demos/rfc/${id}.webp`, alt: `${MOVES[id].name}: illustration of the correct position` } : null;
+  return id ? { src: `/demos/rfc/${id}.webp`, alt: `${MOVES[id].name}: AI illustration of the correct position` } : null;
 }

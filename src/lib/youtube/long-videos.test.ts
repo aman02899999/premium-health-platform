@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { packById } from "@/lib/library/packs";
-import { buyLink, dueLongVideo, LONG_VIDEOS, SERIES_SHORT_SLOT, seriesDay, longVideoDescription, longVideoFile, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
+import { buyLink, dueLongVideo, LONG_VIDEOS, SERIES_SHORT_SLOT, seriesDay, longVideoDescription, longVideoFile, longVideoSynthetic, longVideoTags, longVideoThumb, type LongVideo } from "./long-videos";
 
 const pub = (p: string) => join(process.cwd(), "public", p);
 const secs = (t: string) => t.split(":").reduce((a, n) => a * 60 + Number(n), 0);
@@ -140,5 +140,23 @@ describe("promo long videos", () => {
       const pack = path.match(/^\/library\/pack\/([a-z0-9-]+)$/);
       expect(pack ? Boolean(packById(pack[1])) : path === "/diet-trial", v.id).toBe(true);
     }
+  });
+});
+
+describe("AI disclosure on YouTube", () => {
+  it("marks every video whose description says AI voice or AI visuals as synthetic", () => {
+    for (const v of LONG_VIDEOS) {
+      if (/AI voice|AI images|AI animation|AI se ban/i.test(longVideoDescription(v))) expect(longVideoSynthetic(v), v.id).toBe(true);
+    }
+  });
+
+  it("leaves the music-only text videos unmarked", () => {
+    const v = LONG_VIDEOS.find((x) => x.id === "long-fitness-myths-10");
+    expect(v && longVideoSynthetic(v)).toBe(false);
+  });
+
+  it("covers the voiced and AI-visual series", () => {
+    const marked = LONG_VIDEOS.filter(longVideoSynthetic).length;
+    expect(marked).toBeGreaterThanOrEqual(120);
   });
 });

@@ -66,7 +66,7 @@ export default function WorkoutsPage() {
         </div>
 
         <p className="text-xs leading-relaxed text-white/45">
-          Pictures marked &quot;Illustration&quot; are Royal Fitness Club exercise illustrations. The other demos are made from the photos in{" "}
+          Pictures marked &quot;AI illustration&quot; are AI-generated Royal Fitness Club exercise illustrations, not photos of real people or members. The other demos are made from the photos in{" "}
           <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer" className="underline">free-exercise-db</a>{" "}
           (public domain). Moves without a demo show a written form cue. Want a plan built for you? Try the{" "}
           <Link href="/workout-planner" className="underline">workout planner</Link> or browse the{" "}

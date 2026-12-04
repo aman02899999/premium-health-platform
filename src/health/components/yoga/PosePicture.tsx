@@ -22,7 +22,7 @@ export function PosePicture({ media, name, size = "lg", credit = true }: { media
         className={`${box} ${media.kind === "illustration" ? "bg-white object-contain" : "bg-stone-100 object-cover dark:bg-stone-800"}`}
       />
       {media.kind === "illustration" && (
-        <span className="absolute left-2 top-2 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Illustration</span>
+        <span className="absolute left-2 top-2 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">AI illustration</span>
       )}
       {credit && (
         <figcaption className="mt-1.5 text-[11px] leading-snug text-stone-500">
