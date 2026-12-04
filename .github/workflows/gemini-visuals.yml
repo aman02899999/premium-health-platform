@@ -23,7 +23,7 @@ on:
         description: "First prompt number (0 = the first)"
         default: "0"
       count:
-        description: "How many prompts (images up to 20, videos up to 10)"
+        description: "How many prompts (images up to 20, videos up to 4: videos use the most credit)"
         default: "4"
       ids:
         description: "presenter only: comma-separated scene ids to (re)make, e.g. f1-hook,f3-more (overrides start/count)"
@@ -67,7 +67,12 @@ jobs:
           COUNT: ${{ inputs.count }}
           STILLS_ONLY: ${{ inputs.stills_only }}
           IDS: ${{ inputs.ids }}
+          AI_VIDEO: ${{ vars.AI_VIDEO }}
         run: |
+          # Repository variable AI_VIDEO=off stops all Veo runs (the costly part of the credit).
+          if [ "$AI_VIDEO" = "off" ] && { [ "$KIND" != "image" ] && [ "$STILLS_ONLY" != "true" ]; }; then
+            echo "::error::AI video is switched off (repository variable AI_VIDEO=off). Images still work."; exit 1
+          fi
           export GCP_ACCESS_TOKEN="$(gcloud auth print-access-token)"
           echo "::add-mask::$GCP_ACCESS_TOKEN"
           if [ "$KIND" = "presenter" ]; then

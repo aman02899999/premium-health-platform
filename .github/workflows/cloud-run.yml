@@ -68,7 +68,7 @@ jobs:
         run: |
           gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" \
             --allow-unauthenticated --env-vars-file "$RUNNER_TEMP/env/env.yaml" \
-            --memory 1Gi --cpu 1 --concurrency 40 --min-instances 0 --max-instances 3 \
+            --memory 1Gi --cpu 1 --concurrency 40 --min-instances 0 --max-instances 2 \
             --timeout 900 --execution-environment gen2
           URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --format 'value(status.url)')
           echo "URL=$URL" >> "$GITHUB_ENV"
@@ -93,6 +93,18 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$p"); echo "$p $code"
             case "$code" in 2*|3*) ;; *) exit 1 ;; esac
           done
+
+      # Keeps the free-trial credit and the ₹500/month budget safe: every deploy stores a full copy
+      # of the site (~1 GB). Google keeps the newest 5 copies (for rollback) and removes copies older
+      # than 7 days beyond those, about once a day. Only after a deploy passed the smoke test, and
+      # never fatal. Policy: deploy/artifact-cleanup-policy.json.
+      - name: Stored site copies (size + clean-up rule)
+        run: |
+          SIZE=$(gcloud artifacts repositories describe "$REPO" --location "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" --format 'value(sizeBytes)' 2>/dev/null || echo "")
+          [ -n "$SIZE" ] && echo "### Stored site copies: $(( SIZE / 1000000 )) MB" >> "$GITHUB_STEP_SUMMARY"
+          gcloud artifacts repositories set-cleanup-policies "$REPO" --location "$REGION" --project "${{ vars.GCP_PROJECT_ID }}" \
+            --policy deploy/artifact-cleanup-policy.json --no-dry-run --quiet \
+            || echo "::warning::Could not set the image clean-up rule (deploy account lacks the Artifact Registry role). Old site copies keep piling up."
 
       - name: Remove local settings files
         if: always()

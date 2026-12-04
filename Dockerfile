@@ -38,6 +38,9 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
 RUN --mount=type=secret,id=appenv,required=false \
     if [ -f /run/secrets/appenv ]; then . /run/secrets/appenv; fi; \
     npm run build
+# Reels that were already posted stay in the repo but out of the image (scripts/prune-posted-reels.ts),
+# so every copy Google stores is smaller. Dec 2026: saves ~140 MB now, more as the schedule moves on.
+RUN npx tsx scripts/prune-posted-reels.ts public
 
 FROM mirror.gcr.io/library/node:24-bookworm-slim AS run
 WORKDIR /app
